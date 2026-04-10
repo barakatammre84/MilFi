@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Calculator, MapPin, Rocket, Star, ChevronRight, Shield, FileText,
   TrendingUp, ArrowRight, CheckCircle2, Users, Zap, Lock,
+  PieChart, ClipboardList, Truck, Search, Smartphone, X,
 } from "lucide-react";
 
 const features = [
@@ -22,12 +23,51 @@ const features = [
     benefit: "Plan your next PCS",
   },
   {
+    icon: PieChart,
+    title: "DTI Calculator",
+    description: "Calculate your debt-to-income ratio and see how lenders view your VA loan eligibility.",
+    href: "/dashboard/dti",
+    benefit: "Check loan readiness",
+  },
+  {
+    icon: ClipboardList,
+    title: "Allotment Auditor",
+    description: "Review and optimize your allotments to make sure every dollar is working for you.",
+    href: "/sign-up",
+    pro: true,
+    benefit: "Optimize allotments",
+  },
+  {
     icon: Rocket,
     title: "Deployment Optimizer",
     description: "Maximize savings with TSP during CZTE, SDP calculations, and Roth projections tailored to your deployment.",
     href: "/sign-up",
     pro: true,
     benefit: "Save more deployed",
+  },
+  {
+    icon: FileText,
+    title: "LES Decoder",
+    description: "Decode your Leave and Earnings Statement line by line in plain English — no more guessing.",
+    href: "/sign-up",
+    pro: true,
+    benefit: "Understand your LES",
+  },
+  {
+    icon: Shield,
+    title: "SCRA Monitor",
+    description: "Track your Servicemembers Civil Relief Act protections and ensure creditors comply.",
+    href: "/sign-up",
+    pro: true,
+    benefit: "Protect your rights",
+  },
+  {
+    icon: Truck,
+    title: "PCS Calculator",
+    description: "Estimate your PCS move costs, DLA, TLE, and out-of-pocket expenses before you transfer.",
+    href: "/sign-up",
+    pro: true,
+    benefit: "Plan your move",
   },
 ];
 
@@ -49,29 +89,26 @@ const steps = [
   },
 ];
 
-const testimonials = [
-  {
-    quote: "I had no idea my total compensation was that high until MilFi broke it down. The civilian equivalent number alone justified my decision to stay in.",
-    role: "E-6, Army",
-    context: "12 years of service",
-  },
-  {
-    quote: "My spouse and I finally understand our finances together. The household dashboard shows exactly how much house we can qualify for with VA.",
-    role: "O-3, Navy",
-    context: "Spouse uses MilFi too",
-  },
-  {
-    quote: "Saved over $800 during deployment by following the TSP and SDP optimizer. That tool alone paid for Pro for the next 6 years.",
-    role: "E-5, Marines",
-    context: "First deployment",
-  },
-];
-
 const stats = [
   { value: "50+", label: "Military Installations" },
   { value: "24", label: "Pay Grades Covered" },
   { value: "2026", label: "DFAS Pay Tables" },
   { value: "100%", label: "Free Core Tools" },
+];
+
+const comparisonFeatures = [
+  { name: "Military Pay Calculator", free: true, pro: true },
+  { name: "BAH Rate Lookup", free: true, pro: true },
+  { name: "DTI Calculator", free: true, pro: true },
+  { name: "Personalized Dashboard", free: true, pro: true },
+  { name: "Save Calculations", free: true, pro: true },
+  { name: "Allotment Auditor", free: false, pro: true },
+  { name: "Deployment Optimizer", free: false, pro: true },
+  { name: "LES Decoder", free: false, pro: true },
+  { name: "SCRA Monitor", free: false, pro: true },
+  { name: "PCS Calculator", free: false, pro: true },
+  { name: "Retirement Planner", free: false, pro: true },
+  { name: "Priority Support", free: false, pro: true },
 ];
 
 export function LandingPage() {
@@ -163,27 +200,27 @@ export function LandingPage() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
             {features.map((feature) => (
               <Link href={feature.href} key={feature.title}>
                 <Card className="h-full border-border/40 bg-card/80 backdrop-blur hover:border-primary/30 transition-all duration-300 cursor-pointer group relative overflow-hidden" data-testid={`card-feature-${feature.title.toLowerCase().replace(/\s+/g, "-")}`}>
                   {feature.pro && (
-                    <div className="absolute top-4 right-4 text-[10px] font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20 uppercase tracking-wider">
+                    <div className="absolute top-3 right-3 text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20 uppercase tracking-wider">
                       Pro
                     </div>
                   )}
-                  <CardContent className="p-6 flex flex-col gap-4 h-full">
-                    <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/15 transition-colors">
-                      <feature.icon className="w-6 h-6 text-primary" />
+                  <CardContent className="p-5 flex flex-col gap-3 h-full">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/15 transition-colors">
+                      <feature.icon className="w-5 h-5 text-primary" />
                     </div>
                     <div className="flex-1">
-                      <p className="text-[11px] font-semibold text-primary uppercase tracking-wider mb-1.5">{feature.benefit}</p>
-                      <h3 className="font-semibold text-lg">{feature.title}</h3>
-                      <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
+                      <p className="text-[10px] font-semibold text-primary uppercase tracking-wider mb-1">{feature.benefit}</p>
+                      <h3 className="font-semibold text-base">{feature.title}</h3>
+                      <p className="mt-1.5 text-xs text-muted-foreground leading-relaxed">{feature.description}</p>
                     </div>
-                    <div className="flex items-center text-sm text-primary font-medium pt-2">
+                    <div className="flex items-center text-xs text-primary font-medium pt-1">
                       {feature.pro ? "Unlock with Pro" : "Try it free"}
-                      <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
+                      <ChevronRight className="w-3.5 h-3.5 ml-1 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </CardContent>
                 </Card>
@@ -195,28 +232,128 @@ export function LandingPage() {
 
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-4 max-w-6xl">
+          <div className="text-center mb-12">
+            <p className="text-sm font-semibold text-primary uppercase tracking-wider mb-3">See It In Action</p>
+            <h2 className="text-3xl md:text-4xl font-bold">Your personalized dashboard</h2>
+            <p className="mt-4 text-muted-foreground text-lg max-w-2xl mx-auto">
+              Get a clear view of your total military compensation, savings opportunities, and financial tools — all in one place.
+            </p>
+          </div>
+
+          <div className="max-w-4xl mx-auto">
+            <div className="rounded-xl border border-border/60 bg-card/90 backdrop-blur shadow-2xl overflow-hidden">
+              <div className="flex items-center gap-2 px-4 py-3 border-b border-border/40 bg-muted/30">
+                <div className="flex gap-1.5">
+                  <div className="w-3 h-3 rounded-full bg-red-400/60" />
+                  <div className="w-3 h-3 rounded-full bg-yellow-400/60" />
+                  <div className="w-3 h-3 rounded-full bg-green-400/60" />
+                </div>
+                <div className="flex-1 flex justify-center">
+                  <div className="px-4 py-1 rounded-md bg-muted/50 text-xs text-muted-foreground">milfi.app/dashboard</div>
+                </div>
+              </div>
+
+              <div className="p-6 md:p-8 space-y-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-muted-foreground">Welcome back</p>
+                    <h3 className="text-lg font-bold">SSG Martinez, E-6</h3>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs text-muted-foreground">Fort Liberty, NC</p>
+                    <p className="text-xs text-muted-foreground">12 years of service</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {[
+                    { label: "Base Pay", value: "$4,018", color: "text-foreground" },
+                    { label: "BAH", value: "$1,566", color: "text-foreground" },
+                    { label: "BAS", value: "$452", color: "text-foreground" },
+                    { label: "Total Monthly", value: "$6,036", color: "text-primary font-bold" },
+                  ].map((item) => (
+                    <div key={item.label} className="rounded-lg border border-border/40 bg-muted/20 p-3 text-center">
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-wide">{item.label}</p>
+                      <p className={`text-lg font-semibold mt-0.5 ${item.color}`}>{item.value}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-3">
+                  <div className="rounded-lg border border-border/40 bg-muted/20 p-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <TrendingUp className="w-4 h-4 text-primary" />
+                      <p className="text-sm font-semibold">Civilian Equivalent</p>
+                    </div>
+                    <p className="text-2xl font-bold text-primary">$94,200</p>
+                    <p className="text-xs text-muted-foreground mt-1">Including tax advantages & benefits</p>
+                  </div>
+                  <div className="rounded-lg border border-border/40 bg-muted/20 p-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Zap className="w-4 h-4 text-primary" />
+                      <p className="text-sm font-semibold">Savings Opportunity</p>
+                    </div>
+                    <p className="text-2xl font-bold text-green-500">+$340/mo</p>
+                    <p className="text-xs text-muted-foreground mt-1">Optimize TSP & allotments</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p className="text-center text-xs text-muted-foreground mt-4">
+              Example dashboard with sample data. Your dashboard is personalized to your rank, station, and service history.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20 md:py-28 relative">
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-card/20 to-transparent" />
+        <div className="container mx-auto px-4 max-w-6xl relative z-10">
           <div className="text-center mb-16">
-            <p className="text-sm font-semibold text-primary uppercase tracking-wider mb-3">Testimonials</p>
-            <h2 className="text-3xl md:text-4xl font-bold">Trusted by military families</h2>
+            <p className="text-sm font-semibold text-primary uppercase tracking-wider mb-3">Our Story</p>
+            <h2 className="text-3xl md:text-4xl font-bold">Built by military families</h2>
+            <p className="mt-4 text-muted-foreground text-lg max-w-2xl mx-auto">
+              We know the challenges firsthand — because we've lived them.
+            </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {testimonials.map((t, i) => (
-              <Card key={i} className="border-border/40 bg-card/80 backdrop-blur">
-                <CardContent className="p-6">
-                  <div className="flex gap-1 mb-4">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star key={s} className="w-4 h-4 text-primary fill-primary" />
-                    ))}
-                  </div>
-                  <p className="text-sm leading-relaxed mb-4">"{t.quote}"</p>
-                  <div className="border-t border-border/30 pt-3">
-                    <p className="text-sm font-semibold">{t.role}</p>
-                    <p className="text-xs text-muted-foreground">{t.context}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+            <Card className="border-border/40 bg-card/80 backdrop-blur">
+              <CardContent className="p-6">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
+                  <Search className="w-5 h-5 text-primary" />
+                </div>
+                <h3 className="font-semibold text-base mb-2">The problem we saw</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Too many service members don't understand their total compensation. BAH, BAS, CZTE, TSP matching — it's complex. We saw E-5s leaving the service not knowing they were earning the equivalent of $75K+ in the civilian world.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="border-border/40 bg-card/80 backdrop-blur">
+              <CardContent className="p-6">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
+                  <Users className="w-5 h-5 text-primary" />
+                </div>
+                <h3 className="font-semibold text-base mb-2">Who we are</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  MilFi was built by a team of military spouses, veterans, and active-duty service members who spent too many hours decoding LES statements and googling BAH rates. We built the tool we wished existed at every duty station.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="border-border/40 bg-card/80 backdrop-blur">
+              <CardContent className="p-6">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
+                  <Shield className="w-5 h-5 text-primary" />
+                </div>
+                <h3 className="font-semibold text-base mb-2">Our promise</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  We'll never sell your data, push predatory products, or spam your inbox. MilFi's core tools will always be free. We exist to help military families make smarter financial decisions — nothing more, nothing less.
+                </p>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>
@@ -249,6 +386,32 @@ export function LandingPage() {
                 </CardContent>
               </Card>
             ))}
+          </div>
+
+          <div className="mt-16 max-w-3xl mx-auto">
+            <h3 className="text-xl font-bold text-center mb-6">Compare Plans</h3>
+            <div className="rounded-xl border border-border/60 overflow-hidden">
+              <div className="grid grid-cols-3 bg-muted/30 border-b border-border/40">
+                <div className="p-4 text-sm font-semibold">Feature</div>
+                <div className="p-4 text-sm font-semibold text-center">Free</div>
+                <div className="p-4 text-sm font-semibold text-center text-primary">Pro</div>
+              </div>
+              {comparisonFeatures.map((row, i) => (
+                <div key={row.name} className={`grid grid-cols-3 ${i < comparisonFeatures.length - 1 ? "border-b border-border/30" : ""} ${i % 2 === 0 ? "bg-card/40" : "bg-card/20"}`}>
+                  <div className="p-3 text-sm">{row.name}</div>
+                  <div className="p-3 flex justify-center">
+                    {row.free ? (
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                    ) : (
+                      <X className="w-4 h-4 text-muted-foreground/40" />
+                    )}
+                  </div>
+                  <div className="p-3 flex justify-center">
+                    <CheckCircle2 className="w-4 h-4 text-primary" />
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="text-center mt-10">
@@ -293,6 +456,16 @@ export function LandingPage() {
               Get Started Free <ArrowRight className="w-4 h-4" />
             </Button>
           </Link>
+
+          <div className="mt-10 pt-8 border-t border-border/30">
+            <div className="inline-flex items-center gap-3 rounded-full border border-border/40 bg-card/60 backdrop-blur px-6 py-3">
+              <Smartphone className="w-5 h-5 text-primary" />
+              <div className="text-left">
+                <p className="text-sm font-semibold">Mobile app coming soon</p>
+                <p className="text-xs text-muted-foreground">MilFi on iOS & Android — stay tuned</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </div>
