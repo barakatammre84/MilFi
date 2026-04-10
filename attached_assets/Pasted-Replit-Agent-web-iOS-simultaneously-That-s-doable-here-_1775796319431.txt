@@ -1,0 +1,133 @@
+Replit Agent, web + iOS simultaneously. That’s doable — here’s the optimal strategy.
+
+The key insight for your setup:
+Replit Agent builds best when you give it one master prompt that defines the entire architecture upfront, then feature prompts one at a time. If you drip-feed it small prompts without a foundation, it rebuilds things and breaks existing code constantly.
+
+The right tech stack for web + iOS simultaneously:
+Don’t build a React web app and wrap it. Build it as a Progressive Web App (PWA) from day one — it runs perfectly in the browser AND installs on iPhone like a native app. Then submit the same codebase to the App Store via Capacitor. One codebase, both platforms.
+
+
+
+|Layer      |Technology         |Why                         |
+|-----------|-------------------|----------------------------|
+|Frontend   |React + Vite + PWA |Works on web + wraps to iOS |
+|Styling    |Tailwind CSS       |Mobile-first, fast          |
+|Backend    |Node.js + Express  |Simple, Replit-native       |
+|Database   |PostgreSQL (Replit)|Persistent, scalable        |
+|Auth       |JWT + bcrypt       |Standard, secure            |
+|Payments   |Stripe             |Best-in-class               |
+|iOS wrapper|Capacitor          |Free, converts PWA to native|
+|Hosting    |Replit Deployments |One-click deploy            |
+
+Your Master Architecture Prompt
+This is the single most important prompt. Paste this into Replit Agent first before anything else:
+
+Build the complete foundation for MilFi — a military financial planning app positioned as “Rocket Money for military families.”
+ARCHITECTURE — set this up exactly:
+
+milfi/
+├── client/                 # React frontend
+│   ├── src/
+│   │   ├── components/     # Reusable UI components
+│   │   ├── pages/          # Route-level pages
+│   │   ├── hooks/          # Custom React hooks
+│   │   ├── context/        # Auth context
+│   │   ├── data/           # Hardcoded pay tables
+│   │   ├── utils/          # Helper functions
+│   │   └── App.jsx
+│   ├── public/
+│   │   └── manifest.json   # PWA manifest
+│   └── vite.config.js
+├── server/                 # Node.js backend
+│   ├── routes/             # API routes
+│   ├── middleware/         # Auth middleware
+│   ├── db/                 # Database queries
+│   └── index.js
+└── package.json
+
+
+BRAND SYSTEM — use these values everywhere:
+	•	Background: #0a1628 (dark navy)
+	•	Card background: #0f2040
+	•	Gold accent: #c9a84c
+	•	Gold hover: #e0b85a
+	•	Text: #ffffff
+	•	Muted text: #8899aa
+	•	Font: Inter (Google Fonts)
+	•	Border radius: 12px
+	•	Card shadow: 0 4px 24px rgba(0,0,0,0.3)
+DATABASE SCHEMA — create these tables:
+
+users (
+  id SERIAL PRIMARY KEY,
+  email VARCHAR UNIQUE NOT NULL,
+  password_hash VARCHAR NOT NULL,
+  first_name VARCHAR,
+  branch VARCHAR,
+  pay_grade VARCHAR,
+  years_of_service INTEGER,
+  dependency_status VARCHAR,
+  zip_code VARCHAR,
+  subscription_status VARCHAR DEFAULT 'free',
+  stripe_customer_id VARCHAR,
+  created_at TIMESTAMP DEFAULT NOW()
+)
+
+waitlist (
+  id SERIAL PRIMARY KEY,
+  email VARCHAR UNIQUE NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW()
+)
+
+user_calculations (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id),
+  calculation_type VARCHAR,
+  inputs JSONB,
+  results JSONB,
+  created_at TIMESTAMP DEFAULT NOW()
+)
+
+
+REUSABLE COMPONENTS — build these:
+	•	Navbar — MilFi ★ logo in gold left, nav links right, hamburger on mobile, profile avatar when logged in
+	•	Button — variants: primary (gold bg), outline (gold border), danger (red)
+	•	Card — navy bg, gold border option, shadow
+	•	LoadingSpinner — gold spinner on navy
+	•	ProtectedRoute — redirects to /login if no JWT
+	•	ProFeatureGate — wraps Pro features, shows upgrade CTA if not subscribed
+AUTH SYSTEM:
+	•	JWT tokens stored in httpOnly cookies (not localStorage — more secure)
+	•	/api/auth/signup — hash password with bcrypt, save user, return JWT
+	•	/api/auth/login — validate credentials, return JWT
+	•	/api/auth/logout — clear cookie
+	•	/api/auth/me — return current user from JWT
+	•	Auth context in React using useContext
+ROUTES:
+	•	/ — Landing page
+	•	/calculator — Pay calculator (public)
+	•	/bah — BAH lookup (public)
+	•	/pricing — Pricing page (public)
+	•	/signup — Signup (redirect to /dashboard if logged in)
+	•	/login — Login (redirect to /dashboard if logged in)
+	•	/dashboard — Protected, requires auth
+	•	/dashboard/deployment — Pro only
+	•	/dashboard/les — Pro only
+	•	/dashboard/scra — Pro only
+	•	/dashboard/pcs — Pro only
+	•	/success — Post-Stripe success
+	•	/cancel — Post-Stripe cancel
+PWA SETUP:
+Create manifest.json with:
+	•	name: “MilFi”
+	•	short_name: “MilFi”
+	•	theme_color: “#0a1628”
+	•	background_color: “#0a1628”
+	•	display: “standalone”
+	•	icons: 192x192 and 512x512 (generate placeholder navy+gold icons)
+Add service worker for offline capability — cache the calculator and BAH data so it works without internet.
+ENVIRONMENT VARIABLES needed (I will add to Secrets):
+	•	DATABASE_URL
+	•	JWT_SECRET
+	•	STRIPE_SECRET_KEY
+	•	STRIPE_PUBLISHA...
