@@ -93,7 +93,7 @@ lib/api-client-react/             # Generated React Query hooks
 ## Payments (Stripe)
 
 - **Integration**: Stripe via `stripe-replit-sync` (managed webhooks, auto-sync)
-- **Product**: MilFi Pro ($9.99/month or $99.90/year)
+- **Product**: MilFi Pro ($9.99/month or $99/year)
 - **Stripe schema**: `stripe.*` tables managed by stripe-replit-sync (DO NOT modify directly)
 - **Webhook route**: `POST /api/stripe/webhook` — registered BEFORE `express.json()` in app.ts
 - **Seed script**: `artifacts/api-server/src/scripts/seed-products.ts` — run with `pnpm exec tsx`
@@ -121,7 +121,7 @@ lib/api-client-react/             # Generated React Query hooks
 - `GET /api/dashboard/summary` — Get dashboard data (auth)
 - `GET /api/stripe/publishable-key` — Get Stripe publishable key
 - `GET /api/stripe/subscription` — Get user subscription status (auth)
-- `POST /api/stripe/checkout` — Create Stripe checkout session (auth)
+- `POST /api/stripe/create-checkout-session` — Create Stripe checkout session (auth)
 - `POST /api/stripe/portal` — Create Stripe customer portal session (auth)
 - `GET /api/stripe/products-with-prices` — List products with prices
 - `POST /api/stripe/sync-subscription` — Sync subscription status from Stripe (auth)

@@ -86,6 +86,11 @@ export class StripeStorage {
     return user;
   }
 
+  async getUserByStripeCustomerId(stripeCustomerId: string) {
+    const [user] = await db.select().from(userProfilesTable).where(eq(userProfilesTable.stripeCustomerId, stripeCustomerId));
+    return user;
+  }
+
   async updateUserStripeInfo(clerkId: string, stripeInfo: {
     stripeCustomerId?: string;
     stripeSubscriptionId?: string | null;

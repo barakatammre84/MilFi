@@ -36,7 +36,7 @@ router.get('/stripe/subscription', requireAuth, async (req, res) => {
   }
 });
 
-router.post('/stripe/checkout', requireAuth, async (req, res) => {
+router.post('/stripe/create-checkout-session', requireAuth, async (req, res) => {
   try {
     const clerkId = (req as any).userId as string;
     const user = await stripeStorage.getUserByClerkId(clerkId);
@@ -71,8 +71,8 @@ router.post('/stripe/checkout', requireAuth, async (req, res) => {
     const session = await stripeService.createCheckoutSession(
       customerId,
       priceId,
-      `${baseUrl}/pricing?success=true`,
-      `${baseUrl}/pricing?canceled=true`
+      `${baseUrl}/success`,
+      `${baseUrl}/cancel`
     );
 
     res.json({ url: session.url });

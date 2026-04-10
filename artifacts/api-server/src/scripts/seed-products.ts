@@ -37,13 +37,13 @@ async function createProducts() {
 
     const yearlyPrice = await stripe.prices.create({
       product: proProduct.id,
-      unit_amount: 9990,
+      unit_amount: 9900,
       currency: 'usd',
       recurring: {
         interval: 'year',
       },
     });
-    process.stdout.write(`Created yearly price: $99.90/year (${yearlyPrice.id})\n`);
+    process.stdout.write(`Created yearly price: $99/year (${yearlyPrice.id})\n`);
 
     process.stdout.write('Products and prices created successfully!\n');
   } catch (error: any) {

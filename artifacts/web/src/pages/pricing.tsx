@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "wouter";
 import { Show, useUser } from "@clerk/react";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import {
   Star, Check, Rocket, FileText, Shield, TrendingUp,
-  Calculator, MapPin, ArrowRight
+  Calculator, ArrowRight
 } from "lucide-react";
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -35,10 +35,6 @@ export function PricingPage() {
   const { user } = useUser();
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const [loading, setLoading] = useState(false);
-
-  const searchParams = new URLSearchParams(window.location.search);
-  const isSuccess = searchParams.get("success") === "true";
-  const isCanceled = searchParams.get("canceled") === "true";
 
   const handleCheckout = async () => {
     if (!user) {
@@ -78,7 +74,7 @@ export function PricingPage() {
         return;
       }
 
-      const checkoutRes = await fetch(`${API_BASE}/api/stripe/checkout`, {
+      const checkoutRes = await fetch(`${API_BASE}/api/stripe/create-checkout-session`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -101,50 +97,6 @@ export function PricingPage() {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    if (isSuccess && user) {
-      fetch(`${API_BASE}/api/stripe/sync-subscription`, {
-        method: 'POST',
-        credentials: 'include',
-      }).catch(() => {});
-    }
-  }, [isSuccess, user]);
-
-  if (isSuccess) {
-    return (
-      <div className="container mx-auto px-4 py-20 max-w-lg text-center">
-        <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-green-500/10 flex items-center justify-center">
-          <Check className="w-10 h-10 text-green-500" />
-        </div>
-        <h1 className="text-3xl font-bold mb-3">Welcome to MilFi Pro!</h1>
-        <p className="text-muted-foreground text-lg mb-8">
-          Your subscription is active. All Pro features are now unlocked.
-        </p>
-        <Link href="/dashboard">
-          <Button size="lg" className="font-semibold gap-2">
-            Go to Dashboard <ArrowRight className="w-4 h-4" />
-          </Button>
-        </Link>
-      </div>
-    );
-  }
-
-  if (isCanceled) {
-    return (
-      <div className="container mx-auto px-4 py-20 max-w-lg text-center">
-        <h1 className="text-3xl font-bold mb-3">Checkout Canceled</h1>
-        <p className="text-muted-foreground text-lg mb-8">
-          No worries - you can upgrade to Pro anytime.
-        </p>
-        <Link href="/dashboard">
-          <Button variant="outline" size="lg" className="font-semibold">
-            Back to Dashboard
-          </Button>
-        </Link>
-      </div>
-    );
-  }
 
   return (
     <div className="container mx-auto px-4 py-12 md:py-20 max-w-5xl">
@@ -240,7 +192,7 @@ export function PricingPage() {
             </div>
             <div className="flex items-baseline gap-1">
               <span className="text-4xl font-bold text-primary">
-                {billingCycle === "monthly" ? "$9.99" : "$99.90"}
+                {billingCycle === "monthly" ? "$9.99" : "$99"}
               </span>
               <span className="text-muted-foreground">
                 /{billingCycle === "monthly" ? "month" : "year"}
@@ -248,7 +200,7 @@ export function PricingPage() {
             </div>
             {billingCycle === "yearly" && (
               <p className="text-xs text-primary font-medium mt-1">
-                That's $8.33/month - save $19.98/year
+                That's $8.25/month - save $20.88/year
               </p>
             )}
             <p className="text-sm text-muted-foreground mt-2">
