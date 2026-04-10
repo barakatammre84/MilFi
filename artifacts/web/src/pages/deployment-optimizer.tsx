@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { ProFeatureGate } from "@/components/pro-feature-gate";
 import { useGetUserProfile } from "@workspace/api-client-react";
+import { ProSubnav } from "@/components/pro-subnav";
 import {
   Rocket, DollarSign, TrendingUp, Shield, PiggyBank, Percent,
 } from "lucide-react";
@@ -99,6 +100,8 @@ function DeploymentOptimizerContent() {
   }, [calculated, basePay, deploymentMonths, currentTspPercent, monthlyExpenses]);
 
   return (
+    <>
+    <ProSubnav />
     <div className="container mx-auto px-4 py-10 md:py-16 max-w-5xl">
       <div className="mb-10">
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 mb-4">
@@ -373,6 +376,7 @@ function DeploymentOptimizerContent() {
         </div>
       </div>
     </div>
+    </>
   );
 }
 

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ProFeatureGate } from "@/components/pro-feature-gate";
 import { useListStations, useListPayGrades } from "@workspace/api-client-react";
+import { ProSubnav } from "@/components/pro-subnav";
 import {
   Truck, DollarSign, Home, MapPin, Package, Calendar, Building2,
 } from "lucide-react";
@@ -138,6 +139,8 @@ function PCSCalculatorContent() {
   const warrants = payGrades?.filter((g) => g.category === "warrant") ?? [];
 
   return (
+    <>
+    <ProSubnav />
     <div className="container mx-auto px-4 py-10 md:py-16 max-w-5xl">
       <div className="mb-10">
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 mb-4">
@@ -455,6 +458,7 @@ function PCSCalculatorContent() {
         </div>
       </div>
     </div>
+    </>
   );
 }
 

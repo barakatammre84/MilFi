@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProFeatureGate } from "@/components/pro-feature-gate";
+import { ProSubnav } from "@/components/pro-subnav";
 import {
   Shield, Percent, Home, Phone, Scale, FileCheck,
   AlertTriangle, ExternalLink, CheckCircle2, Circle,
@@ -167,6 +168,8 @@ function ScraMonitorContent() {
   const categories = [...new Set(CHECKLIST.map((c) => c.category))];
 
   return (
+    <>
+    <ProSubnav />
     <div className="container mx-auto px-4 py-10 md:py-16 max-w-4xl">
       <div className="mb-10">
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 mb-4">
@@ -276,6 +279,7 @@ function ScraMonitorContent() {
         </div>
       </div>
     </div>
+    </>
   );
 }
 

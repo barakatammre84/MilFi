@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProFeatureGate } from "@/components/pro-feature-gate";
 import { useGetUserProfile } from "@workspace/api-client-react";
+import { ProSubnav } from "@/components/pro-subnav";
 import { FileText, ChevronDown, ChevronRight, DollarSign, MinusCircle, ArrowRightLeft, Calendar } from "lucide-react";
 
 interface LESLineItem {
@@ -182,6 +183,8 @@ function LesDecoderContent() {
   const netPay = totalEntitlements + totalDeductions + totalAllotments;
 
   return (
+    <>
+    <ProSubnav />
     <div className="container mx-auto px-4 py-10 md:py-16 max-w-4xl">
       <div className="mb-10">
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 mb-4">
@@ -264,6 +267,7 @@ function LesDecoderContent() {
         </CardContent>
       </Card>
     </div>
+    </>
   );
 }
 
