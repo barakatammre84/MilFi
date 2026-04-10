@@ -5,36 +5,38 @@ import { GetDashboardSummaryResponse } from "@workspace/api-zod";
 import { requireAuth } from "../middlewares/requireAuth";
 import { getBasePay, getBahRate, getBasRate, calculateCivilianEquivalent } from "../lib/militaryData";
 
-const PRO_FEATURES = [
-  {
-    id: "deployment-optimizer",
-    name: "Deployment Savings Optimizer",
-    description: "Maximize your savings during deployment with TSP, CZTE, and SDP strategies",
-    icon: "Rocket",
-    locked: true,
-  },
-  {
-    id: "les-decoder",
-    name: "LES Decoder",
-    description: "Decode your Leave and Earnings Statement line by line in plain English",
-    icon: "FileText",
-    locked: true,
-  },
-  {
-    id: "scra-monitor",
-    name: "SCRA Monitor",
-    description: "Track your Servicemembers Civil Relief Act protections and benefits",
-    icon: "Shield",
-    locked: true,
-  },
-  {
-    id: "retirement-planner",
-    name: "Retirement Planner",
-    description: "Plan your military retirement with BRS and legacy pension comparisons",
-    icon: "TrendingUp",
-    locked: true,
-  },
-];
+function getProFeatures(isPro: boolean) {
+  return [
+    {
+      id: "deployment-optimizer",
+      name: "Deployment Savings Optimizer",
+      description: "Maximize your savings during deployment with TSP, CZTE, and SDP strategies",
+      icon: "Rocket",
+      locked: !isPro,
+    },
+    {
+      id: "les-decoder",
+      name: "LES Decoder",
+      description: "Decode your Leave and Earnings Statement line by line in plain English",
+      icon: "FileText",
+      locked: !isPro,
+    },
+    {
+      id: "scra-monitor",
+      name: "SCRA Monitor",
+      description: "Track your Servicemembers Civil Relief Act protections and benefits",
+      icon: "Shield",
+      locked: !isPro,
+    },
+    {
+      id: "retirement-planner",
+      name: "Retirement Planner",
+      description: "Plan your military retirement with BRS and legacy pension comparisons",
+      icon: "TrendingUp",
+      locked: !isPro,
+    },
+  ];
+}
 
 const router: IRouter = Router();
 
@@ -76,11 +78,14 @@ router.get("/dashboard/summary", requireAuth, async (req, res): Promise<void> =>
     .orderBy(desc(savedCalculationsTable.createdAt))
     .limit(5);
 
+  const isPro = profile.subscriptionStatus === 'pro';
+
   const result = {
     profile,
     currentPay,
     recentCalculations,
-    proFeatures: PRO_FEATURES,
+    proFeatures: getProFeatures(isPro),
+    subscriptionStatus: profile.subscriptionStatus ?? 'free',
   };
 
   res.json(GetDashboardSummaryResponse.parse(result));

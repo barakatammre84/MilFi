@@ -105,6 +105,9 @@ export const GetUserProfileResponse = zod.object({
   yearsOfService: zod.number(),
   dependencyStatus: zod.string(),
   zipCode: zod.string(),
+  subscriptionStatus: zod.string().optional(),
+  stripeCustomerId: zod.string().nullable().optional(),
+  stripeSubscriptionId: zod.string().nullable().optional(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -135,6 +138,9 @@ export const UpsertUserProfileResponse = zod.object({
   yearsOfService: zod.number(),
   dependencyStatus: zod.string(),
   zipCode: zod.string(),
+  subscriptionStatus: zod.string().optional(),
+  stripeCustomerId: zod.string().nullable().optional(),
+  stripeSubscriptionId: zod.string().nullable().optional(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -188,6 +194,9 @@ export const GetDashboardSummaryResponse = zod.object({
     yearsOfService: zod.number(),
     dependencyStatus: zod.string(),
     zipCode: zod.string(),
+    subscriptionStatus: zod.string().optional(),
+    stripeCustomerId: zod.string().nullable().optional(),
+    stripeSubscriptionId: zod.string().nullable().optional(),
     createdAt: zod.coerce.date(),
     updatedAt: zod.coerce.date(),
   }),
@@ -224,4 +233,5 @@ export const GetDashboardSummaryResponse = zod.object({
       locked: zod.boolean(),
     }),
   ),
+  subscriptionStatus: zod.string().optional(),
 });

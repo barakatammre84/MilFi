@@ -1,0 +1,29 @@
+Since you’re looking to scale this fintech marketplace, let’s focus on the **Debt-to-Income (DTI) Dashboard**. This is the "Product" that bridges your users to your lenders.
+In the military, a traditional DTI is often wrong because lenders don't always know how to "gross up" non-taxable income like BAH (Housing) and BAS (Subsistence). If your app does this automatically, you become the preferred lead source for mortgage and personal lenders.
+### 1. The "Military-Adjusted" DTI Logic
+To help your users understand their true borrowing power, you need to visualize the difference between their "On-Paper Income" and their "Lender-Adjusted Income."
+**The Prompt for the DTI Calculation Engine:**
+> "Act as a Mortgage Underwriter specializing in VA Loans. Create a formula for a 'Military-Adjusted DTI.'
+>  1. **Identify Non-Taxable Income:** Extract BAH and BAS from the LES.
+>  2. **The 'Gross-Up' Factor:** Since these aren't taxed, lenders often 'gross them up' by 25% to reflect their true value. Write the logic: (BAH + BAS) * 1.25 + Base Pay = Adjusted Gross Income.
+>  3. **Debt Aggregation:** Pull monthly debt obligations (Credit Cards, Auto Loans, Allotments) from Plaid.
+>  4. **The Output:** Calculate the DTI. If DTI < 41% (the VA gold standard), trigger a 'Mortgage Ready' status. If > 41%, provide a 'Debt Shredder' plan focusing on the highest interest SCRA-eligible cards first."
+> 
+### 2. The "PCS Moving Budgeter" (The Retention Tool)
+Military families move every 2–3 years. This is the highest-stress financial event in their lives and the best time to offer them marketplace products (like insurance, auto loans, or rentals).
+**The Prompt for the PCS AI Agent:**
+> "Design a 'PCS Command Center' feature. The user inputs their 'Losing Base' and 'Gaining Base.'
+>  * **Financial Forecasting:** The agent should look up the BAH rate for the new zip code and compare it to the current one.
+>  * **Entitlement Estimator:** Calculate the estimated 'Dislocation Allowance' (DLA) and 'Monetary Allowance in Lieu of Transportation' (MALT) based on distance.
+>  * **Marketplace Integration:** If the user is moving to a high-cost area, suggest a 'Security Deposit Loan' from a partner lender. If they are moving OCONUS (Overseas), trigger a 'Vehicle Shipping & Storage' checklist."
+> 
+### 3. The Founder's "Fintech Hook"
+To make this "Rocket Money" truly sticky, you should include an **Allotment Audit**.
+**The Prompt for the Allotment Auditor:**
+> "Build a feature that scans the 'Allotments' section of the LES. Cross-reference these with the user's connected bank accounts.
+>  * **Goal:** Identify 'orphaned' allotments—money being sent to old savings accounts, forgotten life insurance policies, or high-interest predatory lenders (like 'payday' style lenders near bases).
+>  * **Action:** Provide a one-click instruction on how to log into MyPay to stop or redirect the allotment into a high-yield savings account or toward a high-interest debt identified by the SCRA Auditor."
+> 
+### Strategy Check:
+By combining the **SCRA Auditor** (saving them money), the **LES Parser** (understanding their money), and the **DTI Dashboard** (leveraging their money), you aren't just building an app—you're building a "Financial Readiness" ecosystem that lenders will pay a premium to access.
+**Which of these features would you like to build a "User Flow" or "UI Wireframe" description for first?**

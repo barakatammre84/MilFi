@@ -38,9 +38,11 @@ Built in a pnpm workspace monorepo.
 - **Landing Page** — Hero with tagline, feature cards, stats, Pro features preview
 - **Pay Calculator** — Calculate base pay, BAH, BAS, total monthly, annual, and civilian equivalent using 2026 DFAS pay tables. Select pay grade, years of service, dependency status, and optional duty station
 - **BAH Lookup** — Look up Basic Allowance for Housing by duty station (30 installations), pay grade, and dependency status
-- **Dashboard** (auth required) — Profile setup, current pay summary, saved calculations, Pro features preview (locked)
+- **Dashboard** (auth required) — Profile setup, current pay summary, saved calculations, Pro features (locked/unlocked based on subscription)
+- **Pricing Page** — Free vs Pro comparison, monthly/yearly toggle, Stripe checkout integration
 - **Auth** — Clerk-based sign-in/sign-up with protected dashboard route
 - **Save Calculations** — Signed-in users can save pay/BAH calculations to their dashboard
+- **Stripe Subscription** — Pro upgrade via Stripe Checkout, manage via Stripe Customer Portal
 
 ## Mobile App Features
 
@@ -88,10 +90,21 @@ lib/api-zod/                      # Generated Zod schemas
 lib/api-client-react/             # Generated React Query hooks
 ```
 
+## Payments (Stripe)
+
+- **Integration**: Stripe via `stripe-replit-sync` (managed webhooks, auto-sync)
+- **Product**: MilFi Pro ($9.99/month or $99.90/year)
+- **Stripe schema**: `stripe.*` tables managed by stripe-replit-sync (DO NOT modify directly)
+- **Webhook route**: `POST /api/stripe/webhook` — registered BEFORE `express.json()` in app.ts
+- **Seed script**: `artifacts/api-server/src/scripts/seed-products.ts` — run with `pnpm exec tsx`
+- **Subscription sync**: `POST /api/stripe/sync-subscription` checks stripe.subscriptions and updates user_profiles
+- **Pro gating**: `profile.subscriptionStatus === 'pro'` unlocks features in dashboard
+
 ## Database Schema
 
-- **user_profiles**: clerkId, branch, payGrade, yearsOfService, dependencyStatus, zipCode
+- **user_profiles**: clerkId, branch, payGrade, yearsOfService, dependencyStatus, zipCode, subscriptionStatus (default 'free'), stripeCustomerId, stripeSubscriptionId
 - **saved_calculations**: userId (FK), type (pay/bah), label, inputs (jsonb), results (jsonb)
+- **stripe.\***: Managed by stripe-replit-sync — products, prices, customers, subscriptions, etc.
 
 ## API Endpoints
 
@@ -106,6 +119,12 @@ lib/api-client-react/             # Generated React Query hooks
 - `POST /api/user/calculations` — Save a calculation (auth)
 - `DELETE /api/user/calculations/:id` — Delete calculation (auth, scoped to user)
 - `GET /api/dashboard/summary` — Get dashboard data (auth)
+- `GET /api/stripe/publishable-key` — Get Stripe publishable key
+- `GET /api/stripe/subscription` — Get user subscription status (auth)
+- `POST /api/stripe/checkout` — Create Stripe checkout session (auth)
+- `POST /api/stripe/portal` — Create Stripe customer portal session (auth)
+- `GET /api/stripe/products-with-prices` — List products with prices
+- `POST /api/stripe/sync-subscription` — Sync subscription status from Stripe (auth)
 
 ## Key Commands
 

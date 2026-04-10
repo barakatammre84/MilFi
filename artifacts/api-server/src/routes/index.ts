@@ -4,6 +4,7 @@ import payRouter from "./pay";
 import bahRouter from "./bah";
 import userRouter from "./user";
 import dashboardRouter from "./dashboard";
+import stripeRouter from "./stripe";
 
 const router: IRouter = Router();
 
@@ -12,5 +13,6 @@ router.use(payRouter);
 router.use(bahRouter);
 router.use(userRouter);
 router.use(dashboardRouter);
+router.use(stripeRouter);
 
 export default router;

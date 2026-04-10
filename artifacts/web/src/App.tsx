@@ -11,6 +11,7 @@ import { LandingPage } from "./pages/landing";
 import { DashboardPage } from "./pages/dashboard";
 import { PayCalculatorPage } from "./pages/pay-calculator";
 import { BahLookupPage } from "./pages/bah-lookup";
+import { PricingPage } from "./pages/pricing";
 import NotFound from "@/pages/not-found";
 import { Layout } from "./components/layout";
 
@@ -117,6 +118,7 @@ function ClerkProviderWithRoutes() {
               <Route path="/dashboard" component={ProtectedDashboard} />
               <Route path="/pay-calculator" component={PayCalculatorPage} />
               <Route path="/bah-lookup" component={BahLookupPage} />
+              <Route path="/pricing" component={PricingPage} />
               <Route component={NotFound} />
             </Switch>
           </Layout>

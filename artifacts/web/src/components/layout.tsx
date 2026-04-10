@@ -25,6 +25,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Link href="/bah-lookup" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors" data-testid="link-bah-lookup">
               BAH Lookup
             </Link>
+            <Link href="/pricing" className="text-sm font-medium text-primary hover:text-primary/80 transition-colors" data-testid="link-pricing">
+              Pro
+            </Link>
           </nav>
 
           <div className="flex items-center gap-4">

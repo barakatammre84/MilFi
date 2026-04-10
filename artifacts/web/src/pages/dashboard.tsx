@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -10,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@clerk/react";
 import {
   DollarSign, Shield, FileText, TrendingUp, Rocket, Star,
-  Trash2, Lock, User, Calculator, MapPin
+  Trash2, Lock, User, Calculator, MapPin, Crown, Settings
 } from "lucide-react";
 import {
   useGetDashboardSummary,
@@ -211,10 +212,16 @@ export function DashboardPage() {
                   );
                 })}
 
-                <Button className="w-full font-semibold gap-2 mt-4" data-testid="btn-upgrade">
-                  <Star className="w-4 h-4 fill-current" />
-                  Upgrade to MilFi Pro - $9.99/month
-                </Button>
+                {dashboard.proFeatures.some(f => f.locked) ? (
+                  <Link href="/pricing">
+                    <Button className="w-full font-semibold gap-2 mt-4" data-testid="btn-upgrade">
+                      <Star className="w-4 h-4 fill-current" />
+                      Upgrade to MilFi Pro - $9.99/month
+                    </Button>
+                  </Link>
+                ) : (
+                  <ManageSubscriptionButton />
+                )}
               </div>
             </div>
           </div>
@@ -263,6 +270,46 @@ function SavedCalculationCard({ calc }: { calc: any }) {
         </Button>
       </CardContent>
     </Card>
+  );
+}
+
+function ManageSubscriptionButton() {
+  const [loading, setLoading] = useState(false);
+  const { toast } = useToast();
+  const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+  const handleManage = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${basePath}/api/stripe/portal`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        toast({ title: "Error", description: "Could not open billing portal.", variant: "destructive" });
+      }
+    } catch {
+      toast({ title: "Error", description: "Something went wrong.", variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="mt-4 space-y-2">
+      <div className="flex items-center gap-2 justify-center text-sm text-primary font-medium">
+        <Crown className="w-4 h-4" />
+        MilFi Pro Active
+      </div>
+      <Button variant="outline" onClick={handleManage} disabled={loading} className="w-full gap-2 text-sm">
+        <Settings className="w-4 h-4" />
+        {loading ? "Loading..." : "Manage Subscription"}
+      </Button>
+    </div>
   );
 }
 
