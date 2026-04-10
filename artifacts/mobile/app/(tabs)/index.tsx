@@ -12,11 +12,23 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CustomizeDashboardModal, type DashboardCardConfig } from "@/components/CustomizeDashboardModal";
 import { LoadingScreen, ErrorState } from "@/components/LoadingScreen";
 import { SectionHeader } from "@/components/SectionHeader";
 import { BUDGET_CATEGORIES, getBasePay, getBAS, getBAH } from "@/constants/militaryData";
 import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
+
+const DASHBOARD_PREFS_KEY = "@milfi_dashboard_prefs";
+
+const DEFAULT_CARD_PREFS: Record<string, boolean> = {
+  accounts: true,
+  syncRow: true,
+  completeSetup: true,
+  quickActions: true,
+  payBreakdown: true,
+  topExpenses: true,
+};
 
 interface AccountRowProps {
   icon: keyof typeof Feather.glyphMap;
@@ -120,16 +132,31 @@ export default function DashboardScreen() {
   const [dtiVisited, setDtiVisited] = useState(false);
   const [allotmentsVisited, setAllotmentsVisited] = useState(false);
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
+  const [cardPrefs, setCardPrefs] = useState<Record<string, boolean>>(DEFAULT_CARD_PREFS);
+  const [showCustomize, setShowCustomize] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const [dti, allot] = await Promise.all([
+        const [dti, allot, prefs] = await Promise.all([
           AsyncStorage.getItem(SETUP_KEYS.dti),
           AsyncStorage.getItem(SETUP_KEYS.allotments),
+          AsyncStorage.getItem(DASHBOARD_PREFS_KEY),
         ]);
         if (dti === "true") setDtiVisited(true);
         if (allot === "true") setAllotmentsVisited(true);
+        if (prefs) {
+          try {
+            const parsed = JSON.parse(prefs);
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+              setCardPrefs({ ...DEFAULT_CARD_PREFS, ...parsed });
+            } else {
+              AsyncStorage.removeItem(DASHBOARD_PREFS_KEY).catch(() => {});
+            }
+          } catch {
+            AsyncStorage.removeItem(DASHBOARD_PREFS_KEY).catch(() => {});
+          }
+        }
       } catch {}
     })();
   }, []);
@@ -141,6 +168,21 @@ export default function DashboardScreen() {
 
   const handleRefresh = useCallback(() => {
     setLastRefresh(new Date());
+  }, []);
+
+  const prefsWriteRef = React.useRef<NodeJS.Timeout | null>(null);
+  const latestPrefsRef = React.useRef(cardPrefs);
+
+  const handleToggleCard = useCallback((id: string) => {
+    setCardPrefs((prev) => {
+      const updated = { ...prev, [id]: !prev[id] };
+      latestPrefsRef.current = updated;
+      if (prefsWriteRef.current) clearTimeout(prefsWriteRef.current);
+      prefsWriteRef.current = setTimeout(() => {
+        AsyncStorage.setItem(DASHBOARD_PREFS_KEY, JSON.stringify(latestPrefsRef.current)).catch(() => {});
+      }, 300);
+      return updated;
+    });
   }, []);
 
   const basePay = profile ? getBasePay(profile.rank, profile.yearsOfService) : 0;
@@ -168,6 +210,25 @@ export default function DashboardScreen() {
   const pendingTasks = setupTasks.filter((t) => !t.done);
   const completedTasks = setupTasks.filter((t) => t.done);
   const progressPct = totalTasks > 0 ? (completedCount / totalTasks) * 100 : 0;
+
+  const topCategories = BUDGET_CATEGORIES.map((cat) => {
+    const catTotal = expenses
+      .filter((e) => e.category === cat.id)
+      .reduce((sum, e) => sum + e.amount, 0);
+    return { ...cat, total: catTotal };
+  })
+    .filter((c) => c.total > 0)
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 4);
+
+  const customizeCards: DashboardCardConfig[] = [
+    { id: "accounts", label: "Accounts", section: "insights", enabled: cardPrefs.accounts },
+    { id: "syncRow", label: "Sync Status", section: "insights", enabled: cardPrefs.syncRow },
+    { id: "payBreakdown", label: "Pay Breakdown", section: "insights", enabled: cardPrefs.payBreakdown },
+    { id: "completeSetup", label: "Complete Setup", section: "cards", enabled: cardPrefs.completeSetup },
+    { id: "quickActions", label: "Quick Actions", section: "cards", enabled: cardPrefs.quickActions },
+    { id: "topExpenses", label: "Top Expenses", section: "cards", enabled: cardPrefs.topExpenses },
+  ];
 
   const refreshTimeStr = lastRefresh.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toLowerCase();
   const now = new Date();
@@ -214,60 +275,64 @@ export default function DashboardScreen() {
         </TouchableOpacity>
       </View>
 
-      <View style={styles.accountsSection}>
-        <View style={styles.accountsHeader}>
-          <Text style={[styles.accountsTitle, { color: colors.foreground }]}>ACCOUNTS</Text>
-        </View>
+      {cardPrefs.accounts && (
+        <View style={styles.accountsSection}>
+          <View style={styles.accountsHeader}>
+            <Text style={[styles.accountsTitle, { color: colors.foreground }]}>ACCOUNTS</Text>
+          </View>
 
-        <View style={[styles.accountsCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
-          <AccountRow
-            icon="dollar-sign"
-            iconBg={colors.gold + "18"}
-            iconColor={colors.gold}
-            label="Base Pay"
-            amount={basePay}
-            detail={profile ? `${profile.rank} / ${profile.yearsOfService}+ years of service` : "Set up profile to calculate"}
-          />
-          <View style={[styles.accountDivider, { backgroundColor: colors.border }]} />
-          <AccountRow
-            icon="home"
-            iconBg={colors.primary + "14"}
-            iconColor={colors.primary}
-            label="BAH"
-            amount={bah}
-            detail={profile ? `${profile.location} / ${profile.hasDependents ? "With" : "Without"} dependents` : "Set up profile to calculate"}
-          />
-          <View style={[styles.accountDivider, { backgroundColor: colors.border }]} />
-          <AccountRow
-            icon="shopping-bag"
-            iconBg={colors.success + "14"}
-            iconColor={colors.success}
-            label="BAS"
-            amount={bas}
-            detail={profile ? (profile.rank.startsWith("E-") ? "Enlisted rate" : "Officer rate") : undefined}
-          />
-          <View style={[styles.accountDivider, { backgroundColor: colors.border }]} />
-          <AccountRow
-            icon="trending-up"
-            iconBg={takeHome >= 0 ? colors.success + "14" : colors.destructive + "14"}
-            iconColor={takeHome >= 0 ? colors.success : colors.destructive}
-            label="Net Take-Home"
-            amount={takeHome}
-            negative={takeHome < 0}
-            infoIcon
-          />
-          <View style={[styles.accountDivider, { backgroundColor: colors.border }]} />
-          <AccountRow
-            icon="repeat"
-            iconBg={colors.warning + "14"}
-            iconColor={colors.warning}
-            label="Subscriptions"
-            amount={activeSubTotal}
-            negative={activeSubTotal > 0}
-            detail={`${subscriptions.filter(s => s.isActive).length} active subscriptions`}
-          />
+          <View style={[styles.accountsCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+            <AccountRow
+              icon="dollar-sign"
+              iconBg={colors.gold + "18"}
+              iconColor={colors.gold}
+              label="Base Pay"
+              amount={basePay}
+              detail={profile ? `${profile.rank} / ${profile.yearsOfService}+ years of service` : "Set up profile to calculate"}
+            />
+            <View style={[styles.accountDivider, { backgroundColor: colors.border }]} />
+            <AccountRow
+              icon="home"
+              iconBg={colors.primary + "14"}
+              iconColor={colors.primary}
+              label="BAH"
+              amount={bah}
+              detail={profile ? `${profile.location} / ${profile.hasDependents ? "With" : "Without"} dependents` : "Set up profile to calculate"}
+            />
+            <View style={[styles.accountDivider, { backgroundColor: colors.border }]} />
+            <AccountRow
+              icon="shopping-bag"
+              iconBg={colors.success + "14"}
+              iconColor={colors.success}
+              label="BAS"
+              amount={bas}
+              detail={profile ? (profile.rank.startsWith("E-") ? "Enlisted rate" : "Officer rate") : undefined}
+            />
+            <View style={[styles.accountDivider, { backgroundColor: colors.border }]} />
+            <AccountRow
+              icon="trending-up"
+              iconBg={takeHome >= 0 ? colors.success + "14" : colors.destructive + "14"}
+              iconColor={takeHome >= 0 ? colors.success : colors.destructive}
+              label="Net Take-Home"
+              amount={takeHome}
+              negative={takeHome < 0}
+              infoIcon
+            />
+            <View style={[styles.accountDivider, { backgroundColor: colors.border }]} />
+            <AccountRow
+              icon="repeat"
+              iconBg={colors.warning + "14"}
+              iconColor={colors.warning}
+              label="Subscriptions"
+              amount={activeSubTotal}
+              negative={activeSubTotal > 0}
+              detail={`${subscriptions.filter(s => s.isActive).length} active subscriptions`}
+            />
+          </View>
         </View>
+      )}
 
+      {cardPrefs.syncRow && (
         <View style={styles.syncRow}>
           <Feather name="clock" size={12} color={colors.mutedForeground} />
           <Text style={[styles.syncText, { color: colors.mutedForeground }]}>
@@ -282,9 +347,25 @@ export default function DashboardScreen() {
             <Text style={[styles.syncLink, { color: colors.foreground }]}>Refresh</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      )}
 
-      {completedCount < totalTasks ? (
+      {cardPrefs.payBreakdown && totalIncome > 0 && (
+        <>
+          <SectionHeader title="PAY BREAKDOWN" />
+          <View style={[styles.payStripRow, { marginHorizontal: 16 }]}>
+            <View style={[styles.payStripCard, { backgroundColor: colors.goldFaint, borderColor: colors.gold + "2E", borderRadius: colors.radius }]}>
+              <Text style={[styles.payStripLabel, { color: colors.mutedForeground }]}>GROSS INCOME</Text>
+              <Text style={[styles.payStripAmount, { color: colors.gold }]}>${totalIncome.toLocaleString()}</Text>
+            </View>
+            <View style={[styles.payStripCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+              <Text style={[styles.payStripLabel, { color: colors.mutedForeground }]}>SPENDING</Text>
+              <Text style={[styles.payStripAmount, { color: colors.destructive }]}>${totalSpending.toFixed(0)}</Text>
+            </View>
+          </View>
+        </>
+      )}
+
+      {cardPrefs.completeSetup && completedCount < totalTasks ? (
         <View style={styles.setupSection}>
           <View style={styles.setupHeader}>
             <Text style={[styles.setupHeaderLabel, { color: colors.mutedForeground }]}>
@@ -347,38 +428,84 @@ export default function DashboardScreen() {
         </View>
       ) : null}
 
-      <SectionHeader title="QUICK ACTIONS" />
-      <View style={styles.actionsGrid}>
-        {[
-          { label: "Pay Calc", icon: "dollar-sign" as const, route: "/(tabs)/pay" },
-          { label: "Budget", icon: "pie-chart" as const, route: "/(tabs)/budget" },
-          { label: "BAH", icon: "map-pin" as const, route: "/bah-lookup" },
-          { label: "DTI", icon: "percent" as const, route: "/dti-calculator" },
-          { label: "LES", icon: "file-text" as const, route: "/les-guide" },
-          { label: "Allotments", icon: "list" as const, route: "/allotments" },
-          { label: "SCRA", icon: "shield" as const, route: "/scra-info" },
-          { label: "Settings", icon: "settings" as const, route: "/settings" },
-        ].map((action) => (
-          <TouchableOpacity
-            key={action.label}
-            style={[styles.actionCell, {
-              backgroundColor: colors.card,
-              borderColor: colors.border,
-              borderRadius: colors.radius,
-            }]}
-            onPress={() => router.push(action.route as any)}
-            activeOpacity={0.7}
-            accessibilityLabel={action.label}
-            accessibilityRole="button"
-            accessibilityHint={`Opens ${action.label}`}
-          >
-            <View style={[styles.actionIcon, { backgroundColor: colors.primary + "14" }]}>
-              <Feather name={action.icon} size={17} color={colors.primary} />
-            </View>
-            <Text style={[styles.actionLabel, { color: colors.mutedForeground }]}>{action.label}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      {cardPrefs.topExpenses && topCategories.length > 0 ? (
+        <>
+          <SectionHeader title="TOP EXPENSES" actionLabel="See All" onAction={() => router.push("/(tabs)/budget")} />
+          <View style={[styles.expenseCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+            {topCategories.map((cat, i) => (
+              <View
+                key={cat.id}
+                style={[
+                  styles.expenseRow,
+                  i < topCategories.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border },
+                ]}
+              >
+                <View style={[styles.expenseIcon, { backgroundColor: colors.primary + "12" }]}>
+                  <Feather name={cat.icon} size={14} color={colors.primary} />
+                </View>
+                <Text style={[styles.expenseName, { color: colors.foreground }]}>{cat.label}</Text>
+                <Text style={[styles.expenseAmt, { color: colors.accent }]}>${cat.total.toFixed(0)}</Text>
+              </View>
+            ))}
+          </View>
+        </>
+      ) : null}
+
+      {cardPrefs.quickActions && (
+        <>
+          <SectionHeader title="QUICK ACTIONS" />
+          <View style={styles.actionsGrid}>
+            {[
+              { label: "Pay Calc", icon: "dollar-sign" as const, route: "/(tabs)/pay" },
+              { label: "Budget", icon: "pie-chart" as const, route: "/(tabs)/budget" },
+              { label: "BAH", icon: "map-pin" as const, route: "/bah-lookup" },
+              { label: "DTI", icon: "percent" as const, route: "/dti-calculator" },
+              { label: "LES", icon: "file-text" as const, route: "/les-guide" },
+              { label: "Allotments", icon: "list" as const, route: "/allotments" },
+              { label: "SCRA", icon: "shield" as const, route: "/scra-info" },
+              { label: "Settings", icon: "settings" as const, route: "/settings" },
+            ].map((action) => (
+              <TouchableOpacity
+                key={action.label}
+                style={[styles.actionCell, {
+                  backgroundColor: colors.card,
+                  borderColor: colors.border,
+                  borderRadius: colors.radius,
+                }]}
+                onPress={() => router.push(action.route as any)}
+                activeOpacity={0.7}
+                accessibilityLabel={action.label}
+                accessibilityRole="button"
+                accessibilityHint={`Opens ${action.label}`}
+              >
+                <View style={[styles.actionIcon, { backgroundColor: colors.primary + "14" }]}>
+                  <Feather name={action.icon} size={17} color={colors.primary} />
+                </View>
+                <Text style={[styles.actionLabel, { color: colors.mutedForeground }]}>{action.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </>
+      )}
+
+      <TouchableOpacity
+        style={[styles.customizeBtn, { borderColor: colors.border, borderRadius: colors.radius }]}
+        onPress={() => setShowCustomize(true)}
+        activeOpacity={0.7}
+        accessibilityLabel="Customize Dashboard"
+        accessibilityRole="button"
+        accessibilityHint="Opens dashboard customization options"
+      >
+        <Feather name="sliders" size={16} color={colors.mutedForeground} />
+        <Text style={[styles.customizeBtnText, { color: colors.mutedForeground }]}>Customize Dashboard</Text>
+      </TouchableOpacity>
+
+      <CustomizeDashboardModal
+        visible={showCustomize}
+        onClose={() => setShowCustomize(false)}
+        cards={customizeCards}
+        onToggle={handleToggleCard}
+      />
     </ScrollView>
   );
 }
@@ -583,6 +710,71 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "Inter_400Regular",
     textDecorationLine: "line-through",
+  },
+  payStripRow: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  payStripCard: {
+    flex: 1,
+    borderWidth: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    gap: 4,
+  },
+  payStripLabel: {
+    fontSize: 9,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 1.5,
+  },
+  payStripAmount: {
+    fontSize: 20,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 0.3,
+  },
+  expenseCard: {
+    marginHorizontal: 16,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  expenseRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 13,
+    paddingHorizontal: 14,
+    gap: 12,
+  },
+  expenseIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  expenseName: {
+    flex: 1,
+    fontSize: 14,
+    fontFamily: "Inter_500Medium",
+  },
+  expenseAmt: {
+    fontSize: 14,
+    fontFamily: "Inter_600SemiBold",
+  },
+  customizeBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    marginHorizontal: 16,
+    marginTop: 24,
+    marginBottom: 8,
+    paddingVertical: 14,
+    borderWidth: 1,
+    borderStyle: "dashed",
+  },
+  customizeBtnText: {
+    fontSize: 14,
+    fontFamily: "Inter_500Medium",
   },
   actionsGrid: {
     flexDirection: "row",
