@@ -1,15 +1,22 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: MilFi Military Finance API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: pay
+    description: Military pay calculator
+  - name: bah
+    description: BAH lookup
+  - name: user
+    description: User profile and saved data
+  - name: dashboard
+    description: Dashboard summary
 paths:
   /healthz:
     get:
@@ -24,6 +31,235 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /pay/calculate:
+    post:
+      operationId: calculatePay
+      tags: [pay]
+      summary: Calculate military pay
+      description: Calculate total military compensation based on rank, years of service, and dependency status
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayCalculateRequest"
+      responses:
+        "200":
+          description: Pay calculation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayCalculateResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /pay/grades:
+    get:
+      operationId: listPayGrades
+      tags: [pay]
+      summary: List all pay grades
+      description: Returns all available pay grades grouped by category
+      responses:
+        "200":
+          description: Pay grades list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PayGrade"
+
+  /bah/lookup:
+    post:
+      operationId: lookupBah
+      tags: [bah]
+      summary: Look up BAH rate
+      description: Look up Basic Allowance for Housing rate by ZIP code, pay grade, and dependency status
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BahLookupRequest"
+      responses:
+        "200":
+          description: BAH lookup result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BahLookupResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bah/stations:
+    get:
+      operationId: listStations
+      tags: [bah]
+      summary: List military installations
+      description: Returns list of military installations with ZIP codes for BAH lookup
+      responses:
+        "200":
+          description: Stations list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Station"
+
+  /user/profile:
+    get:
+      operationId: getUserProfile
+      tags: [user]
+      summary: Get user profile
+      description: Get the authenticated user's profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Profile not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: upsertUserProfile
+      tags: [user]
+      summary: Create or update user profile
+      description: Create or update the authenticated user's military profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertUserProfileRequest"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /user/calculations:
+    get:
+      operationId: listSavedCalculations
+      tags: [user]
+      summary: List saved calculations
+      description: Get all saved calculations for the authenticated user
+      responses:
+        "200":
+          description: Saved calculations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedCalculation"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: saveCalculation
+      tags: [user]
+      summary: Save a calculation
+      description: Save a pay or BAH calculation for the authenticated user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveCalculationRequest"
+      responses:
+        "201":
+          description: Saved calculation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedCalculation"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /user/calculations/{id}:
+    delete:
+      operationId: deleteCalculation
+      tags: [user]
+      summary: Delete a saved calculation
+      description: Delete a saved calculation by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary
+      description: Get personalized dashboard summary for the authenticated user
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +270,283 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    PayCalculateRequest:
+      type: object
+      properties:
+        payGrade:
+          type: string
+          description: "Pay grade (e.g. E-1, O-3, W-2)"
+        yearsOfService:
+          type: integer
+          minimum: 0
+          maximum: 40
+        dependencyStatus:
+          type: string
+          enum: [single, married, with_children]
+        zipCode:
+          type: string
+          description: "Optional ZIP code for BAH inclusion"
+      required:
+        - payGrade
+        - yearsOfService
+        - dependencyStatus
+
+    PayCalculateResponse:
+      type: object
+      properties:
+        payGrade:
+          type: string
+        yearsOfService:
+          type: integer
+        dependencyStatus:
+          type: string
+        basePay:
+          type: number
+        bah:
+          type: number
+        bas:
+          type: number
+        totalMonthly:
+          type: number
+        totalAnnual:
+          type: number
+        civilianEquivalent:
+          type: number
+          description: "Tax-adjusted civilian equivalent salary"
+      required:
+        - payGrade
+        - yearsOfService
+        - dependencyStatus
+        - basePay
+        - bah
+        - bas
+        - totalMonthly
+        - totalAnnual
+        - civilianEquivalent
+
+    PayGrade:
+      type: object
+      properties:
+        grade:
+          type: string
+        category:
+          type: string
+          enum: [enlisted, officer, warrant]
+        title:
+          type: string
+      required:
+        - grade
+        - category
+        - title
+
+    BahLookupRequest:
+      type: object
+      properties:
+        zipCode:
+          type: string
+        payGrade:
+          type: string
+        withDependents:
+          type: boolean
+      required:
+        - zipCode
+        - payGrade
+        - withDependents
+
+    BahLookupResponse:
+      type: object
+      properties:
+        zipCode:
+          type: string
+        location:
+          type: string
+        payGrade:
+          type: string
+        withDependents:
+          type: boolean
+        monthlyRate:
+          type: number
+        annualRate:
+          type: number
+        installation:
+          type: string
+      required:
+        - zipCode
+        - location
+        - payGrade
+        - withDependents
+        - monthlyRate
+        - annualRate
+        - installation
+
+    Station:
+      type: object
+      properties:
+        name:
+          type: string
+        zipCode:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        branch:
+          type: string
+      required:
+        - name
+        - zipCode
+        - city
+        - state
+        - branch
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        clerkId:
+          type: string
+        branch:
+          type: string
+        payGrade:
+          type: string
+        yearsOfService:
+          type: integer
+        dependencyStatus:
+          type: string
+        zipCode:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - clerkId
+        - branch
+        - payGrade
+        - yearsOfService
+        - dependencyStatus
+        - zipCode
+        - createdAt
+        - updatedAt
+
+    UpsertUserProfileRequest:
+      type: object
+      properties:
+        branch:
+          type: string
+        payGrade:
+          type: string
+        yearsOfService:
+          type: integer
+          minimum: 0
+          maximum: 40
+        dependencyStatus:
+          type: string
+          enum: [single, married, with_children]
+        zipCode:
+          type: string
+      required:
+        - branch
+        - payGrade
+        - yearsOfService
+        - dependencyStatus
+        - zipCode
+
+    SavedCalculation:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        type:
+          type: string
+          enum: [pay, bah]
+        label:
+          type: string
+        inputs:
+          type: object
+        results:
+          type: object
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - type
+        - label
+        - inputs
+        - results
+        - createdAt
+
+    SaveCalculationRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [pay, bah]
+        label:
+          type: string
+        inputs:
+          type: object
+        results:
+          type: object
+      required:
+        - type
+        - label
+        - inputs
+        - results
+
+    DashboardSummary:
+      type: object
+      properties:
+        profile:
+          $ref: "#/components/schemas/UserProfile"
+        currentPay:
+          $ref: "#/components/schemas/PayCalculateResponse"
+        recentCalculations:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavedCalculation"
+        proFeatures:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProFeature"
+      required:
+        - profile
+        - currentPay
+        - recentCalculations
+        - proFeatures
+
+    ProFeature:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        locked:
+          type: boolean
+      required:
+        - id
+        - name
+        - description
+        - icon
+        - locked

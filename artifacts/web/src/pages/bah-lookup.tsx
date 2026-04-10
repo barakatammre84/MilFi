@@ -1,0 +1,220 @@
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { MapPin, DollarSign, Building2, Save } from "lucide-react";
+import { Show } from "@clerk/react";
+import {
+  useLookupBah,
+  useListPayGrades,
+  useListStations,
+  useSaveCalculation,
+  getListSavedCalculationsQueryKey,
+} from "@workspace/api-client-react";
+
+function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
+}
+
+export function BahLookupPage() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { data: payGrades } = useListPayGrades();
+  const { data: stations } = useListStations();
+  const lookupBah = useLookupBah();
+  const saveCalc = useSaveCalculation();
+
+  const [zipCode, setZipCode] = useState("");
+  const [payGrade, setPayGrade] = useState("");
+  const [withDependents, setWithDependents] = useState(false);
+
+  const result = lookupBah.data;
+
+  const handleLookup = () => {
+    if (!zipCode || !payGrade) {
+      toast({ title: "Missing fields", description: "Please select a station and pay grade.", variant: "destructive" });
+      return;
+    }
+    lookupBah.mutate({ data: { zipCode, payGrade, withDependents } });
+  };
+
+  const handleSave = () => {
+    if (!result) return;
+    saveCalc.mutate(
+      {
+        data: {
+          type: "bah",
+          label: `BAH ${result.installation} ${payGrade}`,
+          inputs: { zipCode, payGrade, withDependents },
+          results: result,
+        },
+      },
+      {
+        onSuccess: () => {
+          toast({ title: "Saved", description: "BAH lookup saved to your dashboard." });
+          queryClient.invalidateQueries({ queryKey: getListSavedCalculationsQueryKey() });
+        },
+        onError: () => {
+          toast({ title: "Error", description: "Could not save. Make sure you have a profile set up.", variant: "destructive" });
+        },
+      }
+    );
+  };
+
+  const enlisted = payGrades?.filter((g) => g.category === "enlisted") ?? [];
+  const officers = payGrades?.filter((g) => g.category === "officer") ?? [];
+  const warrants = payGrades?.filter((g) => g.category === "warrant") ?? [];
+
+  return (
+    <div className="container mx-auto px-4 py-10 md:py-16 max-w-5xl">
+      <div className="mb-10">
+        <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 mb-4">
+          <MapPin className="w-3.5 h-3.5 text-primary" />
+          <span className="text-xs font-semibold text-primary uppercase tracking-wider">BAH Lookup</span>
+        </div>
+        <h1 className="text-3xl md:text-4xl font-bold" data-testid="text-bah-title">BAH Rate Lookup</h1>
+        <p className="mt-2 text-muted-foreground text-lg">Find Basic Allowance for Housing rates by duty station for 2026.</p>
+      </div>
+
+      <div className="grid lg:grid-cols-5 gap-8">
+        <div className="lg:col-span-2">
+          <Card className="border-border/50" data-testid="card-bah-form">
+            <CardHeader className="pb-4">
+              <h2 className="font-semibold text-lg">Lookup Details</h2>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <Label>Duty Station</Label>
+                <Select value={zipCode} onValueChange={setZipCode}>
+                  <SelectTrigger data-testid="select-trigger-station">
+                    <SelectValue placeholder="Select a station" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {stations?.map((s) => (
+                      <SelectItem key={s.zipCode} value={s.zipCode} data-testid={`option-station-${s.zipCode}`}>
+                        {s.name} - {s.city}, {s.state}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Pay Grade</Label>
+                <Select value={payGrade} onValueChange={setPayGrade}>
+                  <SelectTrigger data-testid="select-trigger-grade">
+                    <SelectValue placeholder="Select pay grade" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">Enlisted</div>
+                    {enlisted.map((g) => (
+                      <SelectItem key={g.grade} value={g.grade}>{g.grade} - {g.title}</SelectItem>
+                    ))}
+                    <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground mt-1">Officer</div>
+                    {officers.map((g) => (
+                      <SelectItem key={g.grade} value={g.grade}>{g.grade} - {g.title}</SelectItem>
+                    ))}
+                    <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground mt-1">Warrant Officer</div>
+                    {warrants.map((g) => (
+                      <SelectItem key={g.grade} value={g.grade}>{g.grade} - {g.title}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <Label>With Dependents</Label>
+                <Switch checked={withDependents} onCheckedChange={setWithDependents} data-testid="switch-dependents" />
+              </div>
+
+              <Button onClick={handleLookup} className="w-full font-semibold" disabled={lookupBah.isPending} data-testid="btn-lookup">
+                {lookupBah.isPending ? "Looking up..." : "Look Up BAH Rate"}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="lg:col-span-3">
+          {result ? (
+            <div className="space-y-4" data-testid="bah-results">
+              <Card className="border-primary/30 bg-primary/5">
+                <CardContent className="p-6">
+                  <div className="flex items-start gap-4 mb-6">
+                    <div className="w-12 h-12 rounded-lg bg-primary/20 flex items-center justify-center flex-shrink-0">
+                      <Building2 className="w-6 h-6 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold" data-testid="text-bah-installation">{result.installation}</h3>
+                      <p className="text-muted-foreground" data-testid="text-bah-location">{result.location}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-6">
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-1">Monthly BAH Rate</p>
+                      <p className="text-3xl font-bold text-primary" data-testid="text-bah-monthly">{formatCurrency(result.monthlyRate)}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-1">Annual BAH</p>
+                      <p className="text-3xl font-bold" data-testid="text-bah-annual">{formatCurrency(result.annualRate)}</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-border/50 grid grid-cols-3 gap-4 text-sm">
+                    <div>
+                      <p className="text-muted-foreground">Pay Grade</p>
+                      <p className="font-semibold" data-testid="text-bah-grade">{result.payGrade}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">ZIP Code</p>
+                      <p className="font-semibold" data-testid="text-bah-zip">{result.zipCode}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">Dependents</p>
+                      <p className="font-semibold" data-testid="text-bah-dependents">{result.withDependents ? "Yes" : "No"}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <div className="p-4 rounded-lg bg-secondary/50 border border-border/50">
+                <div className="flex items-start gap-3">
+                  <DollarSign className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                  <div className="text-sm">
+                    <p className="font-medium">Tax-Free Benefit</p>
+                    <p className="text-muted-foreground mt-1">
+                      BAH is a non-taxable allowance, meaning your{" "}
+                      <span className="text-foreground font-medium">{formatCurrency(result.annualRate)}</span>{" "}
+                      annual BAH is worth approximately{" "}
+                      <span className="text-primary font-medium">{formatCurrency(result.annualRate / 0.78)}</span>{" "}
+                      in civilian pre-tax salary (at 22% bracket).
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <Show when="signed-in">
+                <Button onClick={handleSave} variant="outline" className="gap-2" disabled={saveCalc.isPending} data-testid="btn-save-bah">
+                  <Save className="w-4 h-4" />
+                  {saveCalc.isPending ? "Saving..." : "Save to Dashboard"}
+                </Button>
+              </Show>
+            </div>
+          ) : (
+            <div className="flex items-center justify-center h-full min-h-[300px]">
+              <div className="text-center text-muted-foreground">
+                <MapPin className="w-16 h-16 mx-auto mb-4 opacity-30" />
+                <p className="text-lg font-medium">Select a station and pay grade</p>
+                <p className="text-sm mt-1">BAH rates will appear here</p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,219 @@
+Perfect. 1-2 weeks, Replit Agent, web + iOS simultaneously. That’s doable — here’s the optimal strategy.
+
+The key insight for your setup:
+Replit Agent builds best when you give it one master prompt that defines the entire architecture upfront, then feature prompts one at a time. If you drip-feed it small prompts without a foundation, it rebuilds things and breaks existing code constantly.
+
+The right tech stack for web + iOS simultaneously:
+Don’t build a React web app and wrap it. Build it as a Progressive Web App (PWA) from day one — it runs perfectly in the browser AND installs on iPhone like a native app. Then submit the same codebase to the App Store via Capacitor. One codebase, both platforms.
+
+
+
+|Layer      |Technology         |Why                         |
+|-----------|-------------------|----------------------------|
+|Frontend   |React + Vite + PWA |Works on web + wraps to iOS |
+|Styling    |Tailwind CSS       |Mobile-first, fast          |
+|Backend    |Node.js + Express  |Simple, Replit-native       |
+|Database   |PostgreSQL (Replit)|Persistent, scalable        |
+|Auth       |JWT + bcrypt       |Standard, secure            |
+|Payments   |Stripe             |Best-in-class               |
+|iOS wrapper|Capacitor          |Free, converts PWA to native|
+|Hosting    |Replit Deployments |One-click deploy            |
+
+Your Master Architecture Prompt
+This is the single most important prompt. Paste this into Replit Agent first before anything else:
+
+Build the complete foundation for MilFi — a military financial planning app positioned as “Rocket Money for military families.”
+ARCHITECTURE — set this up exactly:
+
+milfi/
+├── client/                 # React frontend
+│   ├── src/
+│   │   ├── components/     # Reusable UI components
+│   │   ├── pages/          # Route-level pages
+│   │   ├── hooks/          # Custom React hooks
+│   │   ├── context/        # Auth context
+│   │   ├── data/           # Hardcoded pay tables
+│   │   ├── utils/          # Helper functions
+│   │   └── App.jsx
+│   ├── public/
+│   │   └── manifest.json   # PWA manifest
+│   └── vite.config.js
+├── server/                 # Node.js backend
+│   ├── routes/             # API routes
+│   ├── middleware/         # Auth middleware
+│   ├── db/                 # Database queries
+│   └── index.js
+└── package.json
+
+
+BRAND SYSTEM — use these values everywhere:
+	•	Background: #0a1628 (dark navy)
+	•	Card background: #0f2040
+	•	Gold accent: #c9a84c
+	•	Gold hover: #e0b85a
+	•	Text: #ffffff
+	•	Muted text: #8899aa
+	•	Font: Inter (Google Fonts)
+	•	Border radius: 12px
+	•	Card shadow: 0 4px 24px rgba(0,0,0,0.3)
+DATABASE SCHEMA — create these tables:
+
+users (
+  id SERIAL PRIMARY KEY,
+  email VARCHAR UNIQUE NOT NULL,
+  password_hash VARCHAR NOT NULL,
+  first_name VARCHAR,
+  branch VARCHAR,
+  pay_grade VARCHAR,
+  years_of_service INTEGER,
+  dependency_status VARCHAR,
+  zip_code VARCHAR,
+  subscription_status VARCHAR DEFAULT 'free',
+  stripe_customer_id VARCHAR,
+  created_at TIMESTAMP DEFAULT NOW()
+)
+
+waitlist (
+  id SERIAL PRIMARY KEY,
+  email VARCHAR UNIQUE NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW()
+)
+
+user_calculations (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id),
+  calculation_type VARCHAR,
+  inputs JSONB,
+  results JSONB,
+  created_at TIMESTAMP DEFAULT NOW()
+)
+
+
+REUSABLE COMPONENTS — build these:
+	•	Navbar — MilFi ★ logo in gold left, nav links right, hamburger on mobile, profile avatar when logged in
+	•	Button — variants: primary (gold bg), outline (gold border), danger (red)
+	•	Card — navy bg, gold border option, shadow
+	•	LoadingSpinner — gold spinner on navy
+	•	ProtectedRoute — redirects to /login if no JWT
+	•	ProFeatureGate — wraps Pro features, shows upgrade CTA if not subscribed
+AUTH SYSTEM:
+	•	JWT tokens stored in httpOnly cookies (not localStorage — more secure)
+	•	/api/auth/signup — hash password with bcrypt, save user, return JWT
+	•	/api/auth/login — validate credentials, return JWT
+	•	/api/auth/logout — clear cookie
+	•	/api/auth/me — return current user from JWT
+	•	Auth context in React using useContext
+ROUTES:
+	•	/ — Landing page
+	•	/calculator — Pay calculator (public)
+	•	/bah — BAH lookup (public)
+	•	/pricing — Pricing page (public)
+	•	/signup — Signup (redirect to /dashboard if logged in)
+	•	/login — Login (redirect to /dashboard if logged in)
+	•	/dashboard — Protected, requires auth
+	•	/dashboard/deployment — Pro only
+	•	/dashboard/les — Pro only
+	•	/dashboard/scra — Pro only
+	•	/dashboard/pcs — Pro only
+	•	/success — Post-Stripe success
+	•	/cancel — Post-Stripe cancel
+PWA SETUP:
+Create manifest.json with:
+	•	name: “MilFi”
+	•	short_name: “MilFi”
+	•	theme_color: “#0a1628”
+	•	background_color: “#0a1628”
+	•	display: “standalone”
+	•	icons: 192x192 and 512x512 (generate placeholder navy+gold icons)
+Add service worker for offline capability — cache the calculator and BAH data so it works without internet.
+ENVIRONMENT VARIABLES needed (I will add to Secrets):
+	•	DATABASE_URL
+	•	JWT_SECRET
+	•	STRIPE_SECRET_KEY
+	•	STRIPE_PUBLISHABLE_KEY
+	•	STRIPE_WEBHOOK_SECRET
+	•	STRIPE_PRO_MONTHLY_PRICE_ID
+	•	STRIPE_PRO_ANNUAL_PRICE_ID
+DATA FILES — create client/src/data/payTables.js with:
+2026 DFAS Base Pay (monthly):
+
+E1: { 0: 2037 }
+E2: { 0: 2286 }
+E3: { 0: 2407, 2: 2563 }
+E4: { 0: 2503, 2: 2636, 3: 2760, 4: 2880 }
+E5: { 0: 2849, 4: 2981, 6: 3106, 8: 3199 }
+E6: { 0: 3284, 6: 3483, 8: 3604, 10: 3713 }
+E7: { 0: 3803, 8: 4068, 10: 4211, 12: 4354 }
+E8: { 0: 5472, 10: 5681, 12: 5802, 14: 5924 }
+E9: { 0: 6006, 14: 6468, 16: 6684, 18: 6903 }
+O1: { 0: 3826, 2: 3960 }
+O2: { 0: 4409, 2: 4980, 3: 5130 }
+O3: { 0: 5273, 2: 5844, 4: 6306, 6: 6506 }
+O4: { 0: 6821, 4: 7450, 6: 7903, 8: 8216 }
+O5: { 0: 7975, 6: 8780, 8: 9211, 10: 9573 }
+O6: { 0: 9432, 10: 10,512, 12: 10,809 }
+W1: { 0: 3638, 2: 3898 }
+W2: { 0: 4199, 2: 4503 }
+W3: { 0: 4734, 2: 5043 }
+W4: { 0: 5226, 2: 5614 }
+W5: { 0: 6020, 2: 6410, 12: 6740 }
+
+
+BAH rates with dependents by pay grade (national average):
+
+E1-E3: 1200
+E4: 1380
+E5: 1500
+E6: 1620
+E7: 1750
+E8: 1890
+E9: 1980
+W1-W2: 1650
+W3-W4: 1800
+W5: 1950
+O1-O2: 1800
+O3: 1989
+O4: 2100
+O5: 2200
+O6: 2400
+
+
+BAH by ZIP (with dependents, O3 base):
+
+28307: { name: "Fort Liberty, NC", bah: 1989 }
+76544: { name: "Fort Cavazos, TX", bah: 1641 }
+92055: { name: "Camp Pendleton, CA", bah: 3366 }
+20755: { name: "Fort Meade, MD", bah: 2889 }
+22060: { name: "Fort Belvoir, VA", bah: 2889 }
+31905: { name: "Fort Moore, GA", bah: 1389 }
+98438: { name: "JBLM, WA", bah: 2268 }
+96860: { name: "Pearl Harbor, HI", bah: 3699 }
+32542: { name: "Eglin AFB, FL", bah: 1641 }
+78236: { name: "JBSA, TX", bah: 1641 }
+23665: { name: "Langley AFB, VA", bah: 2196 }
+85309: { name: "Luke AFB, AZ", bah: 1800 }
+94535: { name: "Travis AFB, CA", bah: 2889 }
+80840: { name: "Fort Carson, CO", bah: 1800 }
+36362: { name: "Fort Novosel, AL", bah: 1350 }
+
+
+BAS rates:
+Enlisted: $476.95/month
+Officer: $328.48/month
+TRICARE value: $7,500/year
+Civilian equivalent formula:
+(BasePay×12 + BAH×12 + BAS×12 + 7500) / 0.72
+Build the full foundation. Do not build page content yet — just the architecture, database, auth system, reusable components, data files, and routing. Make sure it runs without errors before stopping.
+
+After that runs — Feature Prompts in order:
+Once the foundation is solid, paste these one at a time:
+Feature Prompt 1: Landing Page
+Feature Prompt 2: Pay Calculator
+Feature Prompt 3: BAH Lookup
+Feature Prompt 4: Signup + Login
+Feature Prompt 5: Dashboard + Pro Gating
+Feature Prompt 6: Pricing + Stripe
+Feature Prompt 7: Pro Features (Deployment, LES, SCRA, PCS)
+Feature Prompt 8: PWA + iOS prep
+
+Want me to write out all 8 feature prompts right now so you have the complete build playbook in one place — ready to paste one by one into Replit Agent?​​​​​​​​​​​​​​​​

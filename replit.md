@@ -1,8 +1,12 @@
-# MilitaryFinance
+# MilitaryFinance (MilFi)
 
 ## Overview
 
-A mobile financial management app built specifically for military service members and families. Built with Expo (React Native) in a pnpm workspace monorepo.
+A military financial management platform with two main products:
+1. **MilFi Web App** — Full-stack React + Express web app with military pay calculator, BAH lookup, user accounts, and personalized dashboard
+2. **MilitaryFinance Mobile** — Expo (React Native) mobile app with pay calculator, budget tracker, subscription tracker, and more
+
+Built in a pnpm workspace monorepo.
 
 ## Stack
 
@@ -10,51 +14,98 @@ A mobile financial management app built specifically for military service member
 - **Node.js version**: 24
 - **Package manager**: pnpm
 - **TypeScript version**: 5.9
+- **Web framework**: React + Vite + Tailwind CSS v4
 - **Mobile framework**: Expo (React Native) with expo-router
 - **API framework**: Express 5
-- **Database**: PostgreSQL + Drizzle ORM (backend)
-- **Mobile persistence**: AsyncStorage (local)
+- **Authentication**: Clerk (v6, @clerk/react + @clerk/express)
+- **Database**: PostgreSQL + Drizzle ORM
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- **Build**: esbuild (API server), Vite (web)
 
-## App Features
+## Brand / Design
 
-- **Dashboard** — Financial overview with take-home pay, income vs. spending breakdown
-- **Pay Calculator** — Military base pay by rank and years of service (2024 pay tables)
-- **BAH/BAS Lookup** — Basic Allowance for Housing by location/rank, Basic Allowance for Subsistence
-- **Budget Tracker** — Track expenses by category with add/delete functionality
-- **Subscription Tracker** — Manage recurring subscriptions with monthly/yearly totals
-- **LES Guide** — Interactive guide to understanding Leave and Earnings Statements
-- **SCRA/MLA Info** — Educational content on Servicemembers Civil Relief Act and Military Lending Act protections
-- **Profile** — Set rank, years of service, duty station, and dependent status
+- **App Name**: MilFi
+- **Tagline**: "Military Finance, Simplified."
+- **Primary**: Dark Navy (#0a1628) — background
+- **Accent**: Gold (#c9a84c) — buttons, highlights, accents
+- **Text**: White on dark backgrounds
+- **Font**: Inter
+- **Logo**: Gold star icon + "MilFi" text
 
-## App Structure
+## Web App Features
+
+- **Landing Page** — Hero with tagline, feature cards, stats, Pro features preview
+- **Pay Calculator** — Calculate base pay, BAH, BAS, total monthly, annual, and civilian equivalent using 2026 DFAS pay tables. Select pay grade, years of service, dependency status, and optional duty station
+- **BAH Lookup** — Look up Basic Allowance for Housing by duty station (30 installations), pay grade, and dependency status
+- **Dashboard** (auth required) — Profile setup, current pay summary, saved calculations, Pro features preview (locked)
+- **Auth** — Clerk-based sign-in/sign-up with protected dashboard route
+- **Save Calculations** — Signed-in users can save pay/BAH calculations to their dashboard
+
+## Mobile App Features
+
+- Dashboard, Pay Calculator, BAH/BAS Lookup, Budget Tracker, Subscription Tracker, LES Guide, SCRA/MLA Info, Profile
+
+## Project Structure
 
 ```
-artifacts/mobile/
-├── app/
-│   ├── _layout.tsx          # Root layout with providers (BudgetProvider, QueryClient)
-│   ├── (tabs)/
-│   │   ├── _layout.tsx      # Tab bar with 4 tabs (Home, Pay, Budget, More)
-│   │   ├── index.tsx        # Dashboard/home screen
-│   │   ├── pay.tsx          # Pay calculator
-│   │   ├── budget.tsx       # Budget tracker
-│   │   └── more.tsx         # Tools & resources menu
-│   ├── profile.tsx          # Profile settings (modal)
-│   ├── bah-lookup.tsx       # BAH rate lookup
-│   ├── subscriptions.tsx    # Subscription manager
-│   ├── les-guide.tsx        # LES educational guide
-│   └── scra-info.tsx        # SCRA/MLA info
-├── components/              # Reusable UI components
-├── constants/
-│   ├── colors.ts            # Navy blue/gold theme with dark mode
-│   └── militaryData.ts      # Pay tables, BAH rates, ranks, categories
-├── context/
-│   └── BudgetContext.tsx     # Global state for expenses, subscriptions, profile
-└── hooks/
-    └── useColors.ts         # Theme hook
+artifacts/web/                    # Web app (React + Vite)
+├── src/
+│   ├── App.tsx                   # Router + Clerk provider + routes
+│   ├── index.css                 # Theme variables (navy/gold)
+│   ├── components/
+│   │   ├── layout.tsx            # Nav header + footer
+│   │   └── ui/                   # shadcn/ui components
+│   ├── pages/
+│   │   ├── landing.tsx           # Landing/marketing page
+│   │   ├── pay-calculator.tsx    # Pay calculator with form + results
+│   │   ├── bah-lookup.tsx        # BAH rate lookup
+│   │   ├── dashboard.tsx         # Auth dashboard + profile setup
+│   │   └── not-found.tsx         # 404 page
+│   ├── hooks/
+│   │   └── use-toast.ts          # Toast notification hook
+│   └── lib/
+│       └── queryClient.ts        # React Query client
+
+artifacts/api-server/             # Express API server
+├── src/
+│   ├── app.ts                    # Express app with Clerk middleware
+│   ├── routes/
+│   │   ├── index.ts              # Route registration
+│   │   ├── pay.ts                # POST /api/pay/calculate, GET /api/pay/grades
+│   │   ├── bah.ts                # POST /api/bah/lookup, GET /api/bah/stations
+│   │   ├── user.ts               # GET/PUT /api/user/profile, GET/POST/DELETE /api/user/calculations
+│   │   └── dashboard.ts          # GET /api/dashboard/summary
+│   ├── lib/
+│   │   └── militaryData.ts       # 2026 DFAS pay tables, 30 stations, BAH rates
+│   └── middlewares/
+│       └── requireAuth.ts        # Clerk auth middleware
+
+artifacts/mobile/                 # Expo mobile app
+lib/db/                           # Drizzle ORM schema + client
+lib/api-spec/                     # OpenAPI spec + Orval codegen config
+lib/api-zod/                      # Generated Zod schemas
+lib/api-client-react/             # Generated React Query hooks
 ```
+
+## Database Schema
+
+- **user_profiles**: clerkId, branch, payGrade, yearsOfService, dependencyStatus, zipCode
+- **saved_calculations**: userId (FK), type (pay/bah), label, inputs (jsonb), results (jsonb)
+
+## API Endpoints
+
+- `GET /api/healthz` — Health check
+- `GET /api/pay/grades` — List all pay grades
+- `POST /api/pay/calculate` — Calculate military pay
+- `GET /api/bah/stations` — List duty stations
+- `POST /api/bah/lookup` — Look up BAH rate
+- `GET /api/user/profile` — Get user profile (auth)
+- `PUT /api/user/profile` — Create/update profile (auth)
+- `GET /api/user/calculations` — List saved calculations (auth)
+- `POST /api/user/calculations` — Save a calculation (auth)
+- `DELETE /api/user/calculations/:id` — Delete calculation (auth, scoped to user)
+- `GET /api/dashboard/summary` — Get dashboard data (auth)
 
 ## Key Commands
 
@@ -63,12 +114,4 @@ artifacts/mobile/
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
-
-See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
-
-## Design
-
-- Navy blue (#1B5E8A) and gold (#C9942E) color scheme
-- Dark mode support
-- Inter font family
-- Military-themed icons and terminology
+- `pnpm --filter @workspace/web run dev` — run web app locally
