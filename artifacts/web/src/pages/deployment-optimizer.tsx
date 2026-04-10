@@ -1,11 +1,12 @@
 import { useState, useMemo } from "react";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { ProFeatureGate } from "@/components/pro-feature-gate";
-import { useGetUserProfile } from "@workspace/api-client-react";
+import { useGetUserProfile, useGetDashboardSummary } from "@workspace/api-client-react";
 import { ProSubnav } from "@/components/pro-subnav";
 import {
   Rocket, DollarSign, TrendingUp, Shield, PiggyBank, Percent,
@@ -79,15 +80,15 @@ function calculateDeployment(
 
 function DeploymentOptimizerContent() {
   const { data: profile } = useGetUserProfile();
+  const { data: dashboard } = useGetDashboardSummary({
+    query: { enabled: !!profile },
+  });
   const [deploymentMonths, setDeploymentMonths] = useState(6);
   const [currentTspPercent, setCurrentTspPercent] = useState(5);
   const [monthlyExpenses, setMonthlyExpenses] = useState("1500");
   const [calculated, setCalculated] = useState(false);
 
-  const basePay = useMemo(() => {
-    if (!profile) return 3500;
-    return 3500;
-  }, [profile]);
+  const basePay = dashboard?.currentPay?.basePay ?? 3500;
 
   const results = useMemo(() => {
     if (!calculated) return null;

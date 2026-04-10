@@ -1,7 +1,6 @@
 import { Link } from "wouter";
 import { Show } from "@clerk/react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Star, Lock } from "lucide-react";
 import { useGetUserProfile } from "@workspace/api-client-react";
 
@@ -15,7 +14,9 @@ export function ProFeatureGate({
   return (
     <>
       <Show when="signed-out">
-        <ProUpgradeOverlay featureName={featureName} signedOut />
+        <PreviewWithOverlay featureName={featureName} signedOut>
+          {children}
+        </PreviewWithOverlay>
       </Show>
       <Show when="signed-in">
         <ProGateInner featureName={featureName}>{children}</ProGateInner>
@@ -47,24 +48,38 @@ function ProGateInner({
   const isPro = profile?.subscriptionStatus === "pro";
 
   if (!isPro) {
-    return <ProUpgradeOverlay featureName={featureName} />;
+    return (
+      <PreviewWithOverlay featureName={featureName}>
+        {children}
+      </PreviewWithOverlay>
+    );
   }
 
   return <>{children}</>;
 }
 
-function ProUpgradeOverlay({
+function PreviewWithOverlay({
+  children,
   featureName,
   signedOut,
 }: {
+  children: React.ReactNode;
   featureName: string;
   signedOut?: boolean;
 }) {
   return (
-    <div className="container mx-auto px-4 py-16 max-w-lg">
-      <Card className="border-primary/30 bg-card">
-        <CardContent className="p-8 text-center">
-          <div className="w-16 h-16 mx-auto mb-6 rounded-xl bg-primary/10 flex items-center justify-center">
+    <div className="relative">
+      <div
+        className="pointer-events-none select-none"
+        aria-hidden="true"
+        style={{ filter: "blur(3px)", opacity: 0.5, maxHeight: "80vh", overflow: "hidden" }}
+      >
+        {children}
+      </div>
+
+      <div className="absolute inset-0 flex items-start justify-center pt-24 z-20 bg-gradient-to-b from-background/80 via-background/60 to-background/90">
+        <div className="text-center max-w-md px-4">
+          <div className="w-16 h-16 mx-auto mb-6 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
             <Lock className="w-8 h-8 text-primary" />
           </div>
           <h2 className="text-2xl font-bold mb-2">{featureName}</h2>
@@ -80,8 +95,8 @@ function ProUpgradeOverlay({
           <p className="text-xs text-muted-foreground mt-4">
             Starting at $9.99/month
           </p>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
