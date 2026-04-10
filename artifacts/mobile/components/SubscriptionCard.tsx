@@ -54,6 +54,9 @@ export function SubscriptionCard({
       <View style={styles.actions}>
         <TouchableOpacity
           onPress={handleToggle}
+          accessibilityLabel={isActive ? `Pause ${name}` : `Activate ${name}`}
+          accessibilityRole="button"
+          accessibilityHint={isActive ? "Pauses this subscription" : "Reactivates this subscription"}
           style={[
             styles.toggleBtn,
             {
@@ -69,6 +72,9 @@ export function SubscriptionCard({
         </TouchableOpacity>
         <TouchableOpacity
           onPress={handleDelete}
+          accessibilityLabel={`Delete ${name}`}
+          accessibilityRole="button"
+          accessibilityHint="Removes this subscription"
           style={[styles.deleteBtn, { backgroundColor: colors.destructive + "15" }]}
         >
           <Feather name="trash-2" size={16} color={colors.destructive} />

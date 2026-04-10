@@ -350,7 +350,7 @@ export function DtiCalculatorPage() {
                     onChange={(e) => updateDebt(i, "balance", e.target.value)}
                   />
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => removeDebt(i)} className="flex-shrink-0">
+                <Button variant="ghost" size="icon" onClick={() => removeDebt(i)} className="flex-shrink-0" aria-label="Remove debt entry">
                   <Trash2 className="w-4 h-4 text-muted-foreground hover:text-destructive" />
                 </Button>
               </div>

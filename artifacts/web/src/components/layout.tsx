@@ -20,6 +20,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground selection:bg-primary/30">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md focus:text-sm focus:font-semibold focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background"
+      >
+        Skip to main content
+      </a>
       <header className="sticky top-0 z-50 w-full border-b border-white/[0.06] bg-background/80 backdrop-blur-xl">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group outline-none" data-testid="link-home">
@@ -29,7 +35,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <span className="font-bold text-xl tracking-tight">MilFi</span>
           </Link>
           
-          <nav className="hidden md:flex items-center gap-1">
+          <nav aria-label="Main navigation" className="hidden md:flex items-center gap-1">
             <Link href="/pay-calculator" className={`${navLinkClass("/pay-calculator")} px-3 py-2 rounded-lg hover:bg-white/5`} data-testid="link-pay-calculator">
               Pay Calculator
             </Link>
@@ -72,7 +78,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-white/[0.06] bg-background/95 backdrop-blur-xl">
-            <nav className="container mx-auto px-4 py-4 flex flex-col gap-1">
+            <nav aria-label="Mobile navigation" className="container mx-auto px-4 py-4 flex flex-col gap-1">
               <Link href="/pay-calculator" onClick={() => setMobileMenuOpen(false)} className="text-sm font-medium text-muted-foreground hover:text-foreground py-2.5 px-3 rounded-lg hover:bg-white/5">
                 Pay Calculator
               </Link>
@@ -102,7 +108,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         )}
       </header>
 
-      <main className="flex-1 flex flex-col">
+      <main id="main-content" className="flex-1 flex flex-col">
         {children}
       </main>
 
@@ -115,7 +121,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </div>
               <span className="font-bold text-lg">MilFi</span>
             </div>
-            <nav className="flex flex-wrap gap-6 justify-center text-sm text-muted-foreground">
+            <nav aria-label="Footer navigation" className="flex flex-wrap gap-6 justify-center text-sm text-muted-foreground">
               <Link href="/pay-calculator" className="hover:text-foreground transition-colors">Pay Calculator</Link>
               <Link href="/bah-lookup" className="hover:text-foreground transition-colors">BAH Lookup</Link>
               <Link href="/pricing" className="hover:text-foreground transition-colors">Pro</Link>

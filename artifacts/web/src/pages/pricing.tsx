@@ -118,9 +118,11 @@ export function PricingPage() {
       </div>
 
       <div className="flex justify-center mb-10">
-        <div className="inline-flex items-center gap-1 bg-muted/50 rounded-full p-1">
+        <div className="inline-flex items-center gap-1 bg-muted/50 rounded-full p-1" role="radiogroup" aria-label="Billing cycle">
           <button
             onClick={() => setBillingCycle("monthly")}
+            role="radio"
+            aria-checked={billingCycle === "monthly"}
             className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${
               billingCycle === "monthly"
                 ? "bg-primary text-primary-foreground shadow-sm"
@@ -131,6 +133,8 @@ export function PricingPage() {
           </button>
           <button
             onClick={() => setBillingCycle("yearly")}
+            role="radio"
+            aria-checked={billingCycle === "yearly"}
             className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${
               billingCycle === "yearly"
                 ? "bg-primary text-primary-foreground shadow-sm"

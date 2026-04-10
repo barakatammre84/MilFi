@@ -87,7 +87,11 @@ export function AddSubscriptionModal({ visible, onClose, onAdd }: AddSubscriptio
         >
           <View style={styles.header}>
             <Text style={[styles.title, { color: colors.foreground }]}>Add Subscription</Text>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity
+              onPress={onClose}
+              accessibilityLabel="Close add subscription modal"
+              accessibilityRole="button"
+            >
               <Feather name="x" size={22} color={colors.mutedForeground} />
             </TouchableOpacity>
           </View>
@@ -104,6 +108,9 @@ export function AddSubscriptionModal({ visible, onClose, onAdd }: AddSubscriptio
                       key={s}
                       style={[styles.chip, { backgroundColor: colors.secondary, borderRadius: colors.radius }]}
                       onPress={() => selectSuggestion(s)}
+                      accessibilityLabel={`Select ${s}`}
+                      accessibilityRole="button"
+                      accessibilityHint="Fills in the subscription name"
                     >
                       <Text style={[styles.chipText, { color: colors.secondaryForeground }]}>{s}</Text>
                     </TouchableOpacity>
@@ -128,6 +135,8 @@ export function AddSubscriptionModal({ visible, onClose, onAdd }: AddSubscriptio
                 onChangeText={setName}
                 placeholder="Service name"
                 placeholderTextColor={colors.mutedForeground}
+                accessibilityLabel="Subscription name"
+                accessibilityHint="Enter the name of the subscription"
               />
             </View>
 
@@ -148,6 +157,8 @@ export function AddSubscriptionModal({ visible, onClose, onAdd }: AddSubscriptio
                 placeholder="0.00"
                 placeholderTextColor={colors.mutedForeground}
                 keyboardType="decimal-pad"
+                accessibilityLabel="Subscription amount"
+                accessibilityHint="Enter the dollar amount"
               />
             </View>
 
@@ -165,6 +176,9 @@ export function AddSubscriptionModal({ visible, onClose, onAdd }: AddSubscriptio
                       },
                     ]}
                     onPress={() => setBillingCycle(cycle)}
+                    accessibilityLabel={`${cycle === "monthly" ? "Monthly" : "Yearly"} billing`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: billingCycle === cycle }}
                   >
                     <Text
                       style={[
@@ -196,6 +210,10 @@ export function AddSubscriptionModal({ visible, onClose, onAdd }: AddSubscriptio
             ]}
             onPress={handleAdd}
             disabled={!name.trim() || !(parseFloat(amount) > 0)}
+            accessibilityLabel="Add subscription"
+            accessibilityRole="button"
+            accessibilityHint="Saves the new subscription"
+            accessibilityState={{ disabled: !name.trim() || !(parseFloat(amount) > 0) }}
           >
             <Text style={[styles.addBtnText, { color: colors.primaryForeground }]}>
               Add Subscription

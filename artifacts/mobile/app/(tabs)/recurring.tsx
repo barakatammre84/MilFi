@@ -56,6 +56,9 @@ export default function RecurringScreen() {
         <TouchableOpacity
           style={[styles.addBtn, { backgroundColor: colors.gold, borderRadius: colors.radius }]}
           onPress={() => setShowAdd(true)}
+          accessibilityLabel="Add subscription"
+          accessibilityRole="button"
+          accessibilityHint="Opens form to add a new subscription"
         >
           <Feather name="plus" size={20} color={colors.background} />
         </TouchableOpacity>

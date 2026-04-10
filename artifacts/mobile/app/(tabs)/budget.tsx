@@ -60,6 +60,9 @@ export default function BudgetScreen() {
         <TouchableOpacity
           style={[styles.addBtn, { backgroundColor: colors.gold, borderRadius: colors.radius }]}
           onPress={() => setShowAddModal(true)}
+          accessibilityLabel="Add expense"
+          accessibilityRole="button"
+          accessibilityHint="Opens form to add a new expense"
         >
           <Feather name="plus" size={18} color={colors.background} />
         </TouchableOpacity>
@@ -82,6 +85,9 @@ export default function BudgetScreen() {
               },
             ]}
             onPress={() => setView(tab)}
+            accessibilityLabel={tab === "categories" ? "View by category" : "View recent expenses"}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: view === tab }}
           >
             <Text
               style={[
@@ -139,6 +145,9 @@ export default function BudgetScreen() {
                 style={[styles.expenseRow, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
                 onLongPress={() => handleDelete(item.id, item.label)}
                 activeOpacity={0.7}
+                accessibilityLabel={`${item.label}, ${cat?.label || "Other"}, $${item.amount.toFixed(2)}`}
+                accessibilityRole="button"
+                accessibilityHint="Long press to delete"
               >
                 <View style={[styles.expIcon, { backgroundColor: colors.primary + "14" }]}>
                   <Feather name={cat?.icon || "more-horizontal"} size={14} color={colors.primary} />

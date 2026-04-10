@@ -17,7 +17,11 @@ export function PayGradeCard({ title, amount, subtitle, icon, accentColor }: Pay
   const accent = accentColor || colors.primary;
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+    <View
+      style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
+      accessibilityLabel={`${title}, $${amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}${subtitle ? `, ${subtitle}` : ""}`}
+      accessibilityRole="summary"
+    >
       <View style={[styles.iconContainer, { backgroundColor: accent + "14" }]}>
         <Feather name={icon} size={18} color={accent} />
       </View>

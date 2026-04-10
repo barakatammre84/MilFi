@@ -104,6 +104,8 @@ function SectionCard({ section, isLeaveSection }: { section: LESSection; isLeave
       <button
         onClick={() => setExpanded(!expanded)}
         className="w-full text-left"
+        aria-expanded={expanded}
+        aria-label={`${section.title} section, ${expanded ? "collapse" : "expand"}`}
       >
         <CardContent className="p-5">
           <div className="flex items-center justify-between">

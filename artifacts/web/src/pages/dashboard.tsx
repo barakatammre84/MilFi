@@ -393,7 +393,7 @@ function SavedCalculationCard({ calc }: { calc: { id: number; type: string; labe
             <p className="text-xs text-muted-foreground capitalize">{calc.type} calculation</p>
           </div>
         </div>
-        <Button variant="ghost" size="sm" onClick={handleDelete} disabled={deleteCalc.isPending} data-testid={`btn-delete-${calc.id}`}>
+        <Button variant="ghost" size="sm" onClick={handleDelete} disabled={deleteCalc.isPending} data-testid={`btn-delete-${calc.id}`} aria-label={`Delete ${calc.label} calculation`}>
           <Trash2 className="w-4 h-4 text-muted-foreground hover:text-destructive" />
         </Button>
       </CardContent>
@@ -611,7 +611,7 @@ function RoleSelector() {
       </div>
 
       <div className="grid sm:grid-cols-2 gap-6">
-        <button onClick={() => handleSelect("service_member")} disabled={upsertProfile.isPending} className="text-left">
+        <button onClick={() => handleSelect("service_member")} disabled={upsertProfile.isPending} className="text-left" aria-label="Continue as Service Member">
           <Card className="border-border/50 hover:border-primary/40 transition-all h-full cursor-pointer group">
             <CardContent className="p-8 text-center">
               <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-[#c9a84c]/10 flex items-center justify-center">
@@ -624,7 +624,7 @@ function RoleSelector() {
           </Card>
         </button>
 
-        <button onClick={() => handleSelect("spouse")} disabled={upsertProfile.isPending} className="text-left">
+        <button onClick={() => handleSelect("spouse")} disabled={upsertProfile.isPending} className="text-left" aria-label="Continue as Military Spouse">
           <Card className="border-border/50 hover:border-primary/40 transition-all h-full cursor-pointer group">
             <CardContent className="p-8 text-center">
               <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-[#c9a84c]/10 flex items-center justify-center">
@@ -703,7 +703,7 @@ function SharePrompt({ profile }: { profile: { userRole?: string; sharePromptDis
             <Button onClick={handleCopyFb} variant="outline" size="sm">Copy for Facebook</Button>
             <Button onClick={handleSms} variant="outline" size="sm">Share via Text</Button>
           </div>
-          <button onClick={handleDismiss} className="text-xs text-muted-foreground mt-4 hover:underline">
+          <button onClick={handleDismiss} className="text-xs text-muted-foreground mt-4 hover:underline" aria-label="Dismiss share prompt">
             No thanks
           </button>
         </div>

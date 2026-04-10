@@ -38,6 +38,9 @@ export function PickerSelect({ label, value, items, onValueChange }: PickerSelec
           ]}
           onPress={() => setVisible(true)}
           activeOpacity={0.7}
+          accessibilityLabel={`${label}, currently ${selectedLabel}`}
+          accessibilityRole="button"
+          accessibilityHint="Opens a selection list"
         >
           <Text style={[styles.selectText, { color: colors.foreground }]} numberOfLines={1}>
             {selectedLabel}
@@ -51,6 +54,8 @@ export function PickerSelect({ label, value, items, onValueChange }: PickerSelec
           style={styles.overlay}
           activeOpacity={1}
           onPress={() => setVisible(false)}
+          accessibilityLabel={`Close ${label} selection`}
+          accessibilityRole="button"
         >
           <View
             style={[
@@ -60,7 +65,11 @@ export function PickerSelect({ label, value, items, onValueChange }: PickerSelec
           >
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: colors.foreground }]}>{label}</Text>
-              <TouchableOpacity onPress={() => setVisible(false)}>
+              <TouchableOpacity
+                onPress={() => setVisible(false)}
+                accessibilityLabel="Close selection"
+                accessibilityRole="button"
+              >
                 <Feather name="x" size={22} color={colors.mutedForeground} />
               </TouchableOpacity>
             </View>
@@ -83,6 +92,9 @@ export function PickerSelect({ label, value, items, onValueChange }: PickerSelec
                     onValueChange(item.value);
                     setVisible(false);
                   }}
+                  accessibilityLabel={item.label}
+                  accessibilityRole="menuitem"
+                  accessibilityState={{ selected: item.value === value }}
                 >
                   <Text
                     style={[

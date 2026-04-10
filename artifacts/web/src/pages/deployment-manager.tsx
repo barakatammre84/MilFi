@@ -288,6 +288,9 @@ function DeploymentDashboard({ deployment, isSM }: { deployment: DeploymentData[
                 key={item.key}
                 onClick={() => setSpouseChecklist(prev => ({ ...prev, [item.key]: !prev[item.key] }))}
                 className="flex items-start gap-3 text-sm w-full text-left hover:bg-muted/30 rounded p-1 -m-1"
+                role="checkbox"
+                aria-checked={!!spouseChecklist[item.key]}
+                aria-label={item.text}
               >
                 {spouseChecklist[item.key]
                   ? <CheckSquare className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />

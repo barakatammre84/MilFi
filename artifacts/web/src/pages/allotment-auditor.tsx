@@ -301,7 +301,7 @@ function AllotmentRowForm({
           )}
         </div>
         {canRemove && (
-          <Button variant="ghost" size="sm" onClick={() => onRemove(index)}>
+          <Button variant="ghost" size="sm" onClick={() => onRemove(index)} aria-label="Remove allotment row">
             <Trash2 className="w-4 h-4 text-muted-foreground hover:text-destructive" />
           </Button>
         )}

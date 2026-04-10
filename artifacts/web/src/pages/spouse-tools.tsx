@@ -348,7 +348,7 @@ function ProfessionalLicenseTracker() {
                         {status.label} {status.days > 0 ? `(${status.days} days)` : ""}
                       </span>
                     )}
-                    <Button variant="ghost" size="sm" onClick={() => removeLicense(license.id)}>
+                    <Button variant="ghost" size="sm" onClick={() => removeLicense(license.id)} aria-label="Remove license">
                       <Trash2 className="w-4 h-4 text-muted-foreground" />
                     </Button>
                   </div>

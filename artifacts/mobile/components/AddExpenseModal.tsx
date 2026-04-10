@@ -67,7 +67,11 @@ export function AddExpenseModal({ visible, onClose, onAdd }: AddExpenseModalProp
         >
           <View style={styles.header}>
             <Text style={[styles.title, { color: colors.foreground }]}>Add Expense</Text>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity
+              onPress={onClose}
+              accessibilityLabel="Close add expense modal"
+              accessibilityRole="button"
+            >
               <Feather name="x" size={22} color={colors.mutedForeground} />
             </TouchableOpacity>
           </View>
@@ -89,6 +93,8 @@ export function AddExpenseModal({ visible, onClose, onAdd }: AddExpenseModalProp
                 onChangeText={setLabel}
                 placeholder="e.g. Gas bill"
                 placeholderTextColor={colors.mutedForeground}
+                accessibilityLabel="Expense name"
+                accessibilityHint="Enter the name of the expense"
               />
             </View>
 
@@ -109,6 +115,8 @@ export function AddExpenseModal({ visible, onClose, onAdd }: AddExpenseModalProp
                 placeholder="0.00"
                 placeholderTextColor={colors.mutedForeground}
                 keyboardType="decimal-pad"
+                accessibilityLabel="Expense amount"
+                accessibilityHint="Enter the dollar amount"
               />
             </View>
 
@@ -123,6 +131,10 @@ export function AddExpenseModal({ visible, onClose, onAdd }: AddExpenseModalProp
               style={styles.toggleRow}
               onPress={() => setIsRecurring(!isRecurring)}
               activeOpacity={0.7}
+              accessibilityLabel={`Recurring expense, ${isRecurring ? "on" : "off"}`}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: isRecurring }}
+              accessibilityHint="Toggle whether this is a recurring expense"
             >
               <Text style={[styles.fieldLabel, { color: colors.foreground }]}>Recurring expense</Text>
               <View
@@ -157,6 +169,10 @@ export function AddExpenseModal({ visible, onClose, onAdd }: AddExpenseModalProp
             ]}
             onPress={handleAdd}
             disabled={!label.trim() || !(parseFloat(amount) > 0)}
+            accessibilityLabel="Add expense"
+            accessibilityRole="button"
+            accessibilityHint="Saves the new expense"
+            accessibilityState={{ disabled: !label.trim() || !(parseFloat(amount) > 0) }}
           >
             <Text style={[styles.addBtnText, { color: colors.primaryForeground }]}>
               Add Expense

@@ -55,7 +55,7 @@ function LoanCard({ loan, index, onChange, onRemove, activationDate, canRemove }
               <Badge variant="destructive" className="text-[10px]">NOT ELIGIBLE</Badge>
             )}
             {canRemove && (
-              <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => onRemove(loan.id)}>
+              <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => onRemove(loan.id)} aria-label="Remove loan">
                 <X className="w-3.5 h-3.5" />
               </Button>
             )}

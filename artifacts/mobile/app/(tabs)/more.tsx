@@ -32,6 +32,9 @@ function MenuItem({ icon, label, description, onPress, badge, accentColor }: Men
       style={[styles.menuItem, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
       onPress={onPress}
       activeOpacity={0.7}
+      accessibilityLabel={`${label}, ${description}`}
+      accessibilityRole="button"
+      accessibilityHint={`Opens ${label}`}
     >
       <View style={[styles.menuIcon, { backgroundColor: iconColor + "14" }]}>
         <Feather name={icon} size={18} color={iconColor} />

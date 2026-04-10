@@ -20,6 +20,8 @@ export function BudgetCategoryRow({ icon, label, amount, percentage, onPress }: 
       style={[styles.row, { borderBottomColor: colors.border }]}
       onPress={onPress}
       activeOpacity={0.7}
+      accessibilityLabel={`${label}, $${amount.toFixed(0)}, ${percentage.toFixed(0)}% of total`}
+      accessibilityRole="button"
     >
       <View style={[styles.iconWrap, { backgroundColor: colors.primary + "12" }]}>
         <Feather name={icon} size={16} color={colors.primary} />

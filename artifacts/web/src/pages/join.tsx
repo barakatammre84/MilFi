@@ -338,9 +338,11 @@ function JoinFamilyProUpsell() {
             <CheckCircle2 className="w-3 h-3 text-[#c9a84c]" /> All Pro features for both accounts
           </li>
         </ul>
-        <div className="flex items-center gap-2 mb-3">
+        <div className="flex items-center gap-2 mb-3" role="radiogroup" aria-label="Billing cycle">
           <button
             onClick={() => setBillingCycle("monthly")}
+            role="radio"
+            aria-checked={billingCycle === "monthly"}
             className={`text-xs px-3 py-1 rounded-full transition-colors ${
               billingCycle === "monthly"
                 ? "bg-[#c9a84c] text-[#0a1628] font-semibold"
@@ -351,6 +353,8 @@ function JoinFamilyProUpsell() {
           </button>
           <button
             onClick={() => setBillingCycle("yearly")}
+            role="radio"
+            aria-checked={billingCycle === "yearly"}
             className={`text-xs px-3 py-1 rounded-full transition-colors ${
               billingCycle === "yearly"
                 ? "bg-[#c9a84c] text-[#0a1628] font-semibold"

@@ -72,6 +72,10 @@ export default function PayCalculatorScreen() {
           style={styles.depToggle}
           onPress={() => setHasDep(!hasDep)}
           activeOpacity={0.7}
+          accessibilityLabel={`With Dependents, ${hasDep ? "on" : "off"}`}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: hasDep }}
+          accessibilityHint="Toggle dependency status"
         >
           <Text style={[styles.depLabel, { color: colors.foreground }]}>With Dependents</Text>
           <View

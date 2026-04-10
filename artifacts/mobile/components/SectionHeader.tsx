@@ -16,7 +16,11 @@ export function SectionHeader({ title, actionLabel, onAction }: SectionHeaderPro
     <View style={styles.container}>
       <Text style={[styles.title, { color: colors.mutedForeground }]}>{title}</Text>
       {actionLabel && onAction ? (
-        <TouchableOpacity onPress={onAction}>
+        <TouchableOpacity
+          onPress={onAction}
+          accessibilityLabel={actionLabel}
+          accessibilityRole="button"
+        >
           <Text style={[styles.action, { color: colors.gold }]}>{actionLabel}</Text>
         </TouchableOpacity>
       ) : null}

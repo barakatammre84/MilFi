@@ -187,7 +187,7 @@ export function SpouseOnboardingPage() {
           </div>
 
           <Card className="border-border/50 mb-6">
-            <CardContent className="p-6 space-y-3">
+            <CardContent className="p-6 space-y-3" role="radiogroup" aria-label="Partner status">
               {PARTNER_STATUS_OPTIONS.map(opt => (
                 <button
                   key={opt.value}
@@ -197,6 +197,8 @@ export function SpouseOnboardingPage() {
                       setLocation("/dashboard");
                     }
                   }}
+                  role="radio"
+                  aria-checked={partnerStatus === opt.value}
                   className={`w-full text-left p-4 rounded-lg border transition-colors ${
                     partnerStatus === opt.value ? "border-primary bg-primary/5" : "border-border/50 hover:border-primary/30"
                   }`}
@@ -225,11 +227,13 @@ export function SpouseOnboardingPage() {
           </div>
 
           <Card className="border-border/50 mb-6">
-            <CardContent className="p-6 space-y-3">
+            <CardContent className="p-6 space-y-3" role="radiogroup" aria-label="Employment status">
               {EMPLOYMENT_OPTIONS.map(opt => (
                 <button
                   key={opt.value}
                   onClick={() => setEmploymentStatus(opt.value)}
+                  role="radio"
+                  aria-checked={employmentStatus === opt.value}
                   className={`w-full text-left p-4 rounded-lg border transition-colors ${
                     employmentStatus === opt.value ? "border-primary bg-primary/5" : "border-border/50 hover:border-primary/30"
                   }`}
@@ -289,13 +293,15 @@ export function SpouseOnboardingPage() {
           </div>
 
           <Card className="border-border/50 mb-6">
-            <CardContent className="p-6 space-y-3">
+            <CardContent className="p-6 space-y-3" role="radiogroup" aria-label="Financial focus">
               {CONCERN_OPTIONS.map(opt => {
                 const Icon = opt.icon;
                 return (
                   <button
                     key={opt.value}
                     onClick={() => setPrimaryConcern(opt.value)}
+                    role="radio"
+                    aria-checked={primaryConcern === opt.value}
                     className={`w-full text-left p-4 rounded-lg border transition-colors flex items-center gap-3 ${
                       primaryConcern === opt.value ? "border-primary bg-primary/5" : "border-border/50 hover:border-primary/30"
                     }`}

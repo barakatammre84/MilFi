@@ -37,6 +37,10 @@ function AccountRow({ icon, iconBg, iconColor, label, amount, negative, detail, 
       style={[styles.accountRow, expanded && detail && { paddingBottom: 4 }]}
       onPress={() => detail && setExpanded(!expanded)}
       activeOpacity={detail ? 0.7 : 1}
+      accessibilityLabel={`${label}, ${negative ? "-" : ""}$${Math.abs(amount).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`}
+      accessibilityRole={detail ? "button" : "text"}
+      accessibilityHint={detail ? "Double tap to show details" : undefined}
+      accessibilityState={detail ? { expanded } : undefined}
     >
       <View style={[styles.accountIcon, { backgroundColor: iconBg }]}>
         <Feather name={icon} size={16} color={iconColor} />
@@ -85,6 +89,9 @@ function SetupTask({ icon, title, description, completed, onPress }: SetupTaskPr
       style={[styles.setupTask, { borderColor: colors.gold + "30" }]}
       onPress={onPress}
       activeOpacity={0.7}
+      accessibilityLabel={`${title}, ${description}`}
+      accessibilityRole="button"
+      accessibilityHint="Opens this setup step"
     >
       <View style={[styles.setupTaskIcon, { backgroundColor: colors.goldFaint }]}>
         <Feather name={icon} size={16} color={colors.gold} />
@@ -180,6 +187,9 @@ export default function DashboardScreen() {
         <TouchableOpacity
           style={[styles.settingsBtn, { backgroundColor: colors.surfaceUp }]}
           onPress={() => router.push("/settings")}
+          accessibilityLabel="Settings"
+          accessibilityRole="button"
+          accessibilityHint="Opens app settings"
         >
           <Feather name="settings" size={18} color={colors.foreground} />
         </TouchableOpacity>
@@ -187,6 +197,9 @@ export default function DashboardScreen() {
         <TouchableOpacity
           style={[styles.profileBtn, { backgroundColor: colors.gold }]}
           onPress={() => router.push("/profile")}
+          accessibilityLabel="Profile"
+          accessibilityRole="button"
+          accessibilityHint="Opens your profile"
         >
           <Feather name="user" size={16} color={colors.background} />
         </TouchableOpacity>
@@ -252,7 +265,11 @@ export default function DashboardScreen() {
             Updated at {refreshTimeStr}
           </Text>
           <Text style={[styles.syncSep, { color: colors.mutedForeground }]}>|</Text>
-          <TouchableOpacity onPress={handleRefresh}>
+          <TouchableOpacity
+            onPress={handleRefresh}
+            accessibilityLabel="Refresh data"
+            accessibilityRole="button"
+          >
             <Text style={[styles.syncLink, { color: colors.foreground }]}>Refresh</Text>
           </TouchableOpacity>
         </View>
@@ -289,6 +306,10 @@ export default function DashboardScreen() {
               style={[styles.completedHeader, { borderColor: colors.border }]}
               onPress={() => setShowCompleted(!showCompleted)}
               activeOpacity={0.7}
+              accessibilityLabel="Completed tasks"
+              accessibilityRole="button"
+              accessibilityHint={showCompleted ? "Hides completed tasks" : "Shows completed tasks"}
+              accessibilityState={{ expanded: showCompleted }}
             >
               <View style={[styles.completedCheck, { backgroundColor: colors.success + "18" }]}>
                 <Feather name="check-circle" size={16} color={colors.success} />
@@ -338,6 +359,9 @@ export default function DashboardScreen() {
             }]}
             onPress={() => router.push(action.route as any)}
             activeOpacity={0.7}
+            accessibilityLabel={action.label}
+            accessibilityRole="button"
+            accessibilityHint={`Opens ${action.label}`}
           >
             <View style={[styles.actionIcon, { backgroundColor: colors.primary + "14" }]}>
               <Feather name={action.icon} size={17} color={colors.primary} />
