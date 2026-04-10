@@ -29,8 +29,7 @@
       ],
       "expo-font",
       "expo-web-browser",
-      "expo-secure-store",
-      "react-native-plaid-link-sdk"
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -60,7 +60,7 @@ function RootLayoutNav() {
   );
 }
 
-function AppContent() {
+function AppContent({ withClerk }: { withClerk?: boolean }) {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
@@ -68,7 +68,7 @@ function AppContent() {
           <GestureHandlerRootView>
             <KeyboardProvider>
               <OfflineBanner />
-              <AuthTokenBridge />
+              {withClerk && <AuthTokenBridge />}
               <RootLayoutNav />
             </KeyboardProvider>
           </GestureHandlerRootView>
@@ -109,7 +109,7 @@ export default function RootLayout() {
       <ErrorBoundary>
         <ClerkProvider publishableKey={clerkPublishableKey} tokenCache={tokenCache}>
           <ClerkLoaded>
-            <AppContent />
+            <AppContent withClerk />
           </ClerkLoaded>
         </ClerkProvider>
       </ErrorBoundary>
