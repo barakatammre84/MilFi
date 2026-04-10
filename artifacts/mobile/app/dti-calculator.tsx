@@ -1,7 +1,8 @@
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
+  ActivityIndicator,
   Platform,
   ScrollView,
   StyleSheet,
@@ -14,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
+import { fetchLiabilities } from "@/lib/api";
 
 export default function DTICalculatorScreen() {
   const colors = useColors();
@@ -27,6 +29,42 @@ export default function DTICalculatorScreen() {
   const [studentLoans, setStudentLoans] = useState("");
   const [creditCards, setCreditCards] = useState("");
   const [otherDebts, setOtherDebts] = useState("");
+  const [importingPlaid, setImportingPlaid] = useState(false);
+  const [plaidImported, setPlaidImported] = useState(false);
+
+  const importFromPlaid = useCallback(async () => {
+    setImportingPlaid(true);
+    try {
+      const liabilities = await fetchLiabilities();
+      let mortgageTotal = 0;
+      let studentTotal = 0;
+      let creditTotal = 0;
+      let otherTotal = 0;
+
+      for (const l of liabilities) {
+        const payment = l.minimumPayment ?? 0;
+        if (l.type === "mortgage") {
+          mortgageTotal += payment;
+        } else if (l.type === "student_loan") {
+          studentTotal += payment;
+        } else if (l.type === "credit_card") {
+          creditTotal += payment;
+        } else {
+          otherTotal += payment;
+        }
+      }
+
+      if (mortgageTotal > 0) setHousingPayment(mortgageTotal.toFixed(0));
+      if (studentTotal > 0) setStudentLoans(studentTotal.toFixed(0));
+      if (creditTotal > 0) setCreditCards(creditTotal.toFixed(0));
+      if (otherTotal > 0) setOtherDebts(otherTotal.toFixed(0));
+      setPlaidImported(true);
+    } catch {
+      console.warn("Failed to import Plaid liabilities");
+    } finally {
+      setImportingPlaid(false);
+    }
+  }, []);
 
   const income = parseFloat(grossIncome) || 0;
   const totalDebt =
@@ -96,7 +134,24 @@ export default function DTICalculatorScreen() {
       </View>
 
       <View style={styles.formSection}>
-        <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>MONTHLY DEBTS</Text>
+        <View style={styles.debtHeader}>
+          <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>MONTHLY DEBTS</Text>
+          <TouchableOpacity
+            onPress={importFromPlaid}
+            disabled={importingPlaid}
+            style={[styles.importBtn, { borderColor: colors.primary + "40", borderRadius: colors.radius }]}
+            activeOpacity={0.7}
+          >
+            {importingPlaid ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : (
+              <Feather name="download" size={14} color={colors.primary} />
+            )}
+            <Text style={[styles.importBtnText, { color: colors.primary }]}>
+              {plaidImported ? "Imported" : importingPlaid ? "Importing..." : "Import from Plaid"}
+            </Text>
+          </TouchableOpacity>
+        </View>
         {[
           { label: "Housing / Rent", value: housingPayment, setter: setHousingPayment, icon: "home" as const },
           { label: "Car payment", value: carPayment, setter: setCarPayment, icon: "truck" as const },
@@ -174,6 +229,23 @@ const styles = StyleSheet.create({
   ratingText: { fontSize: 9, fontFamily: "Inter_700Bold", letterSpacing: 2 },
   formSection: { paddingHorizontal: 16, paddingTop: 18, gap: 8 },
   sectionLabel: { fontSize: 9, fontFamily: "Inter_600SemiBold", letterSpacing: 3, marginBottom: 2 },
+  debtHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  importBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+  },
+  importBtnText: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+  },
   inputRow: {
     flexDirection: "row",
     alignItems: "center",

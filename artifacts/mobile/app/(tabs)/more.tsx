@@ -128,6 +128,13 @@ export default function MoreScreen() {
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>TRACKING</Text>
         <MenuItem
+          icon="link"
+          label="Connected Accounts"
+          description="Link bank accounts via Plaid"
+          onPress={() => router.push("/connected-accounts")}
+          accentColor={colors.success}
+        />
+        <MenuItem
           icon="list"
           label="Allotment Auditor"
           description="Review and optimize LES allotments"

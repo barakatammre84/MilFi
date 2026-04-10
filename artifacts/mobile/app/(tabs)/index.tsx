@@ -462,7 +462,7 @@ export default function DashboardScreen() {
               { label: "DTI", icon: "percent" as const, route: "/dti-calculator" },
               { label: "LES", icon: "file-text" as const, route: "/les-guide" },
               { label: "Allotments", icon: "list" as const, route: "/allotments" },
-              { label: "SCRA", icon: "shield" as const, route: "/scra-info" },
+              { label: "Accounts", icon: "link" as const, route: "/connected-accounts" as any },
               { label: "Settings", icon: "settings" as const, route: "/settings" },
             ].map((action) => (
               <TouchableOpacity

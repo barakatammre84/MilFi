@@ -5,6 +5,8 @@ import {
   Inter_700Bold,
   useFonts,
 } from "@expo-google-fonts/inter";
+import { ClerkLoaded, ClerkProvider, useAuth } from "@clerk/clerk-expo";
+import { tokenCache } from "@/lib/clerkTokenCache";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -17,10 +19,26 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { BudgetProvider } from "@/context/BudgetContext";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { setPlaidAuthTokenGetter } from "@/lib/api";
 
 SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
+
+const clerkPublishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
+
+function AuthTokenBridge() {
+  const { getToken } = useAuth();
+
+  useEffect(() => {
+    setPlaidAuthTokenGetter(() => getToken());
+    return () => {
+      setPlaidAuthTokenGetter(null);
+    };
+  }, [getToken]);
+
+  return null;
+}
 
 function RootLayoutNav() {
   return (
@@ -33,11 +51,30 @@ function RootLayoutNav() {
       <Stack.Screen name="scra-info" options={{ headerShown: false }} />
       <Stack.Screen name="settings" options={{ headerShown: false }} />
       <Stack.Screen name="dti-calculator" options={{ headerShown: false }} />
+      <Stack.Screen name="connected-accounts" options={{ headerShown: false }} />
       <Stack.Screen name="allotments" options={{ headerShown: false }} />
       <Stack.Screen name="deployment-optimizer" options={{ headerShown: false }} />
       <Stack.Screen name="pcs-calculator" options={{ headerShown: false }} />
       <Stack.Screen name="upgrade" options={{ headerShown: false }} />
     </Stack>
+  );
+}
+
+function AppContent() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <BudgetProvider>
+          <GestureHandlerRootView>
+            <KeyboardProvider>
+              <OfflineBanner />
+              <AuthTokenBridge />
+              <RootLayoutNav />
+            </KeyboardProvider>
+          </GestureHandlerRootView>
+        </BudgetProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }
 
@@ -57,21 +94,24 @@ export default function RootLayout() {
 
   if (!fontsLoaded && !fontError) return null;
 
+  if (!clerkPublishableKey) {
+    return (
+      <SafeAreaProvider>
+        <ErrorBoundary>
+          <AppContent />
+        </ErrorBoundary>
+      </SafeAreaProvider>
+    );
+  }
+
   return (
     <SafeAreaProvider>
       <ErrorBoundary>
-        <QueryClientProvider client={queryClient}>
-          <ThemeProvider>
-            <BudgetProvider>
-              <GestureHandlerRootView>
-                <KeyboardProvider>
-                  <OfflineBanner />
-                  <RootLayoutNav />
-                </KeyboardProvider>
-              </GestureHandlerRootView>
-            </BudgetProvider>
-          </ThemeProvider>
-        </QueryClientProvider>
+        <ClerkProvider publishableKey={clerkPublishableKey} tokenCache={tokenCache}>
+          <ClerkLoaded>
+            <AppContent />
+          </ClerkLoaded>
+        </ClerkProvider>
       </ErrorBoundary>
     </SafeAreaProvider>
   );
