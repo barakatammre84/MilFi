@@ -1,0 +1,216 @@
+import React, { useState } from "react";
+import {
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { PayGradeCard } from "@/components/PayGradeCard";
+import { PickerSelect } from "@/components/PickerSelect";
+import { ALL_RANKS, getBasePay, getBAS } from "@/constants/militaryData";
+import { useBudget } from "@/context/BudgetContext";
+import { useColors } from "@/hooks/useColors";
+
+export default function PayCalculatorScreen() {
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const { profile } = useBudget();
+
+  const [rank, setRank] = useState(profile?.rank || "E-4");
+  const [years, setYears] = useState(String(profile?.yearsOfService || 0));
+  const [hasDep, setHasDep] = useState(profile?.hasDependents ?? false);
+
+  const basePay = getBasePay(rank, parseInt(years));
+  const bas = getBAS(rank);
+  const totalMonthly = basePay + bas;
+  const totalAnnual = totalMonthly * 12;
+
+  const rankItems = ALL_RANKS.map((r) => ({
+    label: `${r.code} - ${r.abbr}`,
+    value: r.code,
+  }));
+
+  const yearItems = [0, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26].map((y) => ({
+    label: y === 0 ? "Under 2 years" : `${y}+ years`,
+    value: String(y),
+  }));
+
+  const webTopPad = Platform.OS === "web" ? 67 : 0;
+
+  return (
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      contentContainerStyle={{
+        paddingBottom: Platform.OS === "web" ? 34 : insets.bottom + 90,
+        paddingTop: webTopPad,
+      }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.headerArea}>
+        <Text style={[styles.title, { color: colors.foreground }]}>Pay Calculator</Text>
+        <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
+          2024 Military Pay Tables
+        </Text>
+      </View>
+
+      <View style={styles.controls}>
+        <PickerSelect
+          label="Pay Grade"
+          value={rank}
+          items={rankItems}
+          onValueChange={setRank}
+        />
+        <PickerSelect
+          label="Years of Service"
+          value={years}
+          items={yearItems}
+          onValueChange={setYears}
+        />
+        <TouchableOpacity
+          style={styles.depToggle}
+          onPress={() => setHasDep(!hasDep)}
+          activeOpacity={0.7}
+        >
+          <Text style={[styles.depLabel, { color: colors.foreground }]}>With Dependents</Text>
+          <View
+            style={[
+              styles.toggle,
+              { backgroundColor: hasDep ? colors.primary : colors.muted },
+            ]}
+          >
+            <View
+              style={[
+                styles.toggleKnob,
+                {
+                  backgroundColor: "#fff",
+                  transform: [{ translateX: hasDep ? 18 : 2 }],
+                },
+              ]}
+            />
+          </View>
+        </TouchableOpacity>
+      </View>
+
+      <View style={[styles.totalCard, { backgroundColor: colors.accent, borderRadius: colors.radius * 1.5 }]}>
+        <Text style={[styles.totalLabel, { color: colors.accentForeground + "CC" }]}>
+          Total Monthly Pay
+        </Text>
+        <Text style={[styles.totalAmount, { color: colors.accentForeground }]}>
+          ${totalMonthly.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+        </Text>
+        <Text style={[styles.totalAnnual, { color: colors.accentForeground + "99" }]}>
+          ${totalAnnual.toLocaleString("en-US", { minimumFractionDigits: 2 })} / year
+        </Text>
+      </View>
+
+      <View style={styles.breakdown}>
+        <PayGradeCard
+          title="Base Pay"
+          amount={basePay}
+          subtitle={`${rank} with ${years}+ years`}
+          icon="dollar-sign"
+        />
+        <PayGradeCard
+          title="BAS"
+          amount={bas}
+          subtitle={rank.startsWith("E-") ? "Enlisted rate" : "Officer rate"}
+          icon="shopping-bag"
+          accentColor={colors.success}
+        />
+      </View>
+
+      <View style={[styles.infoCard, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
+        <Text style={[styles.infoTitle, { color: colors.foreground }]}>About Military Pay</Text>
+        <Text style={[styles.infoText, { color: colors.mutedForeground }]}>
+          Base pay is determined by rank and years of service. BAS (Basic Allowance for Subsistence) helps offset the cost of meals. BAH (Basic Allowance for Housing) varies by location and dependency status. Use the BAH Lookup tool for location-specific rates.
+        </Text>
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  headerArea: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 8,
+  },
+  title: {
+    fontSize: 24,
+    fontFamily: "Inter_700Bold",
+  },
+  subtitle: {
+    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+    marginTop: 4,
+  },
+  controls: {
+    paddingHorizontal: 20,
+    gap: 14,
+    paddingVertical: 16,
+  },
+  depToggle: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 4,
+  },
+  depLabel: {
+    fontSize: 14,
+    fontFamily: "Inter_500Medium",
+  },
+  toggle: {
+    width: 44,
+    height: 26,
+    borderRadius: 13,
+    justifyContent: "center",
+  },
+  toggleKnob: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+  },
+  totalCard: {
+    marginHorizontal: 20,
+    padding: 24,
+    alignItems: "center",
+    gap: 4,
+  },
+  totalLabel: {
+    fontSize: 13,
+    fontFamily: "Inter_500Medium",
+  },
+  totalAmount: {
+    fontSize: 36,
+    fontFamily: "Inter_700Bold",
+  },
+  totalAnnual: {
+    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+  },
+  breakdown: {
+    padding: 20,
+    gap: 10,
+  },
+  infoCard: {
+    marginHorizontal: 20,
+    padding: 20,
+    gap: 8,
+  },
+  infoTitle: {
+    fontSize: 16,
+    fontFamily: "Inter_600SemiBold",
+  },
+  infoText: {
+    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+    lineHeight: 22,
+  },
+});

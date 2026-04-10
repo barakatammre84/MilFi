@@ -1,0 +1,166 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+
+export interface BudgetItem {
+  id: string;
+  category: string;
+  label: string;
+  amount: number;
+  isRecurring: boolean;
+  date: string;
+}
+
+export interface Subscription {
+  id: string;
+  name: string;
+  amount: number;
+  billingCycle: "monthly" | "yearly";
+  nextBillDate: string;
+  category: string;
+  isActive: boolean;
+}
+
+export interface UserProfile {
+  rank: string;
+  yearsOfService: number;
+  location: string;
+  hasDependents: boolean;
+}
+
+interface BudgetContextType {
+  expenses: BudgetItem[];
+  subscriptions: Subscription[];
+  profile: UserProfile | null;
+  addExpense: (item: Omit<BudgetItem, "id">) => void;
+  removeExpense: (id: string) => void;
+  addSubscription: (sub: Omit<Subscription, "id">) => void;
+  removeSubscription: (id: string) => void;
+  toggleSubscription: (id: string) => void;
+  updateProfile: (profile: UserProfile) => void;
+  isLoading: boolean;
+}
+
+const BudgetContext = createContext<BudgetContextType | null>(null);
+
+const STORAGE_KEYS = {
+  expenses: "@milfi_expenses",
+  subscriptions: "@milfi_subscriptions",
+  profile: "@milfi_profile",
+};
+
+export function BudgetProvider({ children }: { children: React.ReactNode }) {
+  const [expenses, setExpenses] = useState<BudgetItem[]>([]);
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    try {
+      const [expData, subData, profData] = await Promise.all([
+        AsyncStorage.getItem(STORAGE_KEYS.expenses),
+        AsyncStorage.getItem(STORAGE_KEYS.subscriptions),
+        AsyncStorage.getItem(STORAGE_KEYS.profile),
+      ]);
+      if (expData) setExpenses(JSON.parse(expData));
+      if (subData) setSubscriptions(JSON.parse(subData));
+      if (profData) setProfile(JSON.parse(profData));
+    } catch {
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const saveExpenses = async (items: BudgetItem[]) => {
+    await AsyncStorage.setItem(STORAGE_KEYS.expenses, JSON.stringify(items));
+  };
+
+  const saveSubscriptions = async (items: Subscription[]) => {
+    await AsyncStorage.setItem(STORAGE_KEYS.subscriptions, JSON.stringify(items));
+  };
+
+  const addExpense = useCallback((item: Omit<BudgetItem, "id">) => {
+    const newItem: BudgetItem = {
+      ...item,
+      id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+    };
+    setExpenses((prev) => {
+      const updated = [newItem, ...prev];
+      saveExpenses(updated);
+      return updated;
+    });
+  }, []);
+
+  const removeExpense = useCallback((id: string) => {
+    setExpenses((prev) => {
+      const updated = prev.filter((e) => e.id !== id);
+      saveExpenses(updated);
+      return updated;
+    });
+  }, []);
+
+  const addSubscription = useCallback((sub: Omit<Subscription, "id">) => {
+    const newSub: Subscription = {
+      ...sub,
+      id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+    };
+    setSubscriptions((prev) => {
+      const updated = [newSub, ...prev];
+      saveSubscriptions(updated);
+      return updated;
+    });
+  }, []);
+
+  const removeSubscription = useCallback((id: string) => {
+    setSubscriptions((prev) => {
+      const updated = prev.filter((s) => s.id !== id);
+      saveSubscriptions(updated);
+      return updated;
+    });
+  }, []);
+
+  const toggleSubscription = useCallback((id: string) => {
+    setSubscriptions((prev) => {
+      const updated = prev.map((s) =>
+        s.id === id ? { ...s, isActive: !s.isActive } : s
+      );
+      saveSubscriptions(updated);
+      return updated;
+    });
+  }, []);
+
+  const updateProfile = useCallback(async (newProfile: UserProfile) => {
+    setProfile(newProfile);
+    await AsyncStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(newProfile));
+  }, []);
+
+  return (
+    <BudgetContext.Provider
+      value={{
+        expenses,
+        subscriptions,
+        profile,
+        addExpense,
+        removeExpense,
+        addSubscription,
+        removeSubscription,
+        toggleSubscription,
+        updateProfile,
+        isLoading,
+      }}
+    >
+      {children}
+    </BudgetContext.Provider>
+  );
+}
+
+export function useBudget() {
+  const context = useContext(BudgetContext);
+  if (!context) {
+    throw new Error("useBudget must be used within a BudgetProvider");
+  }
+  return context;
+}
