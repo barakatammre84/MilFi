@@ -11,71 +11,13 @@ import { ProSubnav } from "@/components/pro-subnav";
 import {
   Rocket, DollarSign, TrendingUp, Shield, PiggyBank, Percent,
 } from "lucide-react";
+import { calculateDeployment } from "@/lib/deployment-calculator";
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
   }).format(amount);
-}
-
-const FEDERAL_TAX_RATE = 0.22;
-const STATE_TAX_AVG = 0.05;
-const SDP_APR = 0.10;
-const SDP_CAP = 10000;
-const TSP_ANNUAL_LIMIT = 23500;
-
-interface DeploymentResults {
-  czteTaxSavings: number;
-  sdpEarnings: number;
-  sdpContribution: number;
-  tspContribution: number;
-  tspTaxSavings: number;
-  monthlyFreedUp: number;
-  totalDeploymentSavings: number;
-  rothAdvantage: number;
-}
-
-function calculateDeployment(
-  basePay: number,
-  deploymentMonths: number,
-  currentTspPercent: number,
-  monthlyExpenses: number,
-): DeploymentResults {
-  const taxRate = FEDERAL_TAX_RATE + STATE_TAX_AVG;
-  const czteTaxSavings = basePay * taxRate * deploymentMonths;
-
-  const monthlyRate = SDP_APR / 12;
-  const sdpContribution = Math.min(SDP_CAP, basePay * deploymentMonths * 0.5);
-  let sdpEarnings = 0;
-  for (let m = 0; m < deploymentMonths; m++) {
-    const deposited = sdpContribution / deploymentMonths;
-    sdpEarnings += deposited * monthlyRate * (deploymentMonths - m);
-  }
-
-  const monthlyTsp = (currentTspPercent / 100) * basePay;
-  const annualTspCurrent = monthlyTsp * 12;
-  const maxMonthlyTsp = TSP_ANNUAL_LIMIT / 12;
-  const recommendedTsp = Math.min(maxMonthlyTsp, basePay * 0.6);
-  const tspContribution = recommendedTsp * deploymentMonths;
-  const tspTaxSavings = (recommendedTsp - monthlyTsp) * taxRate * deploymentMonths;
-
-  const monthlyFreedUp = basePay * taxRate - monthlyExpenses * 0.3;
-  const rothAdvantage = czteTaxSavings * 0.4;
-
-  const totalDeploymentSavings =
-    czteTaxSavings + sdpEarnings + tspTaxSavings + monthlyFreedUp * deploymentMonths;
-
-  return {
-    czteTaxSavings: Math.round(czteTaxSavings * 100) / 100,
-    sdpEarnings: Math.round(sdpEarnings * 100) / 100,
-    sdpContribution: Math.round(sdpContribution * 100) / 100,
-    tspContribution: Math.round(tspContribution * 100) / 100,
-    tspTaxSavings: Math.round(tspTaxSavings * 100) / 100,
-    monthlyFreedUp: Math.round(Math.max(0, monthlyFreedUp) * 100) / 100,
-    totalDeploymentSavings: Math.round(totalDeploymentSavings * 100) / 100,
-    rothAdvantage: Math.round(rothAdvantage * 100) / 100,
-  };
 }
 
 function DeploymentOptimizerContent() {
