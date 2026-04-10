@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Calculator, Save, DollarSign, TrendingUp, Briefcase, Home } from "lucide-react";
+import { Calculator, Save, DollarSign, TrendingUp, Briefcase, Home, WifiOff } from "lucide-react";
 import { Show } from "@clerk/react";
 import {
   useCalculatePay,
@@ -15,6 +15,8 @@ import {
   useSaveCalculation,
   getListSavedCalculationsQueryKey,
 } from "@workspace/api-client-react";
+import { useOnlineStatus } from "@/hooks/use-online-status";
+import { offlineCalculatePay } from "@/lib/offline-calculator";
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
@@ -23,6 +25,7 @@ function formatCurrency(amount: number): string {
 export function PayCalculatorPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const isOnline = useOnlineStatus();
   const { data: payGrades } = useListPayGrades();
   const { data: stations } = useListStations();
   const calculatePay = useCalculatePay();
@@ -32,22 +35,40 @@ export function PayCalculatorPage() {
   const [yearsOfService, setYearsOfService] = useState(4);
   const [dependencyStatus, setDependencyStatus] = useState("");
   const [zipCode, setZipCode] = useState("");
+  const [offlineResult, setOfflineResult] = useState<ReturnType<typeof offlineCalculatePay>>(null);
+  const [isOfflineCalc, setIsOfflineCalc] = useState(false);
 
-  const result = calculatePay.data;
+  const result = isOfflineCalc ? offlineResult : calculatePay.data;
 
   const handleCalculate = () => {
     if (!payGrade || !dependencyStatus) {
       toast({ title: "Missing fields", description: "Please select pay grade and dependency status.", variant: "destructive" });
       return;
     }
-    calculatePay.mutate({
-      data: {
-        payGrade,
-        yearsOfService,
-        dependencyStatus: dependencyStatus as "single" | "married" | "with_children",
-        zipCode: zipCode && zipCode !== "none" ? zipCode : undefined,
-      },
-    });
+
+    const params = {
+      payGrade,
+      yearsOfService,
+      dependencyStatus: dependencyStatus as "single" | "married" | "with_children",
+      zipCode: zipCode && zipCode !== "none" ? zipCode : undefined,
+    };
+
+    if (!isOnline) {
+      const localResult = offlineCalculatePay(params);
+      if (localResult) {
+        setOfflineResult(localResult);
+        setIsOfflineCalc(true);
+        toast({ title: "Offline mode", description: "Calculated using cached data. Some rates may be limited." });
+      } else {
+        setOfflineResult(null);
+        setIsOfflineCalc(false);
+        toast({ title: "Offline error", description: "Could not calculate offline for this pay grade.", variant: "destructive" });
+      }
+      return;
+    }
+
+    setIsOfflineCalc(false);
+    calculatePay.mutate({ data: params });
   };
 
   const handleSave = () => {
@@ -173,7 +194,7 @@ export function PayCalculatorPage() {
               </div>
 
               <Button onClick={handleCalculate} className="w-full font-semibold" disabled={calculatePay.isPending} data-testid="btn-calculate">
-                {calculatePay.isPending ? "Calculating..." : "Calculate Pay"}
+                {calculatePay.isPending ? "Calculating..." : isOnline ? "Calculate Pay" : "Calculate Offline"}
               </Button>
             </CardContent>
           </Card>
@@ -182,6 +203,12 @@ export function PayCalculatorPage() {
         <div className="lg:col-span-3">
           {result ? (
             <div className="space-y-4" data-testid="results-container">
+              {isOfflineCalc && (
+                <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-200">
+                  <WifiOff className="w-4 h-4 shrink-0" />
+                  <span>Offline estimate — connect to the internet for the latest rates</span>
+                </div>
+              )}
               <div className="grid sm:grid-cols-2 gap-4">
                 <Card className="border-border/50">
                   <CardContent className="p-5">

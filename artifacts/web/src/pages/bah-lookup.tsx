@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { MapPin, DollarSign, Building2, Save } from "lucide-react";
+import { MapPin, DollarSign, Building2, Save, WifiOff } from "lucide-react";
 import { Show } from "@clerk/react";
 import {
   useLookupBah,
@@ -15,6 +15,8 @@ import {
   useSaveCalculation,
   getListSavedCalculationsQueryKey,
 } from "@workspace/api-client-react";
+import { useOnlineStatus } from "@/hooks/use-online-status";
+import { offlineLookupBah } from "@/lib/offline-calculator";
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
@@ -23,6 +25,7 @@ function formatCurrency(amount: number): string {
 export function BahLookupPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const isOnline = useOnlineStatus();
   const { data: payGrades } = useListPayGrades();
   const { data: stations } = useListStations();
   const lookupBah = useLookupBah();
@@ -31,15 +34,35 @@ export function BahLookupPage() {
   const [zipCode, setZipCode] = useState("");
   const [payGrade, setPayGrade] = useState("");
   const [withDependents, setWithDependents] = useState(false);
+  const [offlineResult, setOfflineResult] = useState<ReturnType<typeof offlineLookupBah>>(null);
+  const [isOfflineCalc, setIsOfflineCalc] = useState(false);
 
-  const result = lookupBah.data;
+  const result = isOfflineCalc ? offlineResult : lookupBah.data;
 
   const handleLookup = () => {
     if (!zipCode || !payGrade) {
       toast({ title: "Missing fields", description: "Please select a station and pay grade.", variant: "destructive" });
       return;
     }
-    lookupBah.mutate({ data: { zipCode, payGrade, withDependents } });
+
+    const params = { zipCode, payGrade, withDependents };
+
+    if (!isOnline) {
+      const localResult = offlineLookupBah(params);
+      if (localResult) {
+        setOfflineResult(localResult);
+        setIsOfflineCalc(true);
+        toast({ title: "Offline mode", description: "Looked up using cached data. Some stations may be unavailable." });
+      } else {
+        setOfflineResult(null);
+        setIsOfflineCalc(false);
+        toast({ title: "Offline error", description: "No cached rate for this station/grade combination.", variant: "destructive" });
+      }
+      return;
+    }
+
+    setIsOfflineCalc(false);
+    lookupBah.mutate({ data: params });
   };
 
   const handleSave = () => {
@@ -132,7 +155,7 @@ export function BahLookupPage() {
               </div>
 
               <Button onClick={handleLookup} className="w-full font-semibold" disabled={lookupBah.isPending} data-testid="btn-lookup">
-                {lookupBah.isPending ? "Looking up..." : "Look Up BAH Rate"}
+                {lookupBah.isPending ? "Looking up..." : isOnline ? "Look Up BAH Rate" : "Look Up Offline"}
               </Button>
             </CardContent>
           </Card>
@@ -141,6 +164,12 @@ export function BahLookupPage() {
         <div className="lg:col-span-3">
           {result ? (
             <div className="space-y-4" data-testid="bah-results">
+              {isOfflineCalc && (
+                <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-200">
+                  <WifiOff className="w-4 h-4 shrink-0" />
+                  <span>Offline estimate — connect to the internet for the latest rates</span>
+                </div>
+              )}
               <Card className="border-primary/30 bg-primary/5">
                 <CardContent className="p-6">
                   <div className="flex items-start gap-4 mb-6">
