@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -11,7 +11,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useUser } from "@clerk/react";
 import {
   DollarSign, Shield, FileText, TrendingUp, Rocket, Star,
-  Trash2, Lock, User, Calculator, MapPin, Crown, Settings
+  Trash2, Lock, User, Calculator, MapPin, Crown, Settings,
+  Users, Briefcase, Home,
 } from "lucide-react";
 import {
   useGetDashboardSummary,
@@ -69,6 +70,13 @@ export function DashboardPage() {
   }
 
   if (!hasProfile) {
+    return <RoleSelector />;
+  }
+
+  const isSpouse = profile?.userRole === "spouse" || profile?.userRole === "solo_spouse";
+  const hasMilitaryProfile = !!profile?.payGrade && !!profile?.branch;
+
+  if (!isSpouse && !hasMilitaryProfile) {
     return <ProfileSetupForm />;
   }
 
@@ -236,8 +244,84 @@ export function DashboardPage() {
               </div>
             </div>
           </div>
+          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <Link href="/dashboard/household">
+              <Card className="border-border/50 hover:border-primary/40 transition-colors cursor-pointer h-full">
+                <CardContent className="p-5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                      <Users className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-sm">Household</h3>
+                      <p className="text-xs text-muted-foreground">Manage your household finances</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+            {(profile?.userRole === "spouse" || profile?.userRole === "solo_spouse") && (
+              <Link href="/dashboard/spouse">
+                <Card className="border-border/50 hover:border-primary/40 transition-colors cursor-pointer h-full">
+                  <CardContent className="p-5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <Briefcase className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-sm">Spouse Tools</h3>
+                        <p className="text-xs text-muted-foreground">Career planner, MSRRA, licenses</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            )}
+            {profile?.householdId && (
+              <Link href="/dashboard/deployment-manager">
+                <Card className="border-border/50 hover:border-primary/40 transition-colors cursor-pointer h-full">
+                  <CardContent className="p-5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <Shield className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-sm">Deployment Manager</h3>
+                        <p className="text-xs text-muted-foreground">Deployment financial planning</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            )}
+          </div>
+
+          <SharePrompt profile={profile} />
         </>
       ) : null}
+
+      {isSpouse && !dashboard && (
+        <div className="mt-8 grid sm:grid-cols-2 gap-4">
+          <Link href="/dashboard/household">
+            <Card className="border-primary/30 bg-primary/5 hover:border-primary/40 transition-colors cursor-pointer">
+              <CardContent className="p-6 text-center">
+                <Users className="w-10 h-10 mx-auto mb-3 text-primary" />
+                <h3 className="font-semibold">Household Dashboard</h3>
+                <p className="text-xs text-muted-foreground mt-1">View combined finances and connect with your partner</p>
+              </CardContent>
+            </Card>
+          </Link>
+          <Link href="/dashboard/spouse">
+            <Card className="border-border/50 hover:border-primary/40 transition-colors cursor-pointer">
+              <CardContent className="p-6 text-center">
+                <Briefcase className="w-10 h-10 mx-auto mb-3 text-primary" />
+                <h3 className="font-semibold">Spouse Tools</h3>
+                <p className="text-xs text-muted-foreground mt-1">Career planner, MSRRA tax info, license tracker</p>
+              </CardContent>
+            </Card>
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
@@ -457,5 +541,140 @@ function ProfileSetupForm() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+function RoleSelector() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const upsertProfile = useUpsertUserProfile();
+  const [, setLocation] = useLocation();
+
+  const handleSelect = (role: "service_member" | "spouse") => {
+    upsertProfile.mutate(
+      { data: { userRole: role } },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetUserProfileQueryKey() });
+          if (role === "spouse") {
+            setLocation("/dashboard/spouse-onboarding");
+          }
+        },
+        onError: () => {
+          toast({ title: "Error", description: "Could not set role.", variant: "destructive" });
+        },
+      }
+    );
+  };
+
+  return (
+    <div className="container mx-auto px-4 py-16 max-w-2xl">
+      <div className="text-center mb-10">
+        <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
+          <Star className="w-8 h-8 text-primary fill-primary" />
+        </div>
+        <h1 className="text-3xl font-bold">Welcome to MilFi</h1>
+        <p className="mt-2 text-muted-foreground text-lg">Tell us about yourself to get started.</p>
+      </div>
+
+      <div className="grid sm:grid-cols-2 gap-6">
+        <button onClick={() => handleSelect("service_member")} disabled={upsertProfile.isPending} className="text-left">
+          <Card className="border-border/50 hover:border-primary/40 transition-all h-full cursor-pointer group">
+            <CardContent className="p-8 text-center">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-[#c9a84c]/10 flex items-center justify-center">
+                <Shield className="w-8 h-8 text-[#c9a84c]" />
+              </div>
+              <h2 className="text-xl font-bold mb-2">I'm a Service Member</h2>
+              <p className="text-sm text-muted-foreground">Active duty, Guard, Reserve, or Veteran</p>
+              <Button className="w-full mt-6 font-semibold group-hover:bg-primary/90">Continue as Service Member</Button>
+            </CardContent>
+          </Card>
+        </button>
+
+        <button onClick={() => handleSelect("spouse")} disabled={upsertProfile.isPending} className="text-left">
+          <Card className="border-border/50 hover:border-primary/40 transition-all h-full cursor-pointer group">
+            <CardContent className="p-8 text-center">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-[#c9a84c]/10 flex items-center justify-center">
+                <Home className="w-8 h-8 text-[#c9a84c]" />
+              </div>
+              <h2 className="text-xl font-bold mb-2">I'm a Military Spouse</h2>
+              <p className="text-sm text-muted-foreground">I manage finances for a military household</p>
+              <Button className="w-full mt-6 font-semibold group-hover:bg-primary/90">Continue as Military Spouse</Button>
+            </CardContent>
+          </Card>
+        </button>
+      </div>
+
+      <p className="text-xs text-center text-muted-foreground mt-6">
+        Not sure? You can change this later in Settings.
+      </p>
+    </div>
+  );
+}
+
+function SharePrompt({ profile }: { profile: { userRole?: string; sharePromptDismissed?: string | null } | undefined }) {
+  const [dismissed, setDismissed] = useState(false);
+  const { toast } = useToast();
+  const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+  const isSpouse = profile?.userRole === "spouse" || profile?.userRole === "solo_spouse";
+  if (!isSpouse || profile?.sharePromptDismissed || dismissed) return null;
+
+  const handleDismiss = async () => {
+    setDismissed(true);
+    try {
+      await fetch(`${basePath}/api/user/dismiss-share-prompt`, {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch {}
+  };
+
+  const fbText = "Just started using MilFi to manage our military finances \u2014 it calculated exactly what our PCS is going to cost us and showed our VA loan eligibility. Free to try: milfi.app";
+  const smsText = "Have you tried MilFi? It's a financial app built for military families \u2014 tracks our benefits, VA loan eligibility, and PCS costs. milfi.app";
+
+  const handleCopyFb = () => {
+    navigator.clipboard.writeText(fbText);
+    toast({ title: "Copied!", description: "Facebook post copied to clipboard." });
+    trackShare("facebook");
+    handleDismiss();
+  };
+
+  const handleSms = () => {
+    window.open(`sms:?body=${encodeURIComponent(smsText)}`);
+    trackShare("sms");
+    handleDismiss();
+  };
+
+  const trackShare = async (channel: string) => {
+    try {
+      await fetch(`${basePath}/api/analytics/event`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          eventType: "spouse_share",
+          eventData: { channel, user_role: profile?.userRole },
+        }),
+      });
+    } catch {}
+  };
+
+  return (
+    <Card className="mt-8 border-primary/30 bg-primary/5">
+      <CardContent className="p-6">
+        <div className="text-center">
+          <h3 className="font-semibold mb-1">Know another military spouse who could use this?</h3>
+          <p className="text-sm text-muted-foreground mb-4">Military families help each other — share MilFi with your spouse group</p>
+          <div className="flex gap-3 justify-center">
+            <Button onClick={handleCopyFb} variant="outline" size="sm">Copy for Facebook</Button>
+            <Button onClick={handleSms} variant="outline" size="sm">Share via Text</Button>
+          </div>
+          <button onClick={handleDismiss} className="text-xs text-muted-foreground mt-4 hover:underline">
+            No thanks
+          </button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

@@ -53,6 +53,11 @@ router.get("/dashboard/summary", requireAuth, async (req, res): Promise<void> =>
     return;
   }
 
+  if (!profile.payGrade || !profile.branch || profile.yearsOfService == null || !profile.dependencyStatus || !profile.zipCode) {
+    res.status(400).json({ error: "Profile incomplete. Please finish setting up your profile." });
+    return;
+  }
+
   const withDependents = profile.dependencyStatus !== "single";
   const basePay = getBasePay(profile.payGrade, profile.yearsOfService);
   const bah = getBahRate(profile.zipCode, profile.payGrade, withDependents);

@@ -5,6 +5,7 @@ import bahRouter from "./bah";
 import userRouter from "./user";
 import dashboardRouter from "./dashboard";
 import stripeRouter from "./stripe";
+import householdRouter from "./household";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(bahRouter);
 router.use(userRouter);
 router.use(dashboardRouter);
 router.use(stripeRouter);
+router.use(householdRouter);
 
 export default router;

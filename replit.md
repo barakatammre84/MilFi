@@ -100,9 +100,27 @@ lib/api-client-react/             # Generated React Query hooks
 - **Subscription sync**: `POST /api/stripe/sync-subscription` checks stripe.subscriptions and updates user_profiles
 - **Pro gating**: `profile.subscriptionStatus === 'pro'` unlocks features in dashboard
 
+## Spouse & Household System
+
+- **Role Selector**: New users choose "Service Member" or "Military Spouse" on first login
+- **User Roles**: service_member, spouse, solo_spouse, dual_military
+- **Household Linking**: Service member creates invite code (6-char token), spouse joins via /join page or spouse onboarding
+- **Spouse Onboarding**: 4-step flow (invite code, partner status, employment/income, primary concern)
+- **Household Dashboard** (/dashboard/household): Combined income, DTI comparison, VA loan impact, deployment mode
+- **Deployment Manager** (/dashboard/deployment-manager): SM activates deployment, spouse gets budget tracker and checklist
+- **Spouse Tools** (/dashboard/spouse): Career Income Planner, MSRRA Tax Reference, Professional License Tracker
+- **Family Pro**: $14.99/mo or $119.99/yr, surfaces ONLY at invite creation and spouse join moments (NOT on pricing page)
+- **Viral Loop**: SharePrompt (one-time) for spouses, copy-for-Facebook and share-via-text, analytics tracking
+- **Analytics Events**: invite_created, household_joined, spouse_share, family_pro_impression, family_pro_click
+
 ## Database Schema
 
-- **user_profiles**: clerkId, branch, payGrade, yearsOfService, dependencyStatus, zipCode, subscriptionStatus (default 'free'), stripeCustomerId, stripeSubscriptionId
+- **user_profiles**: clerkId, branch, payGrade, yearsOfService, dependencyStatus, zipCode, subscriptionStatus (default 'free'), stripeCustomerId, stripeSubscriptionId, userRole, householdId, sharePromptDismissed
+- **households**: householdName, createdByUserId, planType, deploymentModeActive, deploymentStart, deploymentEndEstimated
+- **household_invites**: householdId, inviterUserId, inviteToken (6-char), role, status (pending/accepted/expired), expiresAt
+- **spouse_profiles**: userId, employmentStatus, monthlyIncome, incomeIsTaxable, careerField, hasPortableCareer, monthsUnemployedAfterLastPcs, partnerPayGrade, partnerBranch, primaryConcern
+- **deployment_records**: householdId, serviceMemberUserId, deploymentStart/End, locationType, spouseFinanceManager, monthlyBudget, savingsGoal
+- **analytics_events**: userId, eventType, lenderName, pageContext, eventData (jsonb)
 - **saved_calculations**: userId (FK), type (pay/bah), label, inputs (jsonb), results (jsonb)
 - **stripe.\***: Managed by stripe-replit-sync — products, prices, customers, subscriptions, etc.
 
@@ -125,6 +143,17 @@ lib/api-client-react/             # Generated React Query hooks
 - `POST /api/stripe/portal` — Create Stripe customer portal session (auth)
 - `GET /api/stripe/products-with-prices` — List products with prices
 - `POST /api/stripe/sync-subscription` — Sync subscription status from Stripe (auth)
+- `POST /api/household/invite` — Create household invite (auth, SM only)
+- `GET /api/household/invite/validate` — Validate invite code (public)
+- `POST /api/household/join` — Join household via invite code (auth)
+- `GET /api/household` — Get household data with members (auth)
+- `PUT /api/spouse/profile` — Create/update spouse profile (auth)
+- `GET /api/spouse/profile` — Get spouse profile (auth)
+- `POST /api/deployment` — Activate deployment mode (auth, SM only)
+- `GET /api/deployment` — Get active deployment (auth)
+- `POST /api/deployment/deactivate` — Deactivate deployment mode (auth, SM only)
+- `POST /api/analytics/event` — Track analytics event (auth)
+- `POST /api/user/dismiss-share-prompt` — Dismiss spouse share prompt (auth)
 
 ## Key Commands
 

@@ -18,6 +18,11 @@ import { DeploymentOptimizerPage } from "./pages/deployment-optimizer";
 import { LesDecoderPage } from "./pages/les-decoder";
 import { ScraMonitorPage } from "./pages/scra-monitor";
 import { PCSCalculatorPage } from "./pages/pcs-calculator";
+import { JoinPage } from "./pages/join";
+import { HouseholdDashboardPage } from "./pages/household-dashboard";
+import { DeploymentManagerPage } from "./pages/deployment-manager";
+import { SpouseToolsPage } from "./pages/spouse-tools";
+import { SpouseOnboardingPage } from "./pages/spouse-onboarding";
 import NotFound from "@/pages/not-found";
 import { Layout } from "./components/layout";
 
@@ -121,10 +126,15 @@ function ClerkProviderWithRoutes() {
               <Route path="/" component={HomeRedirect} />
               <Route path="/sign-in/*?" component={SignInPage} />
               <Route path="/sign-up/*?" component={SignUpPage} />
+              <Route path="/join" component={JoinPage} />
               <Route path="/dashboard/deployment" component={DeploymentOptimizerPage} />
               <Route path="/dashboard/les" component={LesDecoderPage} />
               <Route path="/dashboard/scra" component={ScraMonitorPage} />
               <Route path="/dashboard/pcs" component={PCSCalculatorPage} />
+              <Route path="/dashboard/household" component={HouseholdDashboardPage} />
+              <Route path="/dashboard/deployment-manager" component={DeploymentManagerPage} />
+              <Route path="/dashboard/spouse" component={SpouseToolsPage} />
+              <Route path="/dashboard/spouse-onboarding" component={SpouseOnboardingPage} />
               <Route path="/dashboard" component={ProtectedDashboard} />
               <Route path="/pay-calculator" component={PayCalculatorPage} />
               <Route path="/bah-lookup" component={BahLookupPage} />
