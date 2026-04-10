@@ -9,11 +9,17 @@
 export interface UserProfile {
   id: number;
   clerkId: string;
-  branch: string;
-  payGrade: string;
-  yearsOfService: number;
-  dependencyStatus: string;
-  zipCode: string;
+  branch?: string | null;
+  payGrade?: string | null;
+  yearsOfService?: number | null;
+  dependencyStatus?: string | null;
+  zipCode?: string | null;
+  subscriptionStatus?: string;
+  stripeCustomerId?: string | null;
+  stripeSubscriptionId?: string | null;
+  userRole?: string;
+  householdId?: number | null;
+  sharePromptDismissed?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

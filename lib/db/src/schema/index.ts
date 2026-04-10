@@ -7,3 +7,4 @@ export * from "./analyticsEvents";
 export * from "./plaidItems";
 export * from "./plaidLiabilities";
 export * from "./userAllotments";
+export * from "./dtiSnapshots";

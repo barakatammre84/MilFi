@@ -263,6 +263,21 @@ export function DashboardPage() {
                 </CardContent>
               </Card>
             </Link>
+            <Link href="/dashboard/dti">
+              <Card className="border-border/50 hover:border-primary/40 transition-colors cursor-pointer h-full" data-testid="card-dti-calculator">
+                <CardContent className="p-5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                      <Calculator className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-sm">DTI Calculator</h3>
+                      <p className="text-xs text-muted-foreground">Debt-to-income & VA residual income</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
             <Link href="/dashboard/household">
               <Card className="border-border/50 hover:border-primary/40 transition-colors cursor-pointer h-full">
                 <CardContent className="p-5">

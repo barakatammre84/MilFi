@@ -15,6 +15,8 @@ tags:
     description: BAH lookup
   - name: user
     description: User profile and saved data
+  - name: dti
+    description: DTI calculator and residual income
   - name: dashboard
     description: Dashboard summary
   - name: allotments
@@ -324,6 +326,79 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /dti/calculate:
+    post:
+      operationId: calculateDti
+      tags: [dti]
+      summary: Calculate DTI and residual income
+      description: Calculate debt-to-income ratio and VA residual income with military-specific adjustments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DtiCalculateRequest"
+      responses:
+        "200":
+          description: DTI calculation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DtiCalculateResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /dti/snapshots:
+    get:
+      operationId: listDtiSnapshots
+      tags: [dti]
+      summary: List saved DTI snapshots
+      description: Get all saved DTI calculation snapshots for the authenticated user
+      responses:
+        "200":
+          description: DTI snapshots list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DtiSnapshot"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    post:
+      operationId: saveDtiSnapshot
+      tags: [dti]
+      summary: Save a DTI calculation snapshot
+      description: Save a DTI calculation for future comparison
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveDtiSnapshotRequest"
+      responses:
+        "201":
+          description: Saved DTI snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DtiSnapshot"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /dashboard/summary:
     get:
       operationId: getDashboardSummary
@@ -500,14 +575,35 @@ components:
           type: string
         branch:
           type: string
+          nullable: true
         payGrade:
           type: string
+          nullable: true
         yearsOfService:
           type: integer
+          nullable: true
         dependencyStatus:
           type: string
+          nullable: true
         zipCode:
           type: string
+          nullable: true
+        subscriptionStatus:
+          type: string
+        stripeCustomerId:
+          type: string
+          nullable: true
+        stripeSubscriptionId:
+          type: string
+          nullable: true
+        userRole:
+          type: string
+        householdId:
+          type: integer
+          nullable: true
+        sharePromptDismissed:
+          type: string
+          nullable: true
         createdAt:
           type: string
           format: date-time
@@ -517,11 +613,6 @@ components:
       required:
         - id
         - clerkId
-        - branch
-        - payGrade
-        - yearsOfService
-        - dependencyStatus
-        - zipCode
         - createdAt
         - updatedAt
 
@@ -541,6 +632,9 @@ components:
           enum: [single, married, with_children]
         zipCode:
           type: string
+        userRole:
+          type: string
+          enum: [service_member, spouse, solo_spouse, dual_military]
       required:
         - branch
         - payGrade
@@ -711,3 +805,195 @@ components:
           maxItems: 6
       required:
         - allotments
+
+    DtiIncomeEntry:
+      type: object
+      properties:
+        basePay:
+          type: number
+          description: Monthly base pay
+        bah:
+          type: number
+          description: Monthly BAH (tax-free)
+        bas:
+          type: number
+          description: Monthly BAS (tax-free)
+        vaDisability:
+          type: number
+          description: Monthly VA disability income
+        otherIncome:
+          type: number
+          description: Other monthly income
+      required:
+        - basePay
+        - bah
+        - bas
+        - vaDisability
+        - otherIncome
+
+    DtiDebtEntry:
+      type: object
+      properties:
+        name:
+          type: string
+        monthlyPayment:
+          type: number
+        balance:
+          type: number
+      required:
+        - name
+        - monthlyPayment
+
+    DtiCalculateRequest:
+      type: object
+      properties:
+        income:
+          $ref: "#/components/schemas/DtiIncomeEntry"
+        debts:
+          type: array
+          items:
+            $ref: "#/components/schemas/DtiDebtEntry"
+        proposedMortgage:
+          type: number
+          description: Proposed monthly mortgage payment (PITI)
+        basGrossUpFactor:
+          type: number
+          description: "BAS gross-up factor (default 1.25, set to 1.0 for face value)"
+        vaDisability3YearConfirmed:
+          type: boolean
+          description: "Confirms VA disability income expected to continue 3+ years per Fannie Mae B3-3.1-09"
+        squareFootage:
+          type: number
+          description: "Home square footage for VA maintenance/utility calculation"
+        region:
+          type: string
+          enum: [northeast, midwest, south, west]
+          description: "VA residual income region"
+        familySize:
+          type: integer
+          minimum: 1
+          maximum: 10
+          description: "Number of family members for VA residual income"
+        federalTax:
+          type: number
+          description: Estimated monthly federal tax
+        stateTax:
+          type: number
+          description: Estimated monthly state tax
+        ficaTax:
+          type: number
+          description: Estimated monthly FICA tax
+        childcareCosts:
+          type: number
+          description: Monthly childcare costs
+        jobRelatedExpenses:
+          type: number
+          description: Monthly job-related expenses
+      required:
+        - income
+        - debts
+        - proposedMortgage
+        - region
+        - familySize
+
+    DtiCalculateResponse:
+      type: object
+      properties:
+        conventionalDti:
+          type: number
+          description: "Standard DTI ratio as percentage"
+        vaAdjustedDti:
+          type: number
+          description: "VA-adjusted DTI with grossed-up tax-free income"
+        qualifyingIncome:
+          type: number
+          description: "Total monthly qualifying income used"
+        vaQualifyingIncome:
+          type: number
+          description: "VA-adjusted qualifying income with gross-ups"
+        totalMonthlyDebts:
+          type: number
+          description: "Total monthly debt obligations"
+        residualIncome:
+          type: number
+          description: "VA residual income amount"
+        residualIncomeRequired:
+          type: number
+          description: "VA required residual income for region/family size"
+        residualIncomePass:
+          type: boolean
+          description: "Whether residual income meets VA threshold"
+        maintenanceUtility:
+          type: number
+          description: "VA maintenance/utility deduction (sqft x $0.14)"
+        incomeBreakdown:
+          type: object
+          properties:
+            basePay:
+              type: number
+            bah:
+              type: number
+            bahGrossedUp:
+              type: number
+            bas:
+              type: number
+            basGrossedUp:
+              type: number
+            vaDisability:
+              type: number
+            vaDisabilityGrossedUp:
+              type: number
+            otherIncome:
+              type: number
+          required:
+            - basePay
+            - bah
+            - bahGrossedUp
+            - bas
+            - basGrossedUp
+            - vaDisability
+            - vaDisabilityGrossedUp
+            - otherIncome
+      required:
+        - conventionalDti
+        - vaAdjustedDti
+        - qualifyingIncome
+        - vaQualifyingIncome
+        - totalMonthlyDebts
+        - residualIncome
+        - residualIncomeRequired
+        - residualIncomePass
+        - maintenanceUtility
+        - incomeBreakdown
+
+    DtiSnapshot:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        inputs:
+          type: object
+        results:
+          type: object
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - inputs
+        - results
+        - createdAt
+
+    SaveDtiSnapshotRequest:
+      type: object
+      properties:
+        inputs:
+          type: object
+        results:
+          type: object
+      required:
+        - inputs
+        - results

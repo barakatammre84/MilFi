@@ -90,11 +90,17 @@ export interface Station {
 export interface UserProfile {
   id: number;
   clerkId: string;
-  branch: string;
-  payGrade: string;
-  yearsOfService: number;
-  dependencyStatus: string;
-  zipCode: string;
+  branch?: string | null;
+  payGrade?: string | null;
+  yearsOfService?: number | null;
+  dependencyStatus?: string | null;
+  zipCode?: string | null;
+  subscriptionStatus?: string;
+  stripeCustomerId?: string | null;
+  stripeSubscriptionId?: string | null;
+  userRole?: string;
+  householdId?: number | null;
+  sharePromptDismissed?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -108,6 +114,16 @@ export const UpsertUserProfileRequestDependencyStatus = {
   with_children: "with_children",
 } as const;
 
+export type UpsertUserProfileRequestUserRole =
+  (typeof UpsertUserProfileRequestUserRole)[keyof typeof UpsertUserProfileRequestUserRole];
+
+export const UpsertUserProfileRequestUserRole = {
+  service_member: "service_member",
+  spouse: "spouse",
+  solo_spouse: "solo_spouse",
+  dual_military: "dual_military",
+} as const;
+
 export interface UpsertUserProfileRequest {
   branch: string;
   payGrade: string;
@@ -118,6 +134,7 @@ export interface UpsertUserProfileRequest {
   yearsOfService: number;
   dependencyStatus: UpsertUserProfileRequestDependencyStatus;
   zipCode: string;
+  userRole?: UpsertUserProfileRequestUserRole;
 }
 
 export type SavedCalculationType =
@@ -227,4 +244,121 @@ export interface AllotmentInput {
 export interface SaveAllotmentsRequest {
   /** @maxItems 6 */
   allotments: AllotmentInput[];
+}
+
+export interface DtiIncomeEntry {
+  /** Monthly base pay */
+  basePay: number;
+  /** Monthly BAH (tax-free) */
+  bah: number;
+  /** Monthly BAS (tax-free) */
+  bas: number;
+  /** Monthly VA disability income */
+  vaDisability: number;
+  /** Other monthly income */
+  otherIncome: number;
+}
+
+export interface DtiDebtEntry {
+  name: string;
+  monthlyPayment: number;
+  balance?: number;
+}
+
+/**
+ * VA residual income region
+ */
+export type DtiCalculateRequestRegion =
+  (typeof DtiCalculateRequestRegion)[keyof typeof DtiCalculateRequestRegion];
+
+export const DtiCalculateRequestRegion = {
+  northeast: "northeast",
+  midwest: "midwest",
+  south: "south",
+  west: "west",
+} as const;
+
+export interface DtiCalculateRequest {
+  income: DtiIncomeEntry;
+  debts: DtiDebtEntry[];
+  /** Proposed monthly mortgage payment (PITI) */
+  proposedMortgage: number;
+  /** BAS gross-up factor (default 1.25, set to 1.0 for face value) */
+  basGrossUpFactor?: number;
+  /** Confirms VA disability income expected to continue 3+ years per Fannie Mae B3-3.1-09 */
+  vaDisability3YearConfirmed?: boolean;
+  /** Home square footage for VA maintenance/utility calculation */
+  squareFootage?: number;
+  /** VA residual income region */
+  region: DtiCalculateRequestRegion;
+  /**
+   * Number of family members for VA residual income
+   * @minimum 1
+   * @maximum 10
+   */
+  familySize: number;
+  /** Estimated monthly federal tax */
+  federalTax?: number;
+  /** Estimated monthly state tax */
+  stateTax?: number;
+  /** Estimated monthly FICA tax */
+  ficaTax?: number;
+  /** Monthly childcare costs */
+  childcareCosts?: number;
+  /** Monthly job-related expenses */
+  jobRelatedExpenses?: number;
+}
+
+export type DtiCalculateResponseIncomeBreakdown = {
+  basePay: number;
+  bah: number;
+  bahGrossedUp: number;
+  bas: number;
+  basGrossedUp: number;
+  vaDisability: number;
+  vaDisabilityGrossedUp: number;
+  otherIncome: number;
+};
+
+export interface DtiCalculateResponse {
+  /** Standard DTI ratio as percentage */
+  conventionalDti: number;
+  /** VA-adjusted DTI with grossed-up tax-free income */
+  vaAdjustedDti: number;
+  /** Total monthly qualifying income used */
+  qualifyingIncome: number;
+  /** VA-adjusted qualifying income with gross-ups */
+  vaQualifyingIncome: number;
+  /** Total monthly debt obligations */
+  totalMonthlyDebts: number;
+  /** VA residual income amount */
+  residualIncome: number;
+  /** VA required residual income for region/family size */
+  residualIncomeRequired: number;
+  /** Whether residual income meets VA threshold */
+  residualIncomePass: boolean;
+  /** VA maintenance/utility deduction (sqft x $0.14) */
+  maintenanceUtility: number;
+  incomeBreakdown: DtiCalculateResponseIncomeBreakdown;
+}
+
+export type DtiSnapshotInputs = { [key: string]: unknown };
+
+export type DtiSnapshotResults = { [key: string]: unknown };
+
+export interface DtiSnapshot {
+  id: number;
+  userId: number;
+  inputs: DtiSnapshotInputs;
+  results: DtiSnapshotResults;
+  createdAt: string;
+}
+
+export type SaveDtiSnapshotRequestInputs = { [key: string]: unknown };
+
+export type SaveDtiSnapshotRequestResults = { [key: string]: unknown };
+
+export interface SaveDtiSnapshotRequest {
+  inputs: SaveDtiSnapshotRequestInputs;
+  results: SaveDtiSnapshotRequestResults;
 }

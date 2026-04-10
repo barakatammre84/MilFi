@@ -100,11 +100,17 @@ export const ListStationsResponse = zod.array(ListStationsResponseItem);
 export const GetUserProfileResponse = zod.object({
   id: zod.number(),
   clerkId: zod.string(),
-  branch: zod.string(),
-  payGrade: zod.string(),
-  yearsOfService: zod.number(),
-  dependencyStatus: zod.string(),
-  zipCode: zod.string(),
+  branch: zod.string().nullish(),
+  payGrade: zod.string().nullish(),
+  yearsOfService: zod.number().nullish(),
+  dependencyStatus: zod.string().nullish(),
+  zipCode: zod.string().nullish(),
+  subscriptionStatus: zod.string().optional(),
+  stripeCustomerId: zod.string().nullish(),
+  stripeSubscriptionId: zod.string().nullish(),
+  userRole: zod.string().optional(),
+  householdId: zod.number().nullish(),
+  sharePromptDismissed: zod.string().nullish(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -125,16 +131,25 @@ export const UpsertUserProfileBody = zod.object({
     .max(upsertUserProfileBodyYearsOfServiceMax),
   dependencyStatus: zod.enum(["single", "married", "with_children"]),
   zipCode: zod.string(),
+  userRole: zod
+    .enum(["service_member", "spouse", "solo_spouse", "dual_military"])
+    .optional(),
 });
 
 export const UpsertUserProfileResponse = zod.object({
   id: zod.number(),
   clerkId: zod.string(),
-  branch: zod.string(),
-  payGrade: zod.string(),
-  yearsOfService: zod.number(),
-  dependencyStatus: zod.string(),
-  zipCode: zod.string(),
+  branch: zod.string().nullish(),
+  payGrade: zod.string().nullish(),
+  yearsOfService: zod.number().nullish(),
+  dependencyStatus: zod.string().nullish(),
+  zipCode: zod.string().nullish(),
+  subscriptionStatus: zod.string().optional(),
+  stripeCustomerId: zod.string().nullish(),
+  stripeSubscriptionId: zod.string().nullish(),
+  userRole: zod.string().optional(),
+  householdId: zod.number().nullish(),
+  sharePromptDismissed: zod.string().nullish(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -262,6 +277,118 @@ export const DeleteAllotmentParams = zod.object({
 });
 
 /**
+ * Calculate debt-to-income ratio and VA residual income with military-specific adjustments
+ * @summary Calculate DTI and residual income
+ */
+export const calculateDtiBodyFamilySizeMax = 10;
+
+export const CalculateDtiBody = zod.object({
+  income: zod.object({
+    basePay: zod.number().describe("Monthly base pay"),
+    bah: zod.number().describe("Monthly BAH (tax-free)"),
+    bas: zod.number().describe("Monthly BAS (tax-free)"),
+    vaDisability: zod.number().describe("Monthly VA disability income"),
+    otherIncome: zod.number().describe("Other monthly income"),
+  }),
+  debts: zod.array(
+    zod.object({
+      name: zod.string(),
+      monthlyPayment: zod.number(),
+      balance: zod.number().optional(),
+    }),
+  ),
+  proposedMortgage: zod
+    .number()
+    .describe("Proposed monthly mortgage payment (PITI)"),
+  basGrossUpFactor: zod
+    .number()
+    .optional()
+    .describe("BAS gross-up factor (default 1.25, set to 1.0 for face value)"),
+  vaDisability3YearConfirmed: zod
+    .boolean()
+    .optional()
+    .describe(
+      "Confirms VA disability income expected to continue 3+ years per Fannie Mae B3-3.1-09",
+    ),
+  squareFootage: zod
+    .number()
+    .optional()
+    .describe("Home square footage for VA maintenance\/utility calculation"),
+  region: zod
+    .enum(["northeast", "midwest", "south", "west"])
+    .describe("VA residual income region"),
+  familySize: zod
+    .number()
+    .min(1)
+    .max(calculateDtiBodyFamilySizeMax)
+    .describe("Number of family members for VA residual income"),
+  federalTax: zod.number().optional().describe("Estimated monthly federal tax"),
+  stateTax: zod.number().optional().describe("Estimated monthly state tax"),
+  ficaTax: zod.number().optional().describe("Estimated monthly FICA tax"),
+  childcareCosts: zod.number().optional().describe("Monthly childcare costs"),
+  jobRelatedExpenses: zod
+    .number()
+    .optional()
+    .describe("Monthly job-related expenses"),
+});
+
+export const CalculateDtiResponse = zod.object({
+  conventionalDti: zod.number().describe("Standard DTI ratio as percentage"),
+  vaAdjustedDti: zod
+    .number()
+    .describe("VA-adjusted DTI with grossed-up tax-free income"),
+  qualifyingIncome: zod
+    .number()
+    .describe("Total monthly qualifying income used"),
+  vaQualifyingIncome: zod
+    .number()
+    .describe("VA-adjusted qualifying income with gross-ups"),
+  totalMonthlyDebts: zod.number().describe("Total monthly debt obligations"),
+  residualIncome: zod.number().describe("VA residual income amount"),
+  residualIncomeRequired: zod
+    .number()
+    .describe("VA required residual income for region\/family size"),
+  residualIncomePass: zod
+    .boolean()
+    .describe("Whether residual income meets VA threshold"),
+  maintenanceUtility: zod
+    .number()
+    .describe("VA maintenance\/utility deduction (sqft x $0.14)"),
+  incomeBreakdown: zod.object({
+    basePay: zod.number(),
+    bah: zod.number(),
+    bahGrossedUp: zod.number(),
+    bas: zod.number(),
+    basGrossedUp: zod.number(),
+    vaDisability: zod.number(),
+    vaDisabilityGrossedUp: zod.number(),
+    otherIncome: zod.number(),
+  }),
+});
+
+/**
+ * Get all saved DTI calculation snapshots for the authenticated user
+ * @summary List saved DTI snapshots
+ */
+export const ListDtiSnapshotsResponseItem = zod.object({
+  id: zod.number(),
+  userId: zod.number(),
+  inputs: zod.object({}).passthrough(),
+  results: zod.object({}).passthrough(),
+  createdAt: zod.coerce.date(),
+});
+export const ListDtiSnapshotsResponse = zod.array(ListDtiSnapshotsResponseItem);
+
+/**
+ * Save a DTI calculation for future comparison
+ * @summary Save a DTI calculation snapshot
+ */
+export const SaveDtiSnapshotBody = zod.object({
+  inputs: zod.object({}).passthrough(),
+  results: zod.object({}).passthrough(),
+});
+
+/**
  * Get personalized dashboard summary for the authenticated user
  * @summary Get dashboard summary
  */
@@ -269,11 +396,17 @@ export const GetDashboardSummaryResponse = zod.object({
   profile: zod.object({
     id: zod.number(),
     clerkId: zod.string(),
-    branch: zod.string(),
-    payGrade: zod.string(),
-    yearsOfService: zod.number(),
-    dependencyStatus: zod.string(),
-    zipCode: zod.string(),
+    branch: zod.string().nullish(),
+    payGrade: zod.string().nullish(),
+    yearsOfService: zod.number().nullish(),
+    dependencyStatus: zod.string().nullish(),
+    zipCode: zod.string().nullish(),
+    subscriptionStatus: zod.string().optional(),
+    stripeCustomerId: zod.string().nullish(),
+    stripeSubscriptionId: zod.string().nullish(),
+    userRole: zod.string().optional(),
+    householdId: zod.number().nullish(),
+    sharePromptDismissed: zod.string().nullish(),
     createdAt: zod.coerce.date(),
     updatedAt: zod.coerce.date(),
   }),

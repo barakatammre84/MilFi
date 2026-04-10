@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { UpsertUserProfileRequestDependencyStatus } from "./upsertUserProfileRequestDependencyStatus";
+import type { UpsertUserProfileRequestUserRole } from "./upsertUserProfileRequestUserRole";
 
 export interface UpsertUserProfileRequest {
   branch: string;
@@ -17,4 +18,5 @@ export interface UpsertUserProfileRequest {
   yearsOfService: number;
   dependencyStatus: UpsertUserProfileRequestDependencyStatus;
   zipCode: string;
+  userRole?: UpsertUserProfileRequestUserRole;
 }

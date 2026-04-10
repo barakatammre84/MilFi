@@ -8,6 +8,7 @@ import stripeRouter from "./stripe";
 import householdRouter from "./household";
 import plaidRouter from "./plaid";
 import allotmentsRouter from "./allotments";
+import dtiRouter from "./dti";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(stripeRouter);
 router.use(householdRouter);
 router.use(plaidRouter);
 router.use(allotmentsRouter);
+router.use(dtiRouter);
 
 export default router;

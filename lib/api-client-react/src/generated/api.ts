@@ -20,6 +20,9 @@ import type {
   BahLookupRequest,
   BahLookupResponse,
   DashboardSummary,
+  DtiCalculateRequest,
+  DtiCalculateResponse,
+  DtiSnapshot,
   ErrorResponse,
   HealthStatus,
   PayCalculateRequest,
@@ -27,6 +30,7 @@ import type {
   PayGrade,
   SaveAllotmentsRequest,
   SaveCalculationRequest,
+  SaveDtiSnapshotRequest,
   SavedCalculation,
   Station,
   UpsertUserProfileRequest,
@@ -1102,6 +1106,256 @@ export const useDeleteAllotment = <
   TContext
 > => {
   return useMutation(getDeleteAllotmentMutationOptions(options));
+};
+
+/**
+ * Calculate debt-to-income ratio and VA residual income with military-specific adjustments
+ * @summary Calculate DTI and residual income
+ */
+export const getCalculateDtiUrl = () => {
+  return `/api/dti/calculate`;
+};
+
+export const calculateDti = async (
+  dtiCalculateRequest: DtiCalculateRequest,
+  options?: RequestInit,
+): Promise<DtiCalculateResponse> => {
+  return customFetch<DtiCalculateResponse>(getCalculateDtiUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(dtiCalculateRequest),
+  });
+};
+
+export const getCalculateDtiMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof calculateDti>>,
+    TError,
+    { data: BodyType<DtiCalculateRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof calculateDti>>,
+  TError,
+  { data: BodyType<DtiCalculateRequest> },
+  TContext
+> => {
+  const mutationKey = ["calculateDti"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof calculateDti>>,
+    { data: BodyType<DtiCalculateRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return calculateDti(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CalculateDtiMutationResult = NonNullable<
+  Awaited<ReturnType<typeof calculateDti>>
+>;
+export type CalculateDtiMutationBody = BodyType<DtiCalculateRequest>;
+export type CalculateDtiMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Calculate DTI and residual income
+ */
+export const useCalculateDti = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof calculateDti>>,
+    TError,
+    { data: BodyType<DtiCalculateRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof calculateDti>>,
+  TError,
+  { data: BodyType<DtiCalculateRequest> },
+  TContext
+> => {
+  return useMutation(getCalculateDtiMutationOptions(options));
+};
+
+/**
+ * Get all saved DTI calculation snapshots for the authenticated user
+ * @summary List saved DTI snapshots
+ */
+export const getListDtiSnapshotsUrl = () => {
+  return `/api/dti/snapshots`;
+};
+
+export const listDtiSnapshots = async (
+  options?: RequestInit,
+): Promise<DtiSnapshot[]> => {
+  return customFetch<DtiSnapshot[]>(getListDtiSnapshotsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListDtiSnapshotsQueryKey = () => {
+  return [`/api/dti/snapshots`] as const;
+};
+
+export const getListDtiSnapshotsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listDtiSnapshots>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listDtiSnapshots>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListDtiSnapshotsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listDtiSnapshots>>
+  > = ({ signal }) => listDtiSnapshots({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listDtiSnapshots>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListDtiSnapshotsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listDtiSnapshots>>
+>;
+export type ListDtiSnapshotsQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary List saved DTI snapshots
+ */
+
+export function useListDtiSnapshots<
+  TData = Awaited<ReturnType<typeof listDtiSnapshots>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listDtiSnapshots>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListDtiSnapshotsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Save a DTI calculation for future comparison
+ * @summary Save a DTI calculation snapshot
+ */
+export const getSaveDtiSnapshotUrl = () => {
+  return `/api/dti/snapshots`;
+};
+
+export const saveDtiSnapshot = async (
+  saveDtiSnapshotRequest: SaveDtiSnapshotRequest,
+  options?: RequestInit,
+): Promise<DtiSnapshot> => {
+  return customFetch<DtiSnapshot>(getSaveDtiSnapshotUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(saveDtiSnapshotRequest),
+  });
+};
+
+export const getSaveDtiSnapshotMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveDtiSnapshot>>,
+    TError,
+    { data: BodyType<SaveDtiSnapshotRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveDtiSnapshot>>,
+  TError,
+  { data: BodyType<SaveDtiSnapshotRequest> },
+  TContext
+> => {
+  const mutationKey = ["saveDtiSnapshot"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveDtiSnapshot>>,
+    { data: BodyType<SaveDtiSnapshotRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return saveDtiSnapshot(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SaveDtiSnapshotMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveDtiSnapshot>>
+>;
+export type SaveDtiSnapshotMutationBody = BodyType<SaveDtiSnapshotRequest>;
+export type SaveDtiSnapshotMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Save a DTI calculation snapshot
+ */
+export const useSaveDtiSnapshot = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveDtiSnapshot>>,
+    TError,
+    { data: BodyType<SaveDtiSnapshotRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof saveDtiSnapshot>>,
+  TError,
+  { data: BodyType<SaveDtiSnapshotRequest> },
+  TContext
+> => {
+  return useMutation(getSaveDtiSnapshotMutationOptions(options));
 };
 
 /**

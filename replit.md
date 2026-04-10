@@ -42,6 +42,7 @@ Built in a pnpm workspace monorepo.
 - **Dashboard** (auth required) — Profile setup, current pay summary, saved calculations, Pro features (locked/unlocked based on subscription)
 - **Pricing Page** — Free vs Pro comparison, monthly/yearly toggle, Stripe checkout integration
 - **Auth** — Clerk-based sign-in/sign-up with protected dashboard route
+- **DTI Calculator** (/dashboard/dti) — Military-specific Debt-to-Income calculator with BAH/BAS gross-up (1.25x), VA disability income with 3-year continuation confirmation (Fannie Mae B3-3.1-09), VA residual income with regional thresholds, maintenance/utility deduction, and pass/fail against VA requirements. Includes snapshot save for comparison over time.
 - **Save Calculations** — Signed-in users can save pay/BAH calculations to their dashboard
 - **Stripe Subscription** — Pro upgrade via Stripe Checkout, manage via Stripe Customer Portal
 - **Allotment Auditor** (`/dashboard/allotments`) — Manual LES-based allotment entry (up to 6 rows), predatory lender detection with MLA rights info, orphaned allotment detection with redirect savings suggestions (TSP, SDP, PenFed), MyPay instructions card, and a placeholder bank debt payments section
@@ -126,6 +127,7 @@ lib/api-client-react/             # Generated React Query hooks
 - **saved_calculations**: userId (FK), type (pay/bah), label, inputs (jsonb), results (jsonb)
 - **plaid_items**: userId (FK), accessToken, itemId (unique), institutionName, connectedAt
 - **plaid_liabilities**: userId (FK), type, name, institution, balance, minimumPayment, apr, isScraEligible, scraConfirmedByUser, updatedAt
+- **dti_snapshots**: userId (FK), inputs (jsonb), results (jsonb), createdAt
 - **stripe.\***: Managed by stripe-replit-sync — products, prices, customers, subscriptions, etc.
 
 ## API Endpoints
@@ -164,6 +166,9 @@ lib/api-client-react/             # Generated React Query hooks
 - `GET /api/plaid/transactions` — 90-day transaction history with DFAS detection and predatory lender flagging (auth)
 - `GET /api/plaid/institutions` — List connected institutions (auth)
 - `DELETE /api/plaid/institution/:itemId` — Disconnect institution (auth)
+- `POST /api/dti/calculate` — Calculate DTI ratio and VA residual income (public)
+- `GET /api/dti/snapshots` — List saved DTI snapshots (auth)
+- `POST /api/dti/snapshots` — Save DTI calculation snapshot (auth)
 
 ## Plaid Integration
 
