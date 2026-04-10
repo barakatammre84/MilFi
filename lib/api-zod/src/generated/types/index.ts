@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./allotmentInput";
+export * from "./allotmentInputType";
 export * from "./bahLookupRequest";
 export * from "./bahLookupResponse";
 export * from "./dashboardSummary";
@@ -17,6 +19,7 @@ export * from "./payCalculateResponse";
 export * from "./payGrade";
 export * from "./payGradeCategory";
 export * from "./proFeature";
+export * from "./saveAllotmentsRequest";
 export * from "./saveCalculationRequest";
 export * from "./saveCalculationRequestInputs";
 export * from "./saveCalculationRequestResults";
@@ -28,4 +31,6 @@ export * from "./savedCalculationType";
 export * from "./station";
 export * from "./upsertUserProfileRequest";
 export * from "./upsertUserProfileRequestDependencyStatus";
+export * from "./userAllotment";
+export * from "./userAllotmentType";
 export * from "./userProfile";

@@ -25,10 +25,12 @@ import type {
   PayCalculateRequest,
   PayCalculateResponse,
   PayGrade,
+  SaveAllotmentsRequest,
   SaveCalculationRequest,
   SavedCalculation,
   Station,
   UpsertUserProfileRequest,
+  UserAllotment,
   UserProfile,
 } from "./api.schemas";
 
@@ -852,6 +854,254 @@ export const useDeleteCalculation = <
   TContext
 > => {
   return useMutation(getDeleteCalculationMutationOptions(options));
+};
+
+/**
+ * Get all allotments for the authenticated user
+ * @summary List user allotments
+ */
+export const getListAllotmentsUrl = () => {
+  return `/api/allotments`;
+};
+
+export const listAllotments = async (
+  options?: RequestInit,
+): Promise<UserAllotment[]> => {
+  return customFetch<UserAllotment[]>(getListAllotmentsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListAllotmentsQueryKey = () => {
+  return [`/api/allotments`] as const;
+};
+
+export const getListAllotmentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAllotments>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listAllotments>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListAllotmentsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listAllotments>>> = ({
+    signal,
+  }) => listAllotments({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listAllotments>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListAllotmentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listAllotments>>
+>;
+export type ListAllotmentsQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary List user allotments
+ */
+
+export function useListAllotments<
+  TData = Awaited<ReturnType<typeof listAllotments>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listAllotments>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListAllotmentsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Save or replace all allotments for the authenticated user
+ * @summary Save allotments
+ */
+export const getSaveAllotmentsUrl = () => {
+  return `/api/allotments`;
+};
+
+export const saveAllotments = async (
+  saveAllotmentsRequest: SaveAllotmentsRequest,
+  options?: RequestInit,
+): Promise<UserAllotment[]> => {
+  return customFetch<UserAllotment[]>(getSaveAllotmentsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(saveAllotmentsRequest),
+  });
+};
+
+export const getSaveAllotmentsMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveAllotments>>,
+    TError,
+    { data: BodyType<SaveAllotmentsRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveAllotments>>,
+  TError,
+  { data: BodyType<SaveAllotmentsRequest> },
+  TContext
+> => {
+  const mutationKey = ["saveAllotments"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveAllotments>>,
+    { data: BodyType<SaveAllotmentsRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return saveAllotments(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SaveAllotmentsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveAllotments>>
+>;
+export type SaveAllotmentsMutationBody = BodyType<SaveAllotmentsRequest>;
+export type SaveAllotmentsMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Save allotments
+ */
+export const useSaveAllotments = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveAllotments>>,
+    TError,
+    { data: BodyType<SaveAllotmentsRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof saveAllotments>>,
+  TError,
+  { data: BodyType<SaveAllotmentsRequest> },
+  TContext
+> => {
+  return useMutation(getSaveAllotmentsMutationOptions(options));
+};
+
+/**
+ * Delete an allotment by ID
+ * @summary Delete an allotment
+ */
+export const getDeleteAllotmentUrl = (id: number) => {
+  return `/api/allotments/${id}`;
+};
+
+export const deleteAllotment = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteAllotmentUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteAllotmentMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAllotment>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteAllotment>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteAllotment"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteAllotment>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteAllotment(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteAllotmentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteAllotment>>
+>;
+
+export type DeleteAllotmentMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Delete an allotment
+ */
+export const useDeleteAllotment = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAllotment>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteAllotment>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteAllotmentMutationOptions(options));
 };
 
 /**

@@ -6,3 +6,4 @@ export * from "./deploymentRecords";
 export * from "./analyticsEvents";
 export * from "./plaidItems";
 export * from "./plaidLiabilities";
+export * from "./userAllotments";

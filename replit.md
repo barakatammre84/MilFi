@@ -44,6 +44,7 @@ Built in a pnpm workspace monorepo.
 - **Auth** — Clerk-based sign-in/sign-up with protected dashboard route
 - **Save Calculations** — Signed-in users can save pay/BAH calculations to their dashboard
 - **Stripe Subscription** — Pro upgrade via Stripe Checkout, manage via Stripe Customer Portal
+- **Allotment Auditor** (`/dashboard/allotments`) — Manual LES-based allotment entry (up to 6 rows), predatory lender detection with MLA rights info, orphaned allotment detection with redirect savings suggestions (TSP, SDP, PenFed), MyPay instructions card, and a placeholder bank debt payments section
 
 ## Mobile App Features
 

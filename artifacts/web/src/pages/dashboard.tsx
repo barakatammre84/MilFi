@@ -12,7 +12,7 @@ import { useUser } from "@clerk/react";
 import {
   DollarSign, Shield, FileText, TrendingUp, Rocket, Star,
   Trash2, Lock, User, Calculator, MapPin, Crown, Settings,
-  Users, Briefcase, Home,
+  Users, Briefcase, Home, ClipboardList,
 } from "lucide-react";
 import { ConnectedAccounts } from "@/components/connected-accounts";
 import {
@@ -248,6 +248,21 @@ export function DashboardPage() {
             </div>
           </div>
           <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <Link href="/dashboard/allotments">
+              <Card className="border-border/50 hover:border-primary/40 transition-colors cursor-pointer h-full" data-testid="card-allotment-auditor">
+                <CardContent className="p-5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                      <ClipboardList className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-sm">Allotment Auditor</h3>
+                      <p className="text-xs text-muted-foreground">Audit LES allotments for issues</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
             <Link href="/dashboard/household">
               <Card className="border-border/50 hover:border-primary/40 transition-colors cursor-pointer h-full">
                 <CardContent className="p-5">

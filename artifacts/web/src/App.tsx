@@ -23,6 +23,7 @@ import { HouseholdDashboardPage } from "./pages/household-dashboard";
 import { DeploymentManagerPage } from "./pages/deployment-manager";
 import { SpouseToolsPage } from "./pages/spouse-tools";
 import { SpouseOnboardingPage } from "./pages/spouse-onboarding";
+import { AllotmentAuditorPage } from "./pages/allotment-auditor";
 import NotFound from "@/pages/not-found";
 import { Layout } from "./components/layout";
 
@@ -135,6 +136,7 @@ function ClerkProviderWithRoutes() {
               <Route path="/dashboard/deployment-manager" component={DeploymentManagerPage} />
               <Route path="/dashboard/spouse" component={SpouseToolsPage} />
               <Route path="/dashboard/spouse-onboarding" component={SpouseOnboardingPage} />
+              <Route path="/dashboard/allotments">{() => (<><Show when="signed-in"><AllotmentAuditorPage /></Show><Show when="signed-out"><Redirect to="/" /></Show></>)}</Route>
               <Route path="/dashboard" component={ProtectedDashboard} />
               <Route path="/pay-calculator" component={PayCalculatorPage} />
               <Route path="/bah-lookup" component={BahLookupPage} />

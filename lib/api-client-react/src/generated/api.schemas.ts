@@ -175,3 +175,56 @@ export interface DashboardSummary {
   recentCalculations: SavedCalculation[];
   proFeatures: ProFeature[];
 }
+
+export type UserAllotmentType =
+  (typeof UserAllotmentType)[keyof typeof UserAllotmentType];
+
+export const UserAllotmentType = {
+  Savings: "Savings",
+  Insurance: "Insurance",
+  Loan_Repayment: "Loan Repayment",
+  Family_Support: "Family Support",
+  Charity: "Charity",
+  Other: "Other",
+} as const;
+
+export interface UserAllotment {
+  id: number;
+  userId: number;
+  label: string;
+  amount: string;
+  recipient: string;
+  type: UserAllotmentType;
+  dateStarted?: string;
+  isActive: boolean;
+  flaggedPredatory: boolean;
+  flaggedOrphaned: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type AllotmentInputType =
+  (typeof AllotmentInputType)[keyof typeof AllotmentInputType];
+
+export const AllotmentInputType = {
+  Savings: "Savings",
+  Insurance: "Insurance",
+  Loan_Repayment: "Loan Repayment",
+  Family_Support: "Family Support",
+  Charity: "Charity",
+  Other: "Other",
+} as const;
+
+export interface AllotmentInput {
+  label: string;
+  amount: string;
+  recipient: string;
+  type: AllotmentInputType;
+  dateStarted?: string;
+  isActive: boolean;
+}
+
+export interface SaveAllotmentsRequest {
+  /** @maxItems 6 */
+  allotments: AllotmentInput[];
+}

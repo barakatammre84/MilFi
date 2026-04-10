@@ -17,6 +17,8 @@ tags:
     description: User profile and saved data
   - name: dashboard
     description: Dashboard summary
+  - name: allotments
+    description: Allotment auditor
 paths:
   /healthz:
     get:
@@ -218,6 +220,88 @@ paths:
       tags: [user]
       summary: Delete a saved calculation
       description: Delete a saved calculation by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /allotments:
+    get:
+      operationId: listAllotments
+      tags: [allotments]
+      summary: List user allotments
+      description: Get all allotments for the authenticated user
+      responses:
+        "200":
+          description: User allotments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserAllotment"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: saveAllotments
+      tags: [allotments]
+      summary: Save allotments
+      description: Save or replace all allotments for the authenticated user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveAllotmentsRequest"
+      responses:
+        "200":
+          description: Saved allotments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserAllotment"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /allotments/{id}:
+    delete:
+      operationId: deleteAllotment
+      tags: [allotments]
+      summary: Delete an allotment
+      description: Delete an allotment by ID
       parameters:
         - name: id
           in: path
@@ -550,3 +634,80 @@ components:
         - description
         - icon
         - locked
+
+    UserAllotment:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        label:
+          type: string
+        amount:
+          type: string
+        recipient:
+          type: string
+        type:
+          type: string
+          enum: [Savings, Insurance, Loan Repayment, Family Support, Charity, Other]
+        dateStarted:
+          type: string
+        isActive:
+          type: boolean
+        flaggedPredatory:
+          type: boolean
+        flaggedOrphaned:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - label
+        - amount
+        - recipient
+        - type
+        - isActive
+        - flaggedPredatory
+        - flaggedOrphaned
+        - createdAt
+        - updatedAt
+
+    AllotmentInput:
+      type: object
+      properties:
+        label:
+          type: string
+        amount:
+          type: string
+        recipient:
+          type: string
+        type:
+          type: string
+          enum: [Savings, Insurance, Loan Repayment, Family Support, Charity, Other]
+        dateStarted:
+          type: string
+        isActive:
+          type: boolean
+      required:
+        - label
+        - amount
+        - recipient
+        - type
+        - isActive
+
+    SaveAllotmentsRequest:
+      type: object
+      properties:
+        allotments:
+          type: array
+          items:
+            $ref: "#/components/schemas/AllotmentInput"
+          maxItems: 6
+      required:
+        - allotments

@@ -100,17 +100,11 @@ export const ListStationsResponse = zod.array(ListStationsResponseItem);
 export const GetUserProfileResponse = zod.object({
   id: zod.number(),
   clerkId: zod.string(),
-  branch: zod.string().nullable().optional(),
-  payGrade: zod.string().nullable().optional(),
-  yearsOfService: zod.number().nullable().optional(),
-  dependencyStatus: zod.string().nullable().optional(),
-  zipCode: zod.string().nullable().optional(),
-  subscriptionStatus: zod.string().optional(),
-  stripeCustomerId: zod.string().nullable().optional(),
-  stripeSubscriptionId: zod.string().nullable().optional(),
-  userRole: zod.string().optional(),
-  householdId: zod.number().nullable().optional(),
-  sharePromptDismissed: zod.string().nullable().optional(),
+  branch: zod.string(),
+  payGrade: zod.string(),
+  yearsOfService: zod.number(),
+  dependencyStatus: zod.string(),
+  zipCode: zod.string(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -123,31 +117,24 @@ export const upsertUserProfileBodyYearsOfServiceMin = 0;
 export const upsertUserProfileBodyYearsOfServiceMax = 40;
 
 export const UpsertUserProfileBody = zod.object({
-  branch: zod.string().optional(),
-  payGrade: zod.string().optional(),
+  branch: zod.string(),
+  payGrade: zod.string(),
   yearsOfService: zod
     .number()
     .min(upsertUserProfileBodyYearsOfServiceMin)
-    .max(upsertUserProfileBodyYearsOfServiceMax)
-    .optional(),
-  dependencyStatus: zod.enum(["single", "married", "with_children"]).optional(),
-  zipCode: zod.string().optional(),
-  userRole: zod.enum(["service_member", "spouse", "solo_spouse", "dual_military"]).optional(),
+    .max(upsertUserProfileBodyYearsOfServiceMax),
+  dependencyStatus: zod.enum(["single", "married", "with_children"]),
+  zipCode: zod.string(),
 });
 
 export const UpsertUserProfileResponse = zod.object({
   id: zod.number(),
   clerkId: zod.string(),
-  branch: zod.string().nullable().optional(),
-  payGrade: zod.string().nullable().optional(),
-  yearsOfService: zod.number().nullable().optional(),
-  dependencyStatus: zod.string().nullable().optional(),
-  zipCode: zod.string().nullable().optional(),
-  subscriptionStatus: zod.string().optional(),
-  stripeCustomerId: zod.string().nullable().optional(),
-  stripeSubscriptionId: zod.string().nullable().optional(),
-  userRole: zod.string().optional(),
-  householdId: zod.number().nullable().optional(),
+  branch: zod.string(),
+  payGrade: zod.string(),
+  yearsOfService: zod.number(),
+  dependencyStatus: zod.string(),
+  zipCode: zod.string(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -189,6 +176,92 @@ export const DeleteCalculationParams = zod.object({
 });
 
 /**
+ * Get all allotments for the authenticated user
+ * @summary List user allotments
+ */
+export const ListAllotmentsResponseItem = zod.object({
+  id: zod.number(),
+  userId: zod.number(),
+  label: zod.string(),
+  amount: zod.string(),
+  recipient: zod.string(),
+  type: zod.enum([
+    "Savings",
+    "Insurance",
+    "Loan Repayment",
+    "Family Support",
+    "Charity",
+    "Other",
+  ]),
+  dateStarted: zod.string().optional(),
+  isActive: zod.boolean(),
+  flaggedPredatory: zod.boolean(),
+  flaggedOrphaned: zod.boolean(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const ListAllotmentsResponse = zod.array(ListAllotmentsResponseItem);
+
+/**
+ * Save or replace all allotments for the authenticated user
+ * @summary Save allotments
+ */
+export const saveAllotmentsBodyAllotmentsMax = 6;
+
+export const SaveAllotmentsBody = zod.object({
+  allotments: zod
+    .array(
+      zod.object({
+        label: zod.string(),
+        amount: zod.string(),
+        recipient: zod.string(),
+        type: zod.enum([
+          "Savings",
+          "Insurance",
+          "Loan Repayment",
+          "Family Support",
+          "Charity",
+          "Other",
+        ]),
+        dateStarted: zod.string().optional(),
+        isActive: zod.boolean(),
+      }),
+    )
+    .max(saveAllotmentsBodyAllotmentsMax),
+});
+
+export const SaveAllotmentsResponseItem = zod.object({
+  id: zod.number(),
+  userId: zod.number(),
+  label: zod.string(),
+  amount: zod.string(),
+  recipient: zod.string(),
+  type: zod.enum([
+    "Savings",
+    "Insurance",
+    "Loan Repayment",
+    "Family Support",
+    "Charity",
+    "Other",
+  ]),
+  dateStarted: zod.string().optional(),
+  isActive: zod.boolean(),
+  flaggedPredatory: zod.boolean(),
+  flaggedOrphaned: zod.boolean(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const SaveAllotmentsResponse = zod.array(SaveAllotmentsResponseItem);
+
+/**
+ * Delete an allotment by ID
+ * @summary Delete an allotment
+ */
+export const DeleteAllotmentParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
  * Get personalized dashboard summary for the authenticated user
  * @summary Get dashboard summary
  */
@@ -196,16 +269,11 @@ export const GetDashboardSummaryResponse = zod.object({
   profile: zod.object({
     id: zod.number(),
     clerkId: zod.string(),
-    branch: zod.string().nullable().optional(),
-    payGrade: zod.string().nullable().optional(),
-    yearsOfService: zod.number().nullable().optional(),
-    dependencyStatus: zod.string().nullable().optional(),
-    zipCode: zod.string().nullable().optional(),
-    subscriptionStatus: zod.string().optional(),
-    stripeCustomerId: zod.string().nullable().optional(),
-    stripeSubscriptionId: zod.string().nullable().optional(),
-    userRole: zod.string().optional(),
-    householdId: zod.number().nullable().optional(),
+    branch: zod.string(),
+    payGrade: zod.string(),
+    yearsOfService: zod.number(),
+    dependencyStatus: zod.string(),
+    zipCode: zod.string(),
     createdAt: zod.coerce.date(),
     updatedAt: zod.coerce.date(),
   }),
@@ -242,5 +310,4 @@ export const GetDashboardSummaryResponse = zod.object({
       locked: zod.boolean(),
     }),
   ),
-  subscriptionStatus: zod.string().optional(),
 });
