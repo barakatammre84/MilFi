@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { Star } from "lucide-react";
 import { Show, useUser, useClerk } from "@clerk/react";
 import { Button } from "./ui/button";
+import { OfflineIndicator } from "./offline-indicator";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { user } = useUser();
@@ -66,6 +67,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </p>
         </div>
       </footer>
+
+      <OfflineIndicator />
     </div>
   );
 }
