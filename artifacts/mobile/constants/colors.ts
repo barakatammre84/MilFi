@@ -1,47 +1,47 @@
 const colors = {
   light: {
-    text: "#1A1A14",
-    tint: "#B8963A",
+    text: "#1B2A4A",
+    tint: "#002868",
 
-    background: "#FAF8F4",
-    foreground: "#1A1A14",
+    background: "#F8FAFE",
+    foreground: "#1B2A4A",
 
     card: "#FFFFFF",
-    cardForeground: "#1A1A14",
+    cardForeground: "#1B2A4A",
 
-    surface: "#F2EFE8",
-    surfaceUp: "#EAE6DD",
+    surface: "#EDF2F9",
+    surfaceUp: "#E1E8F2",
 
-    primary: "#B8963A",
+    primary: "#002868",
     primaryForeground: "#FFFFFF",
 
-    secondary: "#EDE8DE",
-    secondaryForeground: "#3D3A32",
+    secondary: "#E8EDF5",
+    secondaryForeground: "#2C3E5A",
 
-    muted: "#EDE8DE",
-    mutedForeground: "#7A7568",
+    muted: "#E8EDF5",
+    mutedForeground: "#6B7B95",
 
-    accent: "#C9A84C",
-    accentForeground: "#1A1A14",
+    accent: "#BF0A30",
+    accentForeground: "#FFFFFF",
 
-    destructive: "#C0392B",
+    destructive: "#BF0A30",
     destructiveForeground: "#FFFFFF",
 
     success: "#27AE60",
     successForeground: "#FFFFFF",
 
-    border: "rgba(26,26,20,0.10)",
-    borderHi: "rgba(26,26,20,0.18)",
-    input: "#DDD8CE",
+    border: "rgba(0,40,104,0.12)",
+    borderHi: "rgba(0,40,104,0.22)",
+    input: "#D6DDEA",
 
     warning: "#E67E22",
     warningForeground: "#FFFFFF",
 
-    gold: "#D4AF37",
-    goldFaint: "rgba(212,175,55,0.08)",
-    tan: "#8B6E4E",
-    tanFaint: "rgba(139,110,78,0.06)",
-    redFaint: "rgba(192,57,43,0.06)",
+    gold: "#BF0A30",
+    goldFaint: "rgba(191,10,48,0.06)",
+    tan: "#002868",
+    tanFaint: "rgba(0,40,104,0.06)",
+    redFaint: "rgba(191,10,48,0.06)",
   },
 
   dark: {

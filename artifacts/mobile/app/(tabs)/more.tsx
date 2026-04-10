@@ -78,13 +78,44 @@ export default function MoreScreen() {
       </View>
 
       <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>PRO TOOLS</Text>
+        <MenuItem
+          icon="zap"
+          label="Deployment Optimizer"
+          description="CZTE, SDP & TSP savings strategies"
+          onPress={() => router.push("/deployment-optimizer")}
+          accentColor={colors.gold}
+        />
+        <MenuItem
+          icon="truck"
+          label="PCS Calculator"
+          description="DLA, TLE, MALT & PPM estimates"
+          onPress={() => router.push("/pcs-calculator")}
+          accentColor={colors.gold}
+        />
+        <MenuItem
+          icon="file-text"
+          label="LES Decoder"
+          description="Interactive pay breakdown by grade"
+          onPress={() => router.push("/les-guide")}
+          accentColor={colors.gold}
+        />
+        <MenuItem
+          icon="shield"
+          label="SCRA Monitor"
+          description="Action checklist & progress tracking"
+          onPress={() => router.push("/scra-info")}
+          accentColor={colors.gold}
+        />
+      </View>
+
+      <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>CALCULATORS</Text>
         <MenuItem
           icon="percent"
           label="DTI Calculator"
           description="Debt-to-Income ratio analysis"
           onPress={() => router.push("/dti-calculator")}
-          accentColor={colors.gold}
         />
         <MenuItem
           icon="map-pin"
@@ -105,23 +136,14 @@ export default function MoreScreen() {
       </View>
 
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>RESOURCES</Text>
-        <MenuItem
-          icon="file-text"
-          label="LES Guide"
-          description="Understand your Leave & Earnings Statement"
-          onPress={() => router.push("/les-guide")}
-        />
-        <MenuItem
-          icon="shield"
-          label="SCRA/MLA Info"
-          description="Service member protections & benefits"
-          onPress={() => router.push("/scra-info")}
-        />
-      </View>
-
-      <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>APP</Text>
+        <MenuItem
+          icon="star"
+          label="Upgrade to Pro"
+          description="Unlock all premium military finance tools"
+          onPress={() => router.push("/upgrade")}
+          accentColor={colors.gold}
+        />
         <MenuItem
           icon="user"
           label="Profile"
@@ -133,7 +155,6 @@ export default function MoreScreen() {
           label="Settings"
           description="Appearance, theme, and preferences"
           onPress={() => router.push("/settings")}
-          accentColor={colors.gold}
         />
       </View>
     </ScrollView>

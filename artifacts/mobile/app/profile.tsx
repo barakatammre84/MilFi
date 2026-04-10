@@ -17,6 +17,17 @@ import { ALL_RANKS, BAH_LOCATIONS } from "@/constants/militaryData";
 import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
 
+function ProBadge({ colors }: { colors: ReturnType<typeof useColors> }) {
+  const { isPro } = useBudget();
+  if (!isPro) return null;
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: colors.gold + "18", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, alignSelf: "flex-start", marginTop: 4 }}>
+      <Feather name="star" size={12} color={colors.gold} />
+      <Text style={{ fontSize: 11, fontFamily: "Inter_600SemiBold", color: colors.gold }}>Pro Member</Text>
+    </View>
+  );
+}
+
 export default function ProfileScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -85,6 +96,7 @@ export default function ProfileScreen() {
           <View style={styles.currentInfo}>
             <Text style={[styles.currentName, { color: colors.foreground }]}>{profile.rank} / {profile.yearsOfService}+ yrs</Text>
             <Text style={[styles.currentLocation, { color: colors.mutedForeground }]}>{profile.location}</Text>
+            <ProBadge colors={colors} />
           </View>
         </View>
       )}

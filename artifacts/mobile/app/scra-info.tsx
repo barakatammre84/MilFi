@@ -1,6 +1,8 @@
 import { Feather } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Platform,
   ScrollView,
@@ -11,69 +13,70 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ProFeatureGate } from "@/components/ProFeatureGate";
 import { useColors } from "@/hooks/useColors";
 
-const PROTECTIONS = [
-  {
-    title: "Interest Rate Cap (6%)",
-    icon: "percent" as const,
-    description:
-      "The SCRA caps interest rates at 6% on pre-service debts, including credit cards, auto loans, and mortgages. Contact your lender in writing with a copy of your military orders.",
-  },
-  {
-    title: "Lease Termination",
-    icon: "home" as const,
-    description:
-      "You can terminate residential and vehicle leases without early termination fees if you receive PCS orders, deployment orders of 90+ days, or are entering military service.",
-  },
-  {
-    title: "Foreclosure Protection",
-    icon: "shield" as const,
-    description:
-      "Courts cannot foreclose on your property during active duty and for one year after, without a court order. This applies to pre-service mortgages.",
-  },
-  {
-    title: "Default Judgments",
-    icon: "alert-triangle" as const,
-    description:
-      "Courts must appoint an attorney to represent service members before entering a default judgment. This prevents legal actions from proceeding without your knowledge.",
-  },
-  {
-    title: "Tax Relief",
-    icon: "file-text" as const,
-    description:
-      "Your state of legal residence (not duty station) determines your state tax obligations. Spouses may also use the service member's state of legal residence under MSRRA.",
-  },
-  {
-    title: "Cell Phone Contracts",
-    icon: "phone" as const,
-    description:
-      "You can terminate cell phone contracts without fees if you receive deployment or PCS orders to locations where the service cannot be used.",
-  },
+const STORAGE_KEY = "@milfi_scra_checklist";
+
+interface ChecklistItem {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+}
+
+const CHECKLIST_ITEMS: ChecklistItem[] = [
+  { id: "verify_eligibility", title: "Verify SCRA Eligibility", description: "Confirm your active duty status and obtain copies of your military orders.", category: "Getting Started" },
+  { id: "get_orders", title: "Get Certified Military Orders", description: "Request certified copies of your orders from your unit S-1/admin office.", category: "Getting Started" },
+  { id: "list_debts", title: "List All Pre-Service Debts", description: "Compile all debts (mortgages, auto loans, credit cards, student loans) originated before activation.", category: "Getting Started" },
+
+  { id: "mortgage_rate", title: "Request Mortgage Rate Cap", description: "Send written request to your mortgage servicer with copy of orders to reduce rate to 6%.", category: "Interest Rate Cap (6%)" },
+  { id: "auto_rate", title: "Request Auto Loan Rate Cap", description: "Contact your auto lender's military benefits department to invoke the SCRA 6% rate cap.", category: "Interest Rate Cap (6%)" },
+  { id: "credit_card_rate", title: "Request Credit Card Rate Cap", description: "Contact each credit card company to cap interest at 6% on pre-service balances.", category: "Interest Rate Cap (6%)" },
+  { id: "student_loan_rate", title: "Request Student Loan Rate Cap", description: "Contact your student loan servicer for SCRA rate reduction on pre-service loans.", category: "Interest Rate Cap (6%)" },
+
+  { id: "review_leases", title: "Review Lease Termination Rights", description: "Identify any leases you may need to terminate (residential, vehicle, equipment).", category: "Lease & Contract Protections" },
+  { id: "cell_contracts", title: "Review Cell Phone Contracts", description: "You can terminate cell contracts without fees if deploying or PCSing where service unavailable.", category: "Lease & Contract Protections" },
+  { id: "storage_protection", title: "Set Up Property Storage", description: "Place personal property in storage with SCRA protections if deploying.", category: "Lease & Contract Protections" },
+
+  { id: "tax_residency", title: "Verify Tax Residency Status", description: "Confirm your state of legal residence for tax purposes. Spouses may use service member's SLR under MSRRA.", category: "Tax & Legal" },
+  { id: "foreclosure_check", title: "Check Foreclosure Protections", description: "Ensure your mortgage company is aware of your active duty status for foreclosure protection.", category: "Tax & Legal" },
+  { id: "default_judgment", title: "Review Default Judgment Protections", description: "Courts must appoint an attorney before entering default judgments against active duty members.", category: "Tax & Legal" },
+
+  { id: "document_savings", title: "Document All Savings", description: "Track all rate reductions and savings for your records.", category: "Documentation" },
+  { id: "keep_copies", title: "Keep Copies of All Correspondence", description: "Save copies of all letters sent to lenders and their responses.", category: "Documentation" },
+  { id: "legal_consultation", title: "Visit Legal Assistance Office", description: "Schedule consultation with installation JAG for personalized SCRA guidance.", category: "Documentation" },
 ];
 
-const MLA_ITEMS = [
-  {
-    title: "Covered Loans",
-    description:
-      "Payday loans, vehicle title loans, refund anticipation loans, and certain consumer credit products are covered under the MLA.",
-  },
-  {
-    title: "36% MAPR Cap",
-    description:
-      "The Military Annual Percentage Rate (MAPR) is capped at 36% for covered loans. This includes interest, fees, and charges.",
-  },
-  {
-    title: "Prohibited Practices",
-    description:
-      "Lenders cannot require allotment repayment, mandatory arbitration, unreasonable legal notices, or prepayment penalties on covered loans.",
-  },
-];
-
-export default function SCRAInfoScreen() {
+function ScraMonitorContent() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+
+  const [completedItems, setCompletedItems] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    AsyncStorage.getItem(STORAGE_KEY).then((data) => {
+      if (data) setCompletedItems(new Set(JSON.parse(data)));
+    });
+  }, []);
+
+  const toggleItem = useCallback((id: string) => {
+    if (Platform.OS !== "web") Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setCompletedItems((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify([...next]));
+      return next;
+    });
+  }, []);
+
+  const categories = [...new Set(CHECKLIST_ITEMS.map((i) => i.category))];
+  const totalItems = CHECKLIST_ITEMS.length;
+  const completedCount = completedItems.size;
+  const progress = totalItems > 0 ? completedCount / totalItems : 0;
+
   const webTopPad = Platform.OS === "web" ? 67 : 0;
 
   return (
@@ -90,8 +93,8 @@ export default function SCRAInfoScreen() {
           <Feather name="arrow-left" size={22} color={colors.foreground} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
-          <Text style={[styles.eyebrow, { color: colors.mutedForeground }]}>LEGAL PROTECTIONS</Text>
-          <Text style={[styles.title, { color: colors.foreground }]}>SCRA / MLA</Text>
+          <Text style={[styles.eyebrow, { color: colors.mutedForeground }]}>PRO TOOL</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>SCRA Monitor</Text>
         </View>
         <View style={styles.spacer} />
       </View>
@@ -100,52 +103,93 @@ export default function SCRAInfoScreen() {
         <Feather name="shield" size={28} color={colors.primaryForeground} />
         <View style={styles.bannerText}>
           <Text style={[styles.bannerTitle, { color: colors.primaryForeground }]}>
-            Your Financial Protections
+            SCRA Action Tracker
           </Text>
           <Text style={[styles.bannerDesc, { color: colors.primaryForeground + "CC" }]}>
-            The SCRA and MLA provide important financial protections for active duty service members and their families.
+            Track your progress claiming SCRA protections. Check off each item as you complete it.
           </Text>
         </View>
       </View>
 
-      <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>
-        SERVICEMEMBERS CIVIL RELIEF ACT (SCRA)
-      </Text>
-
-      {PROTECTIONS.map((item) => (
-        <View
-          key={item.title}
-          style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
-        >
-          <View style={[styles.cardIcon, { backgroundColor: colors.primary + "12" }]}>
-            <Feather name={item.icon} size={18} color={colors.primary} />
-          </View>
-          <View style={styles.cardContent}>
-            <Text style={[styles.cardTitle, { color: colors.foreground }]}>{item.title}</Text>
-            <Text style={[styles.cardDesc, { color: colors.mutedForeground }]}>
-              {item.description}
-            </Text>
-          </View>
+      <View style={[styles.progressCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+        <View style={styles.progressHeader}>
+          <Text style={[styles.progressTitle, { color: colors.foreground }]}>Overall Progress</Text>
+          <Text style={[styles.progressCount, { color: colors.primary }]}>
+            {completedCount}/{totalItems}
+          </Text>
         </View>
-      ))}
-
-      <Text style={[styles.sectionLabel, { color: colors.mutedForeground, marginTop: 24 }]}>
-        MILITARY LENDING ACT (MLA)
-      </Text>
-
-      {MLA_ITEMS.map((item) => (
-        <View
-          key={item.title}
-          style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
-        >
-          <View style={styles.cardContent}>
-            <Text style={[styles.cardTitle, { color: colors.foreground }]}>{item.title}</Text>
-            <Text style={[styles.cardDesc, { color: colors.mutedForeground }]}>
-              {item.description}
-            </Text>
-          </View>
+        <View style={[styles.progressBar, { backgroundColor: colors.secondary }]}>
+          <View style={[styles.progressFill, { backgroundColor: colors.primary, width: `${progress * 100}%` }]} />
         </View>
-      ))}
+        <Text style={[styles.progressPercent, { color: colors.mutedForeground }]}>
+          {Math.round(progress * 100)}% complete
+        </Text>
+      </View>
+
+      {categories.map((category) => {
+        const items = CHECKLIST_ITEMS.filter((i) => i.category === category);
+        const catCompleted = items.filter((i) => completedItems.has(i.id)).length;
+
+        return (
+          <View key={category} style={styles.categorySection}>
+            <View style={styles.categoryHeader}>
+              <Text style={[styles.categoryTitle, { color: colors.mutedForeground }]}>
+                {category.toUpperCase()}
+              </Text>
+              <Text style={[styles.categoryCount, { color: colors.mutedForeground }]}>
+                {catCompleted}/{items.length}
+              </Text>
+            </View>
+
+            {items.map((item) => {
+              const isCompleted = completedItems.has(item.id);
+              return (
+                <TouchableOpacity
+                  key={item.id}
+                  style={[
+                    styles.checklistItem,
+                    {
+                      backgroundColor: colors.card,
+                      borderColor: isCompleted ? colors.success + "30" : colors.border,
+                      borderRadius: colors.radius,
+                    },
+                  ]}
+                  onPress={() => toggleItem(item.id)}
+                  activeOpacity={0.7}
+                >
+                  <View
+                    style={[
+                      styles.checkbox,
+                      {
+                        backgroundColor: isCompleted ? colors.success : "transparent",
+                        borderColor: isCompleted ? colors.success : colors.mutedForeground,
+                      },
+                    ]}
+                  >
+                    {isCompleted && <Feather name="check" size={12} color={colors.successForeground} />}
+                  </View>
+                  <View style={styles.checklistContent}>
+                    <Text
+                      style={[
+                        styles.checklistTitle,
+                        {
+                          color: isCompleted ? colors.mutedForeground : colors.foreground,
+                          textDecorationLine: isCompleted ? "line-through" : "none",
+                        },
+                      ]}
+                    >
+                      {item.title}
+                    </Text>
+                    <Text style={[styles.checklistDesc, { color: colors.mutedForeground }]}>
+                      {item.description}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        );
+      })}
 
       <View style={[styles.disclaimer, { backgroundColor: colors.warning + "15", borderRadius: colors.radius }]}>
         <Feather name="alert-triangle" size={16} color={colors.warning} />
@@ -157,111 +201,42 @@ export default function SCRAInfoScreen() {
   );
 }
 
+export default function SCRAMonitorScreen() {
+  return (
+    <ProFeatureGate featureName="SCRA Monitor">
+      <ScraMonitorContent />
+    </ProFeatureGate>
+  );
+}
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    gap: 12,
-  },
-  backBtn: {
-    width: 40,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerCenter: {
-    flex: 1,
-  },
-  eyebrow: {
-    fontSize: 9,
-    fontFamily: "Inter_500Medium",
-    letterSpacing: 2.5,
-    textTransform: "uppercase",
-    marginBottom: 2,
-  },
-  title: {
-    fontSize: 22,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: 0.5,
-  },
-  spacer: {
-    width: 40,
-  },
-  banner: {
-    flexDirection: "row",
-    marginHorizontal: 20,
-    padding: 20,
-    gap: 16,
-    alignItems: "flex-start",
-    marginBottom: 20,
-  },
-  bannerText: {
-    flex: 1,
-    gap: 6,
-  },
-  bannerTitle: {
-    fontSize: 18,
-    fontFamily: "Inter_700Bold",
-  },
-  bannerDesc: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-    lineHeight: 20,
-  },
-  sectionLabel: {
-    fontSize: 12,
-    fontFamily: "Inter_600SemiBold",
-    letterSpacing: 1,
-    paddingHorizontal: 20,
-    marginBottom: 12,
-  },
-  card: {
-    flexDirection: "row",
-    marginHorizontal: 16,
-    padding: 16,
-    gap: 14,
-    marginBottom: 8,
-    alignItems: "flex-start",
-    borderWidth: 1,
-  },
-  cardIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  cardContent: {
-    flex: 1,
-    gap: 4,
-  },
-  cardTitle: {
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-  },
-  cardDesc: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-    lineHeight: 20,
-  },
-  disclaimer: {
-    flexDirection: "row",
-    marginHorizontal: 20,
-    marginTop: 16,
-    padding: 16,
-    gap: 12,
-    alignItems: "flex-start",
-  },
-  disclaimerText: {
-    flex: 1,
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-    lineHeight: 18,
-  },
+  container: { flex: 1 },
+  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingBottom: 14, borderBottomWidth: 1, gap: 12 },
+  backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  headerCenter: { flex: 1 },
+  eyebrow: { fontSize: 9, fontFamily: "Inter_500Medium", letterSpacing: 2.5, textTransform: "uppercase", marginBottom: 2 },
+  title: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+  spacer: { width: 40 },
+  banner: { flexDirection: "row", marginHorizontal: 16, marginTop: 16, padding: 20, gap: 16, alignItems: "flex-start" },
+  bannerText: { flex: 1, gap: 6 },
+  bannerTitle: { fontSize: 18, fontFamily: "Inter_700Bold" },
+  bannerDesc: { fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 20 },
+  progressCard: { marginHorizontal: 16, marginTop: 12, padding: 16, borderWidth: 1, gap: 8 },
+  progressHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  progressTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  progressCount: { fontSize: 14, fontFamily: "Inter_700Bold" },
+  progressBar: { height: 8, borderRadius: 4, overflow: "hidden" },
+  progressFill: { height: "100%", borderRadius: 4 },
+  progressPercent: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  categorySection: { paddingHorizontal: 16, paddingTop: 20, gap: 8 },
+  categoryHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 4 },
+  categoryTitle: { fontSize: 9, fontFamily: "Inter_600SemiBold", letterSpacing: 3 },
+  categoryCount: { fontSize: 11, fontFamily: "Inter_500Medium" },
+  checklistItem: { flexDirection: "row", padding: 14, gap: 12, alignItems: "flex-start", borderWidth: 1 },
+  checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, alignItems: "center", justifyContent: "center", marginTop: 1 },
+  checklistContent: { flex: 1, gap: 4 },
+  checklistTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  checklistDesc: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  disclaimer: { flexDirection: "row", marginHorizontal: 16, marginTop: 20, padding: 16, gap: 12, alignItems: "flex-start" },
+  disclaimerText: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
 });

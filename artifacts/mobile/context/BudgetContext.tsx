@@ -38,6 +38,8 @@ interface BudgetContextType {
   toggleSubscription: (id: string) => void;
   updateProfile: (profile: UserProfile) => void;
   isLoading: boolean;
+  isPro: boolean;
+  setIsPro: (value: boolean) => void;
 }
 
 const BudgetContext = createContext<BudgetContextType | null>(null);
@@ -46,12 +48,14 @@ const STORAGE_KEYS = {
   expenses: "@milfi_expenses",
   subscriptions: "@milfi_subscriptions",
   profile: "@milfi_profile",
+  isPro: "@milfi_is_pro",
 };
 
 export function BudgetProvider({ children }: { children: React.ReactNode }) {
   const [expenses, setExpenses] = useState<BudgetItem[]>([]);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [isPro, setIsProState] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -60,14 +64,16 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
 
   const loadData = async () => {
     try {
-      const [expData, subData, profData] = await Promise.all([
+      const [expData, subData, profData, proData] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.expenses),
         AsyncStorage.getItem(STORAGE_KEYS.subscriptions),
         AsyncStorage.getItem(STORAGE_KEYS.profile),
+        AsyncStorage.getItem(STORAGE_KEYS.isPro),
       ]);
       if (expData) setExpenses(JSON.parse(expData));
       if (subData) setSubscriptions(JSON.parse(subData));
       if (profData) setProfile(JSON.parse(profData));
+      if (proData) setIsProState(JSON.parse(proData));
     } catch {
     } finally {
       setIsLoading(false);
@@ -137,6 +143,11 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(newProfile));
   }, []);
 
+  const setIsPro = useCallback(async (value: boolean) => {
+    setIsProState(value);
+    await AsyncStorage.setItem(STORAGE_KEYS.isPro, JSON.stringify(value));
+  }, []);
+
   return (
     <BudgetContext.Provider
       value={{
@@ -150,6 +161,8 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
         toggleSubscription,
         updateProfile,
         isLoading,
+        isPro,
+        setIsPro,
       }}
     >
       {children}

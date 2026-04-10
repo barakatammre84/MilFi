@@ -33,6 +33,9 @@ function RootLayoutNav() {
       <Stack.Screen name="settings" options={{ headerShown: false }} />
       <Stack.Screen name="dti-calculator" options={{ headerShown: false }} />
       <Stack.Screen name="allotments" options={{ headerShown: false }} />
+      <Stack.Screen name="deployment-optimizer" options={{ headerShown: false }} />
+      <Stack.Screen name="pcs-calculator" options={{ headerShown: false }} />
+      <Stack.Screen name="upgrade" options={{ headerShown: false }} />
     </Stack>
   );
 }
