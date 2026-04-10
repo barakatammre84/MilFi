@@ -21,6 +21,12 @@ Built in a pnpm workspace monorepo.
 - **Database**: PostgreSQL + Drizzle ORM
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
+- **Charts**: Recharts (budget charts, TSP projections, spending breakdowns)
+- **Animation**: Framer Motion (screen transitions, counting animations, progress bars)
+- **Input Formatting**: react-number-format (live currency formatting in calculator inputs)
+- **Dates**: date-fns (PCS tracker, pay period countdown, military date math)
+- **State**: Zustand (lightweight cross-screen state — profile, rank, duty station, loans)
+- **Notifications**: react-hot-toast (production-grade toast notifications)
 - **Build**: esbuild (API server), Vite (web)
 
 ## Brand / Design
