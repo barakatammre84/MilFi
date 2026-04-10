@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
@@ -8,11 +8,18 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ProFeatureGate } from "@/components/pro-feature-gate";
-import { useListStations, useListPayGrades } from "@workspace/api-client-react";
+import { useListPayGrades } from "@workspace/api-client-react";
 import { ProSubnav } from "@/components/pro-subnav";
 import {
   Truck, DollarSign, Home, MapPin, Package, Calendar, Building2,
+  AlertTriangle, ExternalLink,
 } from "lucide-react";
+import {
+  getDistance,
+  calculateTravelDays,
+  getInstallationsSorted,
+  MALT_RATE_PER_MILE,
+} from "@/lib/dtod-data";
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -66,12 +73,14 @@ const PPM_RATE_PER_LB_PER_MILE = 0.00045;
 interface PCSResults {
   dla: number;
   tle: number;
+  maltReimbursement: number;
   perDiem: number;
   perDiemDays: number;
   ppmReimbursement: number;
   weightAllowance: number;
   estimatedWeight: number;
   totalEstimate: number;
+  travelDays: number;
 }
 
 function calculatePCS(
@@ -90,53 +99,142 @@ function calculatePCS(
   const perDiemDays = travelDays;
   const perDiem = PER_DIEM_CONUS * perDiemDays;
 
+  const maltReimbursement = estimatedMiles * MALT_RATE_PER_MILE * (withDependents ? 2 : 1);
+
   const weightAllowance = WEIGHT_ALLOWANCES[payGrade] ?? 7000;
   const weight = Math.min(estimatedWeight, weightAllowance);
   const ppmReimbursement = weight * estimatedMiles * PPM_RATE_PER_LB_PER_MILE * 0.95;
 
-  const totalEstimate = dla + tle + perDiem + ppmReimbursement;
+  const totalEstimate = dla + tle + perDiem + maltReimbursement + ppmReimbursement;
 
   return {
     dla: Math.round(dla * 100) / 100,
     tle: Math.round(tle * 100) / 100,
+    maltReimbursement: Math.round(maltReimbursement * 100) / 100,
     perDiem: Math.round(perDiem * 100) / 100,
     perDiemDays,
     ppmReimbursement: Math.round(ppmReimbursement * 100) / 100,
     weightAllowance,
     estimatedWeight: weight,
     totalEstimate: Math.round(totalEstimate * 100) / 100,
+    travelDays,
   };
 }
 
+function ManualDistanceEntry({
+  manualMiles,
+  setManualMiles,
+}: {
+  manualMiles: string;
+  setManualMiles: (v: string) => void;
+}) {
+  return (
+    <Card className="border-amber-500/30 bg-amber-500/5">
+      <CardContent className="p-4 space-y-3">
+        <div className="flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-amber-700 dark:text-amber-400">
+              Distance not found in DTOD table
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Enter the official DTOD distance from your travel orders. Check
+              Block 13 of DD Form 1351-2 or look up the mileage at:
+            </p>
+            <a
+              href="https://dtod.sddc.army.mil"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+            >
+              dtod.sddc.army.mil
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <p className="text-xs text-muted-foreground mt-1 font-medium">
+              Do not use Google Maps distances -- DTOD mileage is the only
+              official distance for PCS reimbursement.
+            </p>
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Official DTOD Distance (miles)</Label>
+          <Input
+            type="number"
+            value={manualMiles}
+            onChange={(e) => setManualMiles(e.target.value)}
+            placeholder="Enter miles from travel orders"
+            min="0"
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+const CUSTOM_ZIP_VALUE = "__custom_zip__";
+
 function PCSCalculatorContent() {
-  const { data: stations } = useListStations();
   const { data: payGrades } = useListPayGrades();
 
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
+  const [originCustomZip, setOriginCustomZip] = useState("");
+  const [destCustomZip, setDestCustomZip] = useState("");
   const [payGrade, setPayGrade] = useState("");
   const [withDependents, setWithDependents] = useState(false);
   const [estimatedWeight, setEstimatedWeight] = useState("5000");
-  const [estimatedMiles, setEstimatedMiles] = useState("800");
+  const [manualMiles, setManualMiles] = useState("");
   const [tleDays, setTleDays] = useState("5");
-  const [travelDays, setTravelDays] = useState("3");
   const [calculated, setCalculated] = useState(false);
 
+  const sortedInstallations = useMemo(() => getInstallationsSorted(), []);
+
+  const effectiveOrigin = origin === CUSTOM_ZIP_VALUE ? originCustomZip : origin;
+  const effectiveDest = destination === CUSTOM_ZIP_VALUE ? destCustomZip : destination;
+
+  const hasValidOrigin = origin === CUSTOM_ZIP_VALUE ? /^\d{5}$/.test(originCustomZip) : effectiveOrigin.length > 0;
+  const hasValidDest = destination === CUSTOM_ZIP_VALUE ? /^\d{5}$/.test(destCustomZip) : effectiveDest.length > 0;
+  const bothSelected = hasValidOrigin && hasValidDest && effectiveOrigin !== effectiveDest;
+
+  const dtodDistance = useMemo(() => {
+    if (!bothSelected) return null;
+    return getDistance(effectiveOrigin, effectiveDest);
+  }, [effectiveOrigin, effectiveDest, bothSelected]);
+
+  const distanceNotFound = bothSelected && dtodDistance === null;
+
+  const effectiveDistance = useMemo(() => {
+    if (dtodDistance !== null) return dtodDistance;
+    const manual = parseInt(manualMiles);
+    if (!isNaN(manual) && manual > 0) return manual;
+    return 0;
+  }, [dtodDistance, manualMiles]);
+
+  const travelDays = useMemo(() => {
+    return calculateTravelDays(effectiveDistance);
+  }, [effectiveDistance]);
+
+  useEffect(() => {
+    setCalculated(false);
+  }, [effectiveOrigin, effectiveDest, payGrade, withDependents, estimatedWeight, manualMiles, tleDays]);
+
   const results = useMemo(() => {
-    if (!calculated || !payGrade) return null;
+    if (!calculated || !payGrade || effectiveDistance <= 0) return null;
     return calculatePCS(
       payGrade,
       withDependents,
       parseInt(estimatedWeight) || 5000,
-      parseInt(estimatedMiles) || 800,
+      effectiveDistance,
       parseInt(tleDays) || 5,
-      parseInt(travelDays) || 3,
+      travelDays,
     );
-  }, [calculated, payGrade, withDependents, estimatedWeight, estimatedMiles, tleDays, travelDays]);
+  }, [calculated, payGrade, withDependents, estimatedWeight, effectiveDistance, tleDays, travelDays]);
 
   const enlisted = payGrades?.filter((g) => g.category === "enlisted") ?? [];
   const officers = payGrades?.filter((g) => g.category === "officer") ?? [];
   const warrants = payGrades?.filter((g) => g.category === "warrant") ?? [];
+
+  const canCalculate = payGrade && bothSelected && effectiveDistance > 0;
 
   return (
     <>
@@ -151,53 +249,91 @@ function PCSCalculatorContent() {
         </div>
         <h1 className="text-3xl md:text-4xl font-bold">PCS Move Calculator</h1>
         <p className="mt-2 text-muted-foreground text-lg">
-          Estimate your PCS entitlements including DLA, TLE, per diem, and
-          DITY/PPM reimbursement.
+          Estimate your PCS entitlements including DLA, TLE, per diem, MALT,
+          and DITY/PPM reimbursement.
         </p>
       </div>
 
       <div className="grid lg:grid-cols-5 gap-8">
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 space-y-4">
           <Card className="border-border/50">
             <CardHeader className="pb-4">
               <h2 className="font-semibold text-lg">Move Details</h2>
             </CardHeader>
             <CardContent className="space-y-5">
               <div className="space-y-2">
-                <Label>Origin</Label>
-                <Select value={origin} onValueChange={(v) => { setOrigin(v); setCalculated(false); }}>
+                <Label>From Base</Label>
+                <Select value={origin} onValueChange={setOrigin}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select origin station" />
+                    <SelectValue placeholder="Select origin base" />
                   </SelectTrigger>
                   <SelectContent>
-                    {stations?.map((s) => (
+                    {sortedInstallations.map((s) => (
                       <SelectItem key={`o-${s.zipCode}`} value={s.zipCode}>
                         {s.name} - {s.city}, {s.state}
                       </SelectItem>
                     ))}
+                    <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground mt-1 border-t">Other</div>
+                    <SelectItem value={CUSTOM_ZIP_VALUE}>Other (enter ZIP code)</SelectItem>
                   </SelectContent>
                 </Select>
+                {origin === CUSTOM_ZIP_VALUE && (
+                  <Input
+                    type="text"
+                    value={originCustomZip}
+                    onChange={(e) => setOriginCustomZip(e.target.value.replace(/\D/g, "").slice(0, 5))}
+                    placeholder="Enter origin ZIP code"
+                    maxLength={5}
+                  />
+                )}
               </div>
 
               <div className="space-y-2">
-                <Label>Destination</Label>
-                <Select value={destination} onValueChange={(v) => { setDestination(v); setCalculated(false); }}>
+                <Label>To Base</Label>
+                <Select value={destination} onValueChange={setDestination}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select destination station" />
+                    <SelectValue placeholder="Select destination base" />
                   </SelectTrigger>
                   <SelectContent>
-                    {stations?.map((s) => (
+                    {sortedInstallations.map((s) => (
                       <SelectItem key={`d-${s.zipCode}`} value={s.zipCode}>
                         {s.name} - {s.city}, {s.state}
                       </SelectItem>
                     ))}
+                    <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground mt-1 border-t">Other</div>
+                    <SelectItem value={CUSTOM_ZIP_VALUE}>Other (enter ZIP code)</SelectItem>
                   </SelectContent>
                 </Select>
+                {destination === CUSTOM_ZIP_VALUE && (
+                  <Input
+                    type="text"
+                    value={destCustomZip}
+                    onChange={(e) => setDestCustomZip(e.target.value.replace(/\D/g, "").slice(0, 5))}
+                    placeholder="Enter destination ZIP code"
+                    maxLength={5}
+                  />
+                )}
               </div>
+
+              {dtodDistance !== null && bothSelected && (
+                <div className="flex items-center gap-2 rounded-md bg-primary/5 border border-primary/20 px-3 py-2">
+                  <MapPin className="w-4 h-4 text-primary shrink-0" />
+                  <span className="text-sm">
+                    DTOD Distance: <span className="font-semibold">{dtodDistance.toLocaleString()} miles</span>
+                  </span>
+                </div>
+              )}
+
+              {distanceNotFound && (
+                <ManualDistanceEntry
+                  manualMiles={manualMiles}
+                  setManualMiles={setManualMiles}
+                />
+              )}
 
               <div className="space-y-2">
                 <Label>Pay Grade</Label>
-                <Select value={payGrade} onValueChange={(v) => { setPayGrade(v); setCalculated(false); }}>
+                <Select value={payGrade} onValueChange={setPayGrade}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select pay grade" />
                   </SelectTrigger>
@@ -220,7 +356,7 @@ function PCSCalculatorContent() {
 
               <div className="flex items-center justify-between">
                 <Label>With Dependents</Label>
-                <Switch checked={withDependents} onCheckedChange={(v) => { setWithDependents(v); setCalculated(false); }} />
+                <Switch checked={withDependents} onCheckedChange={setWithDependents} />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -229,48 +365,34 @@ function PCSCalculatorContent() {
                   <Input
                     type="number"
                     value={estimatedWeight}
-                    onChange={(e) => { setEstimatedWeight(e.target.value); setCalculated(false); }}
+                    onChange={(e) => setEstimatedWeight(e.target.value)}
                     placeholder="5000"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label>Est. Distance (mi)</Label>
-                  <Input
-                    type="number"
-                    value={estimatedMiles}
-                    onChange={(e) => { setEstimatedMiles(e.target.value); setCalculated(false); }}
-                    placeholder="800"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <Label>TLE Days (max 10)</Label>
                   <Input
                     type="number"
                     value={tleDays}
-                    onChange={(e) => { setTleDays(e.target.value); setCalculated(false); }}
+                    onChange={(e) => setTleDays(e.target.value)}
                     min="0"
-                    max="10"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Travel Days</Label>
-                  <Input
-                    type="number"
-                    value={travelDays}
-                    onChange={(e) => { setTravelDays(e.target.value); setCalculated(false); }}
-                    min="1"
                     max="10"
                   />
                 </div>
               </div>
 
+              {effectiveDistance > 0 && (
+                <div className="text-xs text-muted-foreground bg-muted/50 rounded-md px-3 py-2">
+                  Authorized travel days: <span className="font-semibold">{travelDays}</span>
+                  {" "}({Math.ceil(effectiveDistance / 350)} base + {effectiveDistance > 400 ? "1 extra" : "0 extra"})
+                  {" | "}MALT rate: ${MALT_RATE_PER_MILE}/mile (2026)
+                </div>
+              )}
+
               <Button
                 onClick={() => setCalculated(true)}
                 className="w-full font-semibold"
-                disabled={!payGrade || !origin || !destination}
+                disabled={!canCalculate}
               >
                 Calculate PCS Entitlements
               </Button>
@@ -347,6 +469,29 @@ function PCSCalculatorContent() {
                   <CardContent className="p-5">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <MapPin className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                          MALT
+                        </p>
+                        <p className="text-xl font-bold">
+                          {formatCurrency(results.maltReimbursement)}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Monetary Allowance in Lieu of Transportation
+                      ({effectiveDistance.toLocaleString()} mi x ${MALT_RATE_PER_MILE}/mi
+                      {withDependents ? " x 2 members" : ""})
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-border/50">
+                  <CardContent className="p-5">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                         <Calendar className="w-5 h-5 text-primary" />
                       </div>
                       <div>
@@ -365,7 +510,7 @@ function PCSCalculatorContent() {
                   </CardContent>
                 </Card>
 
-                <Card className="border-border/50">
+                <Card className="border-border/50 sm:col-span-2">
                   <CardContent className="p-5">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -439,6 +584,10 @@ function PCSCalculatorContent() {
                     <li>
                       File your travel voucher within 5 days of arriving
                       at your new duty station.
+                    </li>
+                    <li>
+                      Always use official DTOD distances from travel orders,
+                      not Google Maps or other mapping tools.
                     </li>
                   </ul>
                 </CardContent>
