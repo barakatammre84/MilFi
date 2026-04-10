@@ -8,8 +8,10 @@ import { useToast } from "@/hooks/use-toast";
 import { useGetUserProfile } from "@workspace/api-client-react";
 import {
   Users, DollarSign, TrendingDown, Home, Copy, MessageSquare,
-  AlertCircle, CheckCircle2, Shield, Star, Crown,
+  AlertCircle, CheckCircle2, Shield, Star, Crown, BadgeCheck,
 } from "lucide-react";
+import { affiliateLenders } from "@/data/affiliate-lenders";
+import { LenderCard, AdvertisingDisclosure } from "@/components/lender-card";
 
 const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -289,6 +291,24 @@ export function HouseholdDashboardPage() {
       <p className="text-xs text-center text-muted-foreground">
         Educational estimates only. Actual lender qualification varies. MilFi is not a mortgage broker or lender.
       </p>
+
+      <div className="mt-10">
+        <div className="mb-4">
+          <div className="flex items-center gap-2 mb-1">
+            <BadgeCheck className="w-5 h-5 text-[#c9a84c]" />
+            <h2 className="text-xl font-bold">VA Loan Lenders</h2>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            As an eligible service member, explore these top-rated VA loan lenders trusted by the military community.
+          </p>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-4">
+          {affiliateLenders.map((lender) => (
+            <LenderCard key={lender.id} lender={lender} />
+          ))}
+        </div>
+        <AdvertisingDisclosure />
+      </div>
 
       {householdData.household?.deploymentModeActive && (
         <Card className="border-primary/30 bg-primary/5 mt-8">

@@ -8,6 +8,13 @@
       "when": 1775801057251,
       "tag": "0000_plaid_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1775803147006,
+      "tag": "0001_smiling_excalibur",
+      "breakpoints": true
     }
   ]
 }
