@@ -108,11 +108,12 @@ export function PricingPage() {
   return (
     <div className="container mx-auto px-4 py-12 md:py-20 max-w-5xl">
       <div className="text-center mb-12">
+        <p className="text-sm font-semibold text-primary uppercase tracking-wider mb-3">Pricing</p>
         <h1 className="text-3xl md:text-5xl font-bold mb-4">
           Upgrade to <span className="text-primary">MilFi Pro</span>
         </h1>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-          Unlock powerful tools built specifically for service members. Make smarter financial decisions with advanced calculators and insights.
+          Advanced tools to maximize your military compensation. See exactly where your money goes and how to keep more of it.
         </p>
       </div>
 
@@ -142,10 +143,10 @@ export function PricingPage() {
       </div>
 
       <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-        <Card className="border-border/50">
+        <Card className="border-border/40 bg-card/80 backdrop-blur">
           <CardHeader className="pb-4">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center">
                 <Calculator className="w-5 h-5 text-muted-foreground" />
               </div>
               <h3 className="text-xl font-bold">Free</h3>
@@ -184,15 +185,15 @@ export function PricingPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-primary/50 bg-primary/[0.02] relative">
+        <Card className="border-primary/40 bg-primary/[0.03] backdrop-blur relative">
           <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-            <span className="bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full">
-              RECOMMENDED
+            <span className="bg-primary text-primary-foreground text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+              Recommended
             </span>
           </div>
           <CardHeader className="pb-4">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
                 <Star className="w-5 h-5 text-primary fill-primary" />
               </div>
               <h3 className="text-xl font-bold">Pro</h3>
@@ -250,9 +251,9 @@ export function PricingPage() {
             { icon: Shield, name: "SCRA Monitor", desc: "Track your SCRA protections and benefits" },
             { icon: TrendingUp, name: "Retirement Planner", desc: "Compare BRS and legacy pension options" },
           ].map(({ icon: Icon, name, desc }) => (
-            <Card key={name} className="border-border/50">
+            <Card key={name} className="border-border/40 bg-card/60 backdrop-blur group hover:border-primary/30 transition-all">
               <CardContent className="p-5 text-center">
-                <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-primary/10 flex items-center justify-center">
+                <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/15 transition-colors">
                   <Icon className="w-6 h-6 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-1">{name}</h3>

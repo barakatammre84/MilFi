@@ -102,12 +102,12 @@ export function BahLookupPage() {
           <span className="text-xs font-semibold text-primary uppercase tracking-wider">BAH Lookup</span>
         </div>
         <h1 className="text-3xl md:text-4xl font-bold" data-testid="text-bah-title">BAH Rate Lookup</h1>
-        <p className="mt-2 text-muted-foreground text-lg">Find Basic Allowance for Housing rates by duty station for 2026.</p>
+        <p className="mt-2 text-muted-foreground text-lg max-w-xl">Find your Basic Allowance for Housing rate by duty station — see what you qualify for in 2026.</p>
       </div>
 
       <div className="grid lg:grid-cols-5 gap-8">
         <div className="lg:col-span-2">
-          <Card className="border-border/50" data-testid="card-bah-form">
+          <Card className="border-border/40 bg-card/80 backdrop-blur" data-testid="card-bah-form">
             <CardHeader className="pb-4">
               <h2 className="font-semibold text-lg">Lookup Details</h2>
             </CardHeader>
@@ -172,61 +172,61 @@ export function BahLookupPage() {
                   <span>Offline estimate — connect to the internet for the latest rates</span>
                 </div>
               )}
-              <Card className="border-primary/30 bg-primary/5">
+              <Card className="border-primary/30 bg-primary/5 backdrop-blur">
                 <CardContent className="p-6">
-                  <div className="flex items-start gap-4 mb-6">
-                    <div className="w-12 h-12 rounded-lg bg-primary/20 flex items-center justify-center flex-shrink-0">
-                      <Building2 className="w-6 h-6 text-primary" />
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-bold" data-testid="text-bah-installation">{result.installation}</h3>
-                      <p className="text-muted-foreground" data-testid="text-bah-location">{result.location}</p>
-                    </div>
+                  <div className="mb-6">
+                    <p className="text-[11px] text-primary uppercase tracking-wider font-semibold mb-1">Duty Station</p>
+                    <h3 className="text-xl font-bold" data-testid="text-bah-installation">{result.installation}</h3>
+                    <p className="text-sm text-muted-foreground" data-testid="text-bah-location">{result.location}</p>
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-6">
                     <div>
-                      <p className="text-sm text-muted-foreground mb-1">Monthly BAH Rate</p>
+                      <p className="text-[11px] text-muted-foreground uppercase tracking-wider mb-1">Monthly BAH Rate</p>
                       <p className="text-3xl font-bold text-primary" data-testid="text-bah-monthly">{formatCurrency(result.monthlyRate)}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground mb-1">Annual BAH</p>
+                      <p className="text-[11px] text-muted-foreground uppercase tracking-wider mb-1">Annual BAH</p>
                       <p className="text-3xl font-bold" data-testid="text-bah-annual">{formatCurrency(result.annualRate)}</p>
                     </div>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-border/50 grid grid-cols-3 gap-4 text-sm">
+                  <div className="mt-6 pt-4 border-t border-white/[0.06] grid grid-cols-3 gap-4 text-sm">
                     <div>
-                      <p className="text-muted-foreground">Pay Grade</p>
-                      <p className="font-semibold" data-testid="text-bah-grade">{result.payGrade}</p>
+                      <p className="text-[11px] text-muted-foreground uppercase tracking-wider">Pay Grade</p>
+                      <p className="font-semibold mt-0.5" data-testid="text-bah-grade">{result.payGrade}</p>
                     </div>
                     <div>
-                      <p className="text-muted-foreground">ZIP Code</p>
-                      <p className="font-semibold" data-testid="text-bah-zip">{result.zipCode}</p>
+                      <p className="text-[11px] text-muted-foreground uppercase tracking-wider">ZIP Code</p>
+                      <p className="font-semibold mt-0.5" data-testid="text-bah-zip">{result.zipCode}</p>
                     </div>
                     <div>
-                      <p className="text-muted-foreground">Dependents</p>
-                      <p className="font-semibold" data-testid="text-bah-dependents">{result.withDependents ? "Yes" : "No"}</p>
+                      <p className="text-[11px] text-muted-foreground uppercase tracking-wider">Dependents</p>
+                      <p className="font-semibold mt-0.5" data-testid="text-bah-dependents">{result.withDependents ? "Yes" : "No"}</p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
-              <div className="p-4 rounded-lg bg-secondary/50 border border-border/50">
-                <div className="flex items-start gap-3">
-                  <DollarSign className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                  <div className="text-sm">
-                    <p className="font-medium">Tax-Free Benefit</p>
-                    <p className="text-muted-foreground mt-1">
-                      BAH is a non-taxable allowance, meaning your{" "}
-                      <span className="text-foreground font-medium">{formatCurrency(result.annualRate)}</span>{" "}
-                      annual BAH is worth approximately{" "}
-                      <span className="text-primary font-medium">{formatCurrency(result.annualRate / 0.78)}</span>{" "}
-                      in civilian pre-tax salary (at 22% bracket).
-                    </p>
+              <Card className="border-border/40 bg-card/80 backdrop-blur">
+                <CardContent className="p-5">
+                  <div className="flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <DollarSign className="w-[18px] h-[18px] text-primary" />
+                    </div>
+                    <div className="text-sm">
+                      <p className="font-semibold">Tax-Free Benefit</p>
+                      <p className="text-muted-foreground mt-1 leading-relaxed">
+                        BAH is a non-taxable allowance, meaning your{" "}
+                        <span className="text-foreground font-medium">{formatCurrency(result.annualRate)}</span>{" "}
+                        annual BAH is worth approximately{" "}
+                        <span className="text-primary font-semibold">{formatCurrency(result.annualRate / 0.78)}</span>{" "}
+                        in civilian pre-tax salary (at 22% bracket).
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </div>
+                </CardContent>
+              </Card>
 
               <Show when="signed-in">
                 <Button onClick={handleSave} variant="outline" className="gap-2" disabled={saveCalc.isPending} data-testid="btn-save-bah">
@@ -237,10 +237,12 @@ export function BahLookupPage() {
             </div>
           ) : (
             <div className="flex items-center justify-center h-full min-h-[300px]">
-              <div className="text-center text-muted-foreground">
-                <MapPin className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p className="text-lg font-medium">Select a station and pay grade</p>
-                <p className="text-sm mt-1">BAH rates will appear here</p>
+              <div className="text-center">
+                <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-primary/10 flex items-center justify-center">
+                  <MapPin className="w-8 h-8 text-primary/40" />
+                </div>
+                <p className="text-lg font-medium text-muted-foreground">Select a station and pay grade</p>
+                <p className="text-sm text-muted-foreground/60 mt-1.5">Your BAH rate and tax-free equivalent will appear here</p>
               </div>
             </div>
           )}

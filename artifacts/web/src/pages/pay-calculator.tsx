@@ -108,12 +108,12 @@ export function PayCalculatorPage() {
           <span className="text-xs font-semibold text-primary uppercase tracking-wider">Pay Calculator</span>
         </div>
         <h1 className="text-3xl md:text-4xl font-bold" data-testid="text-pay-title">Military Pay Calculator</h1>
-        <p className="mt-2 text-muted-foreground text-lg">Calculate your total military compensation using 2026 DFAS pay tables.</p>
+        <p className="mt-2 text-muted-foreground text-lg max-w-xl">Know your total compensation — base pay, BAH, BAS, and civilian equivalent — using 2026 DFAS pay tables.</p>
       </div>
 
       <div className="grid lg:grid-cols-5 gap-8">
         <div className="lg:col-span-2">
-          <Card className="border-border/50" data-testid="card-pay-form">
+          <Card className="border-border/40 bg-card/80 backdrop-blur" data-testid="card-pay-form">
             <CardHeader className="pb-4">
               <h2 className="font-semibold text-lg">Your Details</h2>
             </CardHeader>
@@ -212,78 +212,50 @@ export function PayCalculatorPage() {
                 </div>
               )}
               <div className="grid sm:grid-cols-2 gap-4">
-                <Card className="border-border/50">
+                <Card className="border-border/40 bg-card/80 backdrop-blur">
                   <CardContent className="p-5">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                        <DollarSign className="w-5 h-5 text-primary" />
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground uppercase tracking-wider">Base Pay</p>
-                        <p className="text-xl font-bold" data-testid="text-base-pay">{formatCurrency(result.basePay)}</p>
-                      </div>
-                    </div>
-                    <p className="text-xs text-muted-foreground">Monthly taxable income</p>
+                    <p className="text-[11px] text-muted-foreground uppercase tracking-wider mb-1">Base Pay</p>
+                    <p className="text-2xl font-bold" data-testid="text-base-pay">{formatCurrency(result.basePay)}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Monthly taxable income</p>
                   </CardContent>
                 </Card>
 
-                <Card className="border-border/50">
+                <Card className="border-border/40 bg-card/80 backdrop-blur">
                   <CardContent className="p-5">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                        <Home className="w-5 h-5 text-primary" />
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground uppercase tracking-wider">BAH</p>
-                        <p className="text-xl font-bold" data-testid="text-bah">{formatCurrency(result.bah)}</p>
-                      </div>
-                    </div>
-                    <p className="text-xs text-muted-foreground">Tax-free housing allowance</p>
+                    <p className="text-[11px] text-muted-foreground uppercase tracking-wider mb-1">BAH</p>
+                    <p className="text-2xl font-bold" data-testid="text-bah">{formatCurrency(result.bah)}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Tax-free housing allowance</p>
                   </CardContent>
                 </Card>
 
-                <Card className="border-border/50">
+                <Card className="border-border/40 bg-card/80 backdrop-blur">
                   <CardContent className="p-5">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                        <Briefcase className="w-5 h-5 text-primary" />
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground uppercase tracking-wider">BAS</p>
-                        <p className="text-xl font-bold" data-testid="text-bas">{formatCurrency(result.bas)}</p>
-                      </div>
-                    </div>
-                    <p className="text-xs text-muted-foreground">Tax-free food allowance</p>
+                    <p className="text-[11px] text-muted-foreground uppercase tracking-wider mb-1">BAS</p>
+                    <p className="text-2xl font-bold" data-testid="text-bas">{formatCurrency(result.bas)}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Tax-free food allowance</p>
                   </CardContent>
                 </Card>
 
-                <Card className="border-primary/30 bg-primary/5">
+                <Card className="border-primary/30 bg-primary/5 backdrop-blur">
                   <CardContent className="p-5">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
-                        <TrendingUp className="w-5 h-5 text-primary" />
-                      </div>
-                      <div>
-                        <p className="text-xs text-primary uppercase tracking-wider font-semibold">Total Monthly</p>
-                        <p className="text-xl font-bold text-primary" data-testid="text-total-monthly">{formatCurrency(result.totalMonthly)}</p>
-                      </div>
-                    </div>
-                    <p className="text-xs text-muted-foreground">All compensation combined</p>
+                    <p className="text-[11px] text-primary uppercase tracking-wider font-semibold mb-1">Total Monthly</p>
+                    <p className="text-2xl font-bold text-primary" data-testid="text-total-monthly">{formatCurrency(result.totalMonthly)}</p>
+                    <p className="text-xs text-muted-foreground mt-1">All compensation combined</p>
                   </CardContent>
                 </Card>
               </div>
 
-              <Card className="border-border/50" data-testid="card-summary">
+              <Card className="border-border/40 bg-card/80 backdrop-blur" data-testid="card-summary">
                 <CardContent className="p-6">
                   <div className="grid sm:grid-cols-2 gap-6">
                     <div>
-                      <p className="text-sm text-muted-foreground mb-1">Annual Military Compensation</p>
-                      <p className="text-2xl font-bold" data-testid="text-total-annual">{formatCurrency(result.totalAnnual)}</p>
+                      <p className="text-[11px] text-muted-foreground uppercase tracking-wider mb-1">Annual Military Compensation</p>
+                      <p className="text-3xl font-bold" data-testid="text-total-annual">{formatCurrency(result.totalAnnual)}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground mb-1">Civilian Equivalent Salary</p>
-                      <p className="text-2xl font-bold text-primary" data-testid="text-civilian-equiv">{formatCurrency(result.civilianEquivalent)}</p>
-                      <p className="text-xs text-muted-foreground mt-1">Adjusted for tax-free allowances at 22% bracket</p>
+                      <p className="text-[11px] text-muted-foreground uppercase tracking-wider mb-1">Civilian Equivalent Salary</p>
+                      <p className="text-3xl font-bold text-primary" data-testid="text-civilian-equiv">{formatCurrency(result.civilianEquivalent)}</p>
+                      <p className="text-xs text-muted-foreground mt-2">Adjusted for tax-free allowances at 22% bracket</p>
                     </div>
                   </div>
                 </CardContent>
@@ -298,10 +270,12 @@ export function PayCalculatorPage() {
             </div>
           ) : (
             <div className="flex items-center justify-center h-full min-h-[300px]">
-              <div className="text-center text-muted-foreground">
-                <Calculator className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p className="text-lg font-medium">Enter your details and click Calculate</p>
-                <p className="text-sm mt-1">Results will appear here</p>
+              <div className="text-center">
+                <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-primary/10 flex items-center justify-center">
+                  <Calculator className="w-8 h-8 text-primary/40" />
+                </div>
+                <p className="text-lg font-medium text-muted-foreground">Enter your details and click Calculate</p>
+                <p className="text-sm text-muted-foreground/60 mt-1.5">Your full compensation breakdown will appear here</p>
               </div>
             </div>
           )}

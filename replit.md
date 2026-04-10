@@ -32,10 +32,11 @@ Built in a pnpm workspace monorepo.
 - **Text**: White on dark backgrounds
 - **Font**: Inter
 - **Logo**: Gold star icon + "MilFi" text
+- **UI Style**: Rocket Money-inspired — glassmorphism nav (backdrop-blur-xl), cards with `border-border/40 bg-card/80 backdrop-blur`, `rounded-2xl` icon containers, outcome-focused labels, `text-[11px] uppercase tracking-wider` section labels, mobile hamburger menu with auth actions, social proof/testimonials, trust indicators
 
 ## Web App Features
 
-- **Landing Page** — Hero with tagline, feature cards, stats, Pro features preview
+- **Landing Page** — Rocket Money-inspired design: hero with tagline + trust badge, "How It Works" 3-step onboarding, feature cards with outcome-focused labels, testimonials section (3 cards with star ratings), "Your data stays yours" trust/security section, final CTA. Stats bar shows 50+ installations, 24 pay grades, 2026 tables, 100% free core tools
 - **Pay Calculator** — Calculate base pay, BAH, BAS, total monthly, annual, and civilian equivalent using 2026 DFAS pay tables. Select pay grade, years of service, dependency status, and optional duty station
 - **BAH Lookup** — Look up Basic Allowance for Housing by duty station (30 installations), pay grade, and dependency status
 - **Dashboard** (auth required) — Profile setup, current pay summary, saved calculations, Pro features (locked/unlocked based on subscription)
