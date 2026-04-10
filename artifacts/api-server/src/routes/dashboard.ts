@@ -2,7 +2,7 @@ import { Router, type IRouter } from "express";
 import { eq, desc } from "drizzle-orm";
 import { db, userProfilesTable, savedCalculationsTable } from "@workspace/db";
 import { GetDashboardSummaryResponse } from "@workspace/api-zod";
-import { requireAuth } from "../middlewares/requireAuth";
+import { requireAuth, type AuthenticatedRequest } from "../middlewares/requireAuth";
 import { getBasePay, getBahRate, getBasRate, calculateCivilianEquivalent } from "../lib/militaryData";
 
 function getProFeatures(isPro: boolean) {
@@ -41,7 +41,7 @@ function getProFeatures(isPro: boolean) {
 const router: IRouter = Router();
 
 router.get("/dashboard/summary", requireAuth, async (req, res): Promise<void> => {
-  const clerkId = (req as any).userId as string;
+  const clerkId = (req as AuthenticatedRequest).userId;
 
   const [profile] = await db
     .select()

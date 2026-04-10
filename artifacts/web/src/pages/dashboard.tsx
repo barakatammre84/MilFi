@@ -231,7 +231,7 @@ export function DashboardPage() {
   );
 }
 
-function SavedCalculationCard({ calc }: { calc: any }) {
+function SavedCalculationCard({ calc }: { calc: { id: number; type: string; label: string } }) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const deleteCalc = useDeleteCalculation();

@@ -13,10 +13,7 @@ async function initStripe() {
 
   try {
     logger.info('Initializing Stripe schema...');
-    await runMigrations({
-      databaseUrl,
-      schema: 'stripe'
-    });
+    await runMigrations({ databaseUrl });
     logger.info('Stripe schema ready');
 
     const stripeSync = await getStripeSync();
@@ -32,7 +29,7 @@ async function initStripe() {
       .then(() => {
         logger.info('Stripe data synced');
       })
-      .catch((err: any) => {
+      .catch((err: unknown) => {
         logger.error({ err }, 'Error syncing Stripe data');
       });
   } catch (error) {

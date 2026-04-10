@@ -2,7 +2,25 @@ import { Router, type IRouter } from 'express';
 import { stripeStorage } from '../lib/stripeStorage';
 import { stripeService } from '../lib/stripeService';
 import { getStripePublishableKey } from '../lib/stripeClient';
-import { requireAuth } from '../middlewares/requireAuth';
+import { requireAuth, type AuthenticatedRequest } from '../middlewares/requireAuth';
+
+interface ProductRow {
+  product_id: string;
+  product_name: string;
+  product_description: string | null;
+  product_active: boolean;
+  price_id: string | null;
+  unit_amount: number | null;
+  currency: string | null;
+  recurring: Record<string, unknown> | null;
+  price_active: boolean | null;
+}
+
+interface SubscriptionRow {
+  id: string;
+  status: string;
+  customer: string;
+}
 
 const router: IRouter = Router();
 
@@ -10,14 +28,14 @@ router.get('/stripe/publishable-key', async (_req, res) => {
   try {
     const key = await getStripePublishableKey();
     res.json({ publishableKey: key });
-  } catch (err: any) {
+  } catch {
     res.status(500).json({ error: 'Failed to get publishable key' });
   }
 });
 
 router.get('/stripe/subscription', requireAuth, async (req, res) => {
   try {
-    const clerkId = (req as any).userId as string;
+    const clerkId = (req as AuthenticatedRequest).userId;
     const user = await stripeStorage.getUserByClerkId(clerkId);
     if (!user?.stripeCustomerId) {
       return res.json({ subscription: null, status: user?.subscriptionStatus ?? 'free' });
@@ -31,14 +49,14 @@ router.get('/stripe/subscription', requireAuth, async (req, res) => {
       subscription,
       status: user.subscriptionStatus ?? 'free',
     });
-  } catch (err: any) {
+  } catch {
     res.status(500).json({ error: 'Failed to get subscription' });
   }
 });
 
 router.post('/stripe/create-checkout-session', requireAuth, async (req, res) => {
   try {
-    const clerkId = (req as any).userId as string;
+    const clerkId = (req as AuthenticatedRequest).userId;
     const user = await stripeStorage.getUserByClerkId(clerkId);
     const { priceId } = req.body;
 
@@ -76,14 +94,14 @@ router.post('/stripe/create-checkout-session', requireAuth, async (req, res) => 
     );
 
     res.json({ url: session.url });
-  } catch (err: any) {
+  } catch {
     res.status(500).json({ error: 'Failed to create checkout session' });
   }
 });
 
 router.post('/stripe/portal', requireAuth, async (req, res) => {
   try {
-    const clerkId = (req as any).userId as string;
+    const clerkId = (req as AuthenticatedRequest).userId;
     const user = await stripeStorage.getUserByClerkId(clerkId);
 
     if (!user?.stripeCustomerId) {
@@ -99,7 +117,7 @@ router.post('/stripe/portal', requireAuth, async (req, res) => {
     );
 
     res.json({ url: session.url });
-  } catch (err: any) {
+  } catch {
     res.status(500).json({ error: 'Failed to create portal session' });
   }
 });
@@ -108,8 +126,15 @@ router.get('/stripe/products-with-prices', async (_req, res) => {
   try {
     const rows = await stripeStorage.listProductsWithPrices();
 
-    const productsMap = new Map();
-    for (const row of rows as any[]) {
+    const productsMap = new Map<string, {
+      id: string;
+      name: string;
+      description: string | null;
+      active: boolean;
+      prices: { id: string; unit_amount: number | null; currency: string | null; recurring: Record<string, unknown> | null; active: boolean | null }[];
+    }>();
+
+    for (const row of rows as ProductRow[]) {
       if (!productsMap.has(row.product_id)) {
         productsMap.set(row.product_id, {
           id: row.product_id,
@@ -120,7 +145,7 @@ router.get('/stripe/products-with-prices', async (_req, res) => {
         });
       }
       if (row.price_id) {
-        productsMap.get(row.product_id).prices.push({
+        productsMap.get(row.product_id)!.prices.push({
           id: row.price_id,
           unit_amount: row.unit_amount,
           currency: row.currency,
@@ -131,24 +156,24 @@ router.get('/stripe/products-with-prices', async (_req, res) => {
     }
 
     res.json({ data: Array.from(productsMap.values()) });
-  } catch (err: any) {
-    res.json({ data: [] });
+  } catch {
+    res.status(500).json({ error: 'Failed to load products' });
   }
 });
 
 router.post('/stripe/sync-subscription', requireAuth, async (req, res) => {
   try {
-    const clerkId = (req as any).userId as string;
+    const clerkId = (req as AuthenticatedRequest).userId;
     const user = await stripeStorage.getUserByClerkId(clerkId);
 
     if (!user?.stripeCustomerId) {
       return res.json({ status: 'free' });
     }
 
-    const activeSub = await stripeStorage.getActiveSubscriptionForCustomer(user.stripeCustomerId);
+    const activeSub = await stripeStorage.getActiveSubscriptionForCustomer(user.stripeCustomerId) as SubscriptionRow | null;
 
     const newStatus = activeSub ? 'pro' : 'free';
-    const subId = activeSub ? (activeSub as any).id : null;
+    const subId = activeSub ? activeSub.id : null;
 
     if (user.subscriptionStatus !== newStatus || user.stripeSubscriptionId !== subId) {
       await stripeStorage.updateUserStripeInfo(clerkId, {
@@ -158,7 +183,7 @@ router.post('/stripe/sync-subscription', requireAuth, async (req, res) => {
     }
 
     res.json({ status: newStatus });
-  } catch (err: any) {
+  } catch {
     res.status(500).json({ error: 'Failed to sync subscription' });
   }
 });

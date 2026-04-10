@@ -2,6 +2,13 @@ import { getStripeSync } from './stripeClient';
 import { stripeStorage } from './stripeStorage';
 import { logger } from './logger';
 
+interface StripeWebhookEvent {
+  type: string;
+  data: {
+    object: Record<string, unknown>;
+  };
+}
+
 export class WebhookHandlers {
   static async processWebhook(payload: Buffer, signature: string): Promise<void> {
     if (!Buffer.isBuffer(payload)) {
@@ -24,7 +31,7 @@ export class WebhookHandlers {
     }
   }
 
-  private static async handleSubscriptionEvent(event: any): Promise<void> {
+  private static async handleSubscriptionEvent(event: StripeWebhookEvent): Promise<void> {
     const subscriptionEvents = [
       'customer.subscription.created',
       'customer.subscription.updated',
@@ -42,16 +49,19 @@ export class WebhookHandlers {
       let subscriptionStatus: string | undefined;
 
       if (event.type === 'invoice.payment_failed') {
-        const invoice = event.data.object;
-        customerId = typeof invoice.customer === 'string' ? invoice.customer : invoice.customer?.id;
-        subscriptionId = typeof invoice.subscription === 'string' ? invoice.subscription : invoice.subscription?.id;
+        const invoice = event.data.object as Record<string, unknown>;
+        const customerField = invoice.customer;
+        customerId = typeof customerField === 'string' ? customerField : (customerField as Record<string, string>)?.id;
+        const subField = invoice.subscription;
+        subscriptionId = typeof subField === 'string' ? subField : (subField as Record<string, string>)?.id;
         subscriptionStatus = 'past_due';
       } else {
-        const subscription = event.data.object;
-        customerId = typeof subscription.customer === 'string' ? subscription.customer : subscription.customer?.id;
-        subscriptionId = subscription.id;
+        const subscription = event.data.object as Record<string, unknown>;
+        const customerField = subscription.customer;
+        customerId = typeof customerField === 'string' ? customerField : (customerField as Record<string, string>)?.id;
+        subscriptionId = subscription.id as string;
 
-        const stripeStatus = subscription.status;
+        const stripeStatus = subscription.status as string;
         if (stripeStatus === 'active' || stripeStatus === 'trialing') {
           subscriptionStatus = 'pro';
         } else if (stripeStatus === 'canceled' || stripeStatus === 'unpaid' || stripeStatus === 'incomplete_expired') {

@@ -1,6 +1,13 @@
 import Stripe from 'stripe';
 
-let connectionSettings: any;
+interface ConnectionSettings {
+  settings: {
+    publishable: string;
+    secret: string;
+  };
+}
+
+let connectionSettings: ConnectionSettings | undefined;
 
 async function getCredentials() {
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
@@ -31,7 +38,7 @@ async function getCredentials() {
     }
   });
 
-  const data = await response.json();
+  const data = await response.json() as { items?: ConnectionSettings[] };
 
   connectionSettings = data.items?.[0];
 
@@ -48,9 +55,7 @@ async function getCredentials() {
 export async function getUncachableStripeClient() {
   const { secretKey } = await getCredentials();
 
-  return new Stripe(secretKey, {
-    apiVersion: '2025-08-27.basil' as any,
-  });
+  return new Stripe(secretKey);
 }
 
 export async function getStripePublishableKey() {
@@ -63,20 +68,24 @@ export async function getStripeSecretKey() {
   return secretKey;
 }
 
-let stripeSync: any = null;
+let stripeSyncInstance: Awaited<ReturnType<typeof createStripeSync>> | null = null;
+
+async function createStripeSync() {
+  const { StripeSync } = await import('stripe-replit-sync');
+  const secretKey = await getStripeSecretKey();
+
+  return new StripeSync({
+    poolConfig: {
+      connectionString: process.env.DATABASE_URL!,
+      max: 2,
+    },
+    stripeSecretKey: secretKey,
+  });
+}
 
 export async function getStripeSync() {
-  if (!stripeSync) {
-    const { StripeSync } = await import('stripe-replit-sync');
-    const secretKey = await getStripeSecretKey();
-
-    stripeSync = new StripeSync({
-      poolConfig: {
-        connectionString: process.env.DATABASE_URL!,
-        max: 2,
-      },
-      stripeSecretKey: secretKey,
-    });
+  if (!stripeSyncInstance) {
+    stripeSyncInstance = await createStripeSync();
   }
-  return stripeSync;
+  return stripeSyncInstance;
 }

@@ -52,7 +52,7 @@ app.post(
       await WebhookHandlers.processWebhook(req.body as Buffer, sig);
 
       res.status(200).json({ received: true });
-    } catch (error: any) {
+    } catch (error: unknown) {
       req.log.error({ err: error }, 'Webhook error');
       res.status(400).json({ error: 'Webhook processing error' });
     }

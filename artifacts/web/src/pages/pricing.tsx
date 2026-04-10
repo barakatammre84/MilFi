@@ -38,7 +38,7 @@ export function PricingPage() {
 
   const handleCheckout = async () => {
     if (!user) {
-      window.location.href = `${API_BASE}/sign-in`;
+      window.location.href = `${API_BASE}/sign-up`;
       return;
     }
 
@@ -55,18 +55,25 @@ export function PricingPage() {
       const product = products[0];
       const prices = product.prices || [];
 
-      let targetPrice;
+      interface PriceEntry {
+        id: string;
+        unit_amount: number;
+        currency: string;
+        recurring: string | { interval: string } | null;
+        active: boolean;
+      }
+
+      function getInterval(p: PriceEntry): string | undefined {
+        const recurring = typeof p.recurring === 'string' ? JSON.parse(p.recurring) : p.recurring;
+        return recurring?.interval;
+      }
+
+      let targetPrice: PriceEntry | undefined;
       if (billingCycle === "yearly") {
-        targetPrice = prices.find((p: any) => {
-          const recurring = typeof p.recurring === 'string' ? JSON.parse(p.recurring) : p.recurring;
-          return recurring?.interval === 'year';
-        });
+        targetPrice = prices.find((p: PriceEntry) => getInterval(p) === 'year');
       }
       if (!targetPrice) {
-        targetPrice = prices.find((p: any) => {
-          const recurring = typeof p.recurring === 'string' ? JSON.parse(p.recurring) : p.recurring;
-          return recurring?.interval === 'month';
-        });
+        targetPrice = prices.find((p: PriceEntry) => getInterval(p) === 'month');
       }
 
       if (!targetPrice) {

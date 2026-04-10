@@ -9,12 +9,12 @@ import {
   SaveCalculationBody,
   DeleteCalculationParams,
 } from "@workspace/api-zod";
-import { requireAuth } from "../middlewares/requireAuth";
+import { requireAuth, type AuthenticatedRequest } from "../middlewares/requireAuth";
 
 const router: IRouter = Router();
 
 router.get("/user/profile", requireAuth, async (req, res): Promise<void> => {
-  const clerkId = (req as any).userId as string;
+  const clerkId = (req as AuthenticatedRequest).userId;
 
   const [profile] = await db
     .select()
@@ -30,7 +30,7 @@ router.get("/user/profile", requireAuth, async (req, res): Promise<void> => {
 });
 
 router.put("/user/profile", requireAuth, async (req, res): Promise<void> => {
-  const clerkId = (req as any).userId as string;
+  const clerkId = (req as AuthenticatedRequest).userId;
 
   const parsed = UpsertUserProfileBody.safeParse(req.body);
   if (!parsed.success) {
@@ -61,7 +61,7 @@ router.put("/user/profile", requireAuth, async (req, res): Promise<void> => {
 });
 
 router.get("/user/calculations", requireAuth, async (req, res): Promise<void> => {
-  const clerkId = (req as any).userId as string;
+  const clerkId = (req as AuthenticatedRequest).userId;
 
   const [profile] = await db
     .select()
@@ -83,7 +83,7 @@ router.get("/user/calculations", requireAuth, async (req, res): Promise<void> =>
 });
 
 router.post("/user/calculations", requireAuth, async (req, res): Promise<void> => {
-  const clerkId = (req as any).userId as string;
+  const clerkId = (req as AuthenticatedRequest).userId;
 
   const parsed = SaveCalculationBody.safeParse(req.body);
   if (!parsed.success) {
@@ -122,7 +122,7 @@ router.delete("/user/calculations/:id", requireAuth, async (req, res): Promise<v
     return;
   }
 
-  const clerkId = (req as any).userId as string;
+  const clerkId = (req as AuthenticatedRequest).userId;
 
   const [profile] = await db
     .select()
