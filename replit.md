@@ -122,6 +122,8 @@ lib/api-client-react/             # Generated React Query hooks
 - **deployment_records**: householdId, serviceMemberUserId, deploymentStart/End, locationType, spouseFinanceManager, monthlyBudget, savingsGoal
 - **analytics_events**: userId, eventType, lenderName, pageContext, eventData (jsonb)
 - **saved_calculations**: userId (FK), type (pay/bah), label, inputs (jsonb), results (jsonb)
+- **plaid_items**: userId (FK), accessToken, itemId (unique), institutionName, connectedAt
+- **plaid_liabilities**: userId (FK), type, name, institution, balance, minimumPayment, apr, isScraEligible, scraConfirmedByUser, updatedAt
 - **stripe.\***: Managed by stripe-replit-sync — products, prices, customers, subscriptions, etc.
 
 ## API Endpoints
@@ -154,6 +156,22 @@ lib/api-client-react/             # Generated React Query hooks
 - `POST /api/deployment/deactivate` — Deactivate deployment mode (auth, SM only)
 - `POST /api/analytics/event` — Track analytics event (auth)
 - `POST /api/user/dismiss-share-prompt` — Dismiss spouse share prompt (auth)
+- `POST /api/plaid/create-link-token` — Create Plaid Link token (auth)
+- `POST /api/plaid/exchange-token` — Exchange public token for access token (auth)
+- `GET /api/plaid/liabilities` — Fetch categorized debts with SCRA flags (auth)
+- `GET /api/plaid/transactions` — 90-day transaction history with DFAS detection and predatory lender flagging (auth)
+- `GET /api/plaid/institutions` — List connected institutions (auth)
+- `DELETE /api/plaid/institution/:itemId` — Disconnect institution (auth)
+
+## Plaid Integration
+
+- **SDK**: `plaid` (Node.js SDK) in api-server, `react-plaid-link` in web
+- **Environment**: Sandbox mode (`PLAID_ENV=sandbox`)
+- **Secrets needed**: `PLAID_CLIENT_ID`, `PLAID_SECRET` (request from Plaid dashboard)
+- **Service module**: `artifacts/api-server/src/lib/plaidClient.ts`
+- **Predatory lenders list**: `artifacts/api-server/src/lib/predatoryLenders.ts`
+- **Frontend component**: `artifacts/web/src/components/connected-accounts.tsx` — integrated into dashboard
+- **Features**: Bank account connection via Plaid Link, liability categorization (credit cards, student loans, mortgages) with SCRA eligibility flags, 90-day transaction history with DFAS deposit detection and predatory lender payment flagging
 
 ## Key Commands
 

@@ -14,6 +14,7 @@ import {
   Trash2, Lock, User, Calculator, MapPin, Crown, Settings,
   Users, Briefcase, Home,
 } from "lucide-react";
+import { ConnectedAccounts } from "@/components/connected-accounts";
 import {
   useGetDashboardSummary,
   getGetDashboardSummaryQueryKey,
@@ -198,6 +199,8 @@ export function DashboardPage() {
                   </div>
                 )}
               </div>
+
+              <ConnectedAccounts />
             </div>
 
             <div>
