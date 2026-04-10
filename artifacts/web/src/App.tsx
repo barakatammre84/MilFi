@@ -14,6 +14,10 @@ import { BahLookupPage } from "./pages/bah-lookup";
 import { PricingPage } from "./pages/pricing";
 import { SuccessPage } from "./pages/success";
 import { CancelPage } from "./pages/cancel";
+import { DeploymentOptimizerPage } from "./pages/deployment-optimizer";
+import { LesDecoderPage } from "./pages/les-decoder";
+import { ScraMonitorPage } from "./pages/scra-monitor";
+import { PCSCalculatorPage } from "./pages/pcs-calculator";
 import NotFound from "@/pages/not-found";
 import { Layout } from "./components/layout";
 
@@ -117,6 +121,10 @@ function ClerkProviderWithRoutes() {
               <Route path="/" component={HomeRedirect} />
               <Route path="/sign-in/*?" component={SignInPage} />
               <Route path="/sign-up/*?" component={SignUpPage} />
+              <Route path="/dashboard/deployment" component={DeploymentOptimizerPage} />
+              <Route path="/dashboard/les" component={LesDecoderPage} />
+              <Route path="/dashboard/scra" component={ScraMonitorPage} />
+              <Route path="/dashboard/pcs" component={PCSCalculatorPage} />
               <Route path="/dashboard" component={ProtectedDashboard} />
               <Route path="/pay-calculator" component={PayCalculatorPage} />
               <Route path="/bah-lookup" component={BahLookupPage} />

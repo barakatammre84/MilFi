@@ -36,6 +36,13 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   TrendingUp,
 };
 
+const PRO_FEATURE_ROUTES: Record<string, string> = {
+  "deployment-optimizer": "/dashboard/deployment",
+  "les-decoder": "/dashboard/les",
+  "scra-monitor": "/dashboard/scra",
+  "pcs-calculator": "/dashboard/pcs",
+};
+
 export function DashboardPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -190,8 +197,9 @@ export function DashboardPage() {
               <div className="space-y-3">
                 {dashboard.proFeatures.map((feature) => {
                   const Icon = ICON_MAP[feature.icon] ?? Star;
-                  return (
-                    <Card key={feature.id} className="border-border/50 relative overflow-hidden" data-testid={`card-pro-${feature.id}`}>
+                  const route = PRO_FEATURE_ROUTES[feature.id];
+                  const card = (
+                    <Card key={feature.id} className="border-border/50 relative overflow-hidden hover:border-primary/40 transition-colors" data-testid={`card-pro-${feature.id}`}>
                       {feature.locked && (
                         <div className="absolute inset-0 bg-background/60 backdrop-blur-sm z-10 flex items-center justify-center">
                           <Lock className="w-5 h-5 text-muted-foreground" />
@@ -210,6 +218,9 @@ export function DashboardPage() {
                       </CardContent>
                     </Card>
                   );
+                  return route ? (
+                    <Link key={feature.id} href={route}>{card}</Link>
+                  ) : card;
                 })}
 
                 {dashboard.proFeatures.some(f => f.locked) ? (

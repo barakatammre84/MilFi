@@ -29,9 +29,9 @@ function getProFeatures(isPro: boolean) {
       locked: !isPro,
     },
     {
-      id: "retirement-planner",
-      name: "Retirement Planner",
-      description: "Plan your military retirement with BRS and legacy pension comparisons",
+      id: "pcs-calculator",
+      name: "PCS Calculator",
+      description: "Estimate your PCS entitlements including DLA, TLE, per diem, and DITY/PPM",
       icon: "TrendingUp",
       locked: !isPro,
     },
