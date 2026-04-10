@@ -3,14 +3,15 @@ import { Tabs } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { Feather } from "@expo/vector-icons";
 import React from "react";
-import { Platform, StyleSheet, View, useColorScheme } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 
+import { useTheme } from "@/context/ThemeContext";
 import { useColors } from "@/hooks/useColors";
 
 function ClassicTabLayout() {
   const colors = useColors();
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
+  const { resolvedScheme } = useTheme();
+  const isDark = resolvedScheme === "dark";
   const isIOS = Platform.OS === "ios";
   const isWeb = Platform.OS === "web";
 
@@ -23,8 +24,9 @@ function ClassicTabLayout() {
         tabBarLabelStyle: {
           fontSize: 9,
           fontFamily: "Inter_500Medium",
-          letterSpacing: 1.2,
+          letterSpacing: 1,
           textTransform: "uppercase",
+          marginTop: -2,
         },
         tabBarStyle: {
           position: "absolute",
@@ -54,12 +56,36 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
+          title: "Dashboard",
           tabBarIcon: ({ color }) =>
             isIOS ? (
-              <SymbolView name="house" tintColor={color} size={24} />
+              <SymbolView name="square.grid.2x2" tintColor={color} size={22} />
             ) : (
-              <Feather name="home" size={22} color={color} />
+              <Feather name="grid" size={20} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="recurring"
+        options={{
+          title: "Recurring",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="repeat" tintColor={color} size={22} />
+            ) : (
+              <Feather name="repeat" size={20} color={color} />
+            ),
+        }}
+      />
+      <Tabs.Screen
+        name="budget"
+        options={{
+          title: "Spending",
+          tabBarIcon: ({ color }) =>
+            isIOS ? (
+              <SymbolView name="chart.pie" tintColor={color} size={22} />
+            ) : (
+              <Feather name="pie-chart" size={20} color={color} />
             ),
         }}
       />
@@ -69,21 +95,9 @@ function ClassicTabLayout() {
           title: "Pay",
           tabBarIcon: ({ color }) =>
             isIOS ? (
-              <SymbolView name="dollarsign.circle" tintColor={color} size={24} />
+              <SymbolView name="dollarsign.circle" tintColor={color} size={22} />
             ) : (
-              <Feather name="dollar-sign" size={22} color={color} />
-            ),
-        }}
-      />
-      <Tabs.Screen
-        name="budget"
-        options={{
-          title: "Budget",
-          tabBarIcon: ({ color }) =>
-            isIOS ? (
-              <SymbolView name="chart.pie" tintColor={color} size={24} />
-            ) : (
-              <Feather name="pie-chart" size={22} color={color} />
+              <Feather name="dollar-sign" size={20} color={color} />
             ),
         }}
       />
@@ -93,9 +107,9 @@ function ClassicTabLayout() {
           title: "More",
           tabBarIcon: ({ color }) =>
             isIOS ? (
-              <SymbolView name="ellipsis.circle" tintColor={color} size={24} />
+              <SymbolView name="line.3.horizontal" tintColor={color} size={22} />
             ) : (
-              <Feather name="more-horizontal" size={22} color={color} />
+              <Feather name="menu" size={20} color={color} />
             ),
         }}
       />

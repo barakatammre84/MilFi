@@ -94,13 +94,6 @@ export default function MoreScreen() {
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>TRACKING</Text>
         <MenuItem
-          icon="repeat"
-          label="Subscriptions"
-          description="Manage recurring subscriptions"
-          onPress={() => router.push("/subscriptions")}
-          badge={activeSubs}
-        />
-        <MenuItem
           icon="list"
           label="Allotment Auditor"
           description="Review and optimize LES allotments"

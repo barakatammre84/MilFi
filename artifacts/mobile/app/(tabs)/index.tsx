@@ -1,6 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Platform,
   ScrollView,
@@ -12,159 +13,308 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SectionHeader } from "@/components/SectionHeader";
-import { BUDGET_CATEGORIES } from "@/constants/militaryData";
-import { getBasePay, getBAS } from "@/constants/militaryData";
+import { BUDGET_CATEGORIES, getBasePay, getBAS, getBAH } from "@/constants/militaryData";
 import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
+
+interface AccountRowProps {
+  icon: keyof typeof Feather.glyphMap;
+  iconBg: string;
+  iconColor: string;
+  label: string;
+  amount: number;
+  negative?: boolean;
+  detail?: string;
+  infoIcon?: boolean;
+}
+
+function AccountRow({ icon, iconBg, iconColor, label, amount, negative, detail, infoIcon }: AccountRowProps) {
+  const colors = useColors();
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <TouchableOpacity
+      style={[styles.accountRow, expanded && detail && { paddingBottom: 4 }]}
+      onPress={() => detail && setExpanded(!expanded)}
+      activeOpacity={detail ? 0.7 : 1}
+    >
+      <View style={[styles.accountIcon, { backgroundColor: iconBg }]}>
+        <Feather name={icon} size={16} color={iconColor} />
+      </View>
+      <Text style={[styles.accountLabel, { color: colors.foreground }]}>{label}</Text>
+      <Text style={[styles.accountAmount, { color: negative ? colors.destructive : colors.foreground }]}>
+        {negative ? "-" : ""}${Math.abs(amount).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+      </Text>
+      {infoIcon ? (
+        <Feather name="info" size={14} color={colors.mutedForeground} style={{ marginLeft: 4 }} />
+      ) : null}
+      {detail ? (
+        <Feather
+          name={expanded ? "chevron-up" : "chevron-down"}
+          size={14}
+          color={colors.mutedForeground}
+          style={{ marginLeft: 4 }}
+        />
+      ) : (
+        <Feather name="chevron-down" size={14} color={colors.mutedForeground} style={{ marginLeft: 4 }} />
+      )}
+      {expanded && detail ? (
+        <View style={styles.accountDetail}>
+          <Text style={[styles.accountDetailText, { color: colors.mutedForeground }]}>{detail}</Text>
+        </View>
+      ) : null}
+    </TouchableOpacity>
+  );
+}
+
+interface SetupTaskProps {
+  icon: keyof typeof Feather.glyphMap;
+  title: string;
+  description: string;
+  completed: boolean;
+  onPress: () => void;
+}
+
+function SetupTask({ icon, title, description, completed, onPress }: SetupTaskProps) {
+  const colors = useColors();
+
+  if (completed) return null;
+
+  return (
+    <TouchableOpacity
+      style={[styles.setupTask, { borderColor: colors.gold + "30" }]}
+      onPress={onPress}
+      activeOpacity={0.7}
+    >
+      <View style={[styles.setupTaskIcon, { backgroundColor: colors.goldFaint }]}>
+        <Feather name={icon} size={16} color={colors.gold} />
+      </View>
+      <View style={styles.setupTaskContent}>
+        <Text style={[styles.setupTaskTitle, { color: colors.foreground }]}>{title}</Text>
+        <Text style={[styles.setupTaskDesc, { color: colors.mutedForeground }]}>{description}</Text>
+      </View>
+      <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
+    </TouchableOpacity>
+  );
+}
+
+const SETUP_KEYS = {
+  dti: "@milfi_setup_dti",
+  allotments: "@milfi_setup_allotments",
+};
 
 export default function DashboardScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { profile, expenses, subscriptions } = useBudget();
   const router = useRouter();
-  const [balanceVisible, setBalanceVisible] = useState(true);
+  const [showCompleted, setShowCompleted] = useState(false);
+  const [dtiVisited, setDtiVisited] = useState(false);
+  const [allotmentsVisited, setAllotmentsVisited] = useState(false);
+  const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const [dti, allot] = await Promise.all([
+          AsyncStorage.getItem(SETUP_KEYS.dti),
+          AsyncStorage.getItem(SETUP_KEYS.allotments),
+        ]);
+        if (dti === "true") setDtiVisited(true);
+        if (allot === "true") setAllotmentsVisited(true);
+      } catch {}
+    })();
+  }, []);
+
+  const markSetupDone = useCallback(async (key: string, setter: (v: boolean) => void) => {
+    setter(true);
+    await AsyncStorage.setItem(key, "true");
+  }, []);
+
+  const handleRefresh = useCallback(() => {
+    setLastRefresh(new Date());
+  }, []);
 
   const basePay = profile ? getBasePay(profile.rank, profile.yearsOfService) : 0;
   const bas = profile ? getBAS(profile.rank) : 0;
-  const totalIncome = basePay + bas;
+  const bah = profile ? (getBAH(profile.location, profile.rank, profile.hasDependents) || 0) : 0;
+  const totalIncome = basePay + bas + bah;
 
   const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
   const activeSubTotal = subscriptions
     .filter((s) => s.isActive)
-    .reduce((sum, s) => {
-      return sum + (s.billingCycle === "monthly" ? s.amount : s.amount / 12);
-    }, 0);
+    .reduce((sum, s) => sum + (s.billingCycle === "monthly" ? s.amount : s.amount / 12), 0);
   const totalSpending = totalExpenses + activeSubTotal;
-  const remaining = totalIncome - totalSpending;
+  const takeHome = totalIncome - totalSpending;
 
-  const topCategories = BUDGET_CATEGORIES.map((cat) => {
-    const catTotal = expenses
-      .filter((e) => e.category === cat.id)
-      .reduce((sum, e) => sum + e.amount, 0);
-    return { ...cat, total: catTotal };
-  })
-    .filter((c) => c.total > 0)
-    .sort((a, b) => b.total - a.total)
-    .slice(0, 4);
+  const setupTasks = [
+    { id: "profile", icon: "user" as const, title: "Set up your profile", desc: "Add your rank and duty station", done: !!profile, route: "/profile" },
+    { id: "budget", icon: "pie-chart" as const, title: "Set up Budgeting", desc: "Take control of your spending", done: expenses.length > 0, route: "/(tabs)/budget" },
+    { id: "subs", icon: "repeat" as const, title: "Track Subscriptions", desc: "Add your recurring bills", done: subscriptions.length > 0, route: "/(tabs)/recurring" },
+    { id: "dti", icon: "percent" as const, title: "Check your DTI", desc: "Know your debt-to-income ratio", done: dtiVisited, route: "/dti-calculator" },
+    { id: "allotments", icon: "list" as const, title: "Review Allotments", desc: "Audit your LES allotments", done: allotmentsVisited, route: "/allotments" },
+  ];
+
+  const completedCount = setupTasks.filter((t) => t.done).length;
+  const totalTasks = setupTasks.length;
+  const pendingTasks = setupTasks.filter((t) => !t.done);
+  const completedTasks = setupTasks.filter((t) => t.done);
+  const progressPct = totalTasks > 0 ? (completedCount / totalTasks) * 100 : 0;
+
+  const refreshTimeStr = lastRefresh.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toLowerCase();
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 
   const webTopPad = Platform.OS === "web" ? 67 : 0;
-
-  const dollars = Math.floor(Math.abs(remaining));
-  const cents = Math.abs(remaining % 1).toFixed(2).slice(1);
 
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: colors.background }]}
       contentContainerStyle={{
-        paddingBottom: Platform.OS === "web" ? 34 : insets.bottom + 90,
+        paddingBottom: Platform.OS === "web" ? 34 : insets.bottom + 100,
         paddingTop: webTopPad,
       }}
       showsVerticalScrollIndicator={false}
     >
-      <View style={[styles.topBar, { backgroundColor: colors.surface, borderBottomColor: colors.border, paddingTop: Platform.OS === "web" ? 16 : insets.top + 8 }]}>
-        <View style={styles.brandRow}>
-          <View style={[styles.brandHex, { backgroundColor: colors.gold }]}>
-            <Text style={[styles.brandHexText, { color: colors.background }]}>MF</Text>
-          </View>
-          <View>
-            <Text style={[styles.brandName, { color: colors.foreground }]}>
-              Mil<Text style={{ color: colors.gold }}>Fi</Text>
-            </Text>
-          </View>
-        </View>
+      <View style={[styles.topBar, { borderBottomColor: colors.border, paddingTop: Platform.OS === "web" ? 16 : insets.top + 8 }]}>
         <TouchableOpacity
-          style={[styles.profileBtn, { backgroundColor: colors.primary }]}
+          style={[styles.settingsBtn, { backgroundColor: colors.surfaceUp }]}
+          onPress={() => router.push("/settings")}
+        >
+          <Feather name="settings" size={18} color={colors.foreground} />
+        </TouchableOpacity>
+        <Text style={[styles.dateText, { color: colors.foreground }]}>{dateStr}</Text>
+        <TouchableOpacity
+          style={[styles.profileBtn, { backgroundColor: colors.gold }]}
           onPress={() => router.push("/profile")}
         >
-          <Feather name="user" size={16} color={colors.primaryForeground} />
+          <Feather name="user" size={16} color={colors.background} />
         </TouchableOpacity>
       </View>
 
-      <View style={[styles.hero, { backgroundColor: colors.surfaceUp, borderBottomColor: colors.border }]}>
-        <View style={[styles.heroAccent, { backgroundColor: colors.gold }]} />
-        <Text style={[styles.heroEyebrow, { color: colors.mutedForeground }]}>
-          {profile ? `${profile.rank} · MONTHLY TAKE-HOME` : "MONTHLY TAKE-HOME"}
-        </Text>
+      <View style={styles.accountsSection}>
+        <View style={styles.accountsHeader}>
+          <Text style={[styles.accountsTitle, { color: colors.foreground }]}>ACCOUNTS</Text>
+        </View>
 
-        <TouchableOpacity
-          style={styles.balanceRow}
-          onPress={() => setBalanceVisible((v) => !v)}
-          activeOpacity={0.7}
-        >
-          {balanceVisible ? (
-            <View style={styles.balanceNumbers}>
-              <Text style={[styles.balanceDollar, { color: colors.foreground }]}>
-                {remaining < 0 ? "-" : ""}${dollars.toLocaleString()}
-              </Text>
-              <Text style={[styles.balanceCents, { color: colors.accent }]}>{cents}</Text>
-            </View>
-          ) : (
-            <Text style={[styles.balanceDollar, { color: colors.foreground }]}>* * * *</Text>
-          )}
-          <Feather
-            name={balanceVisible ? "eye" : "eye-off"}
-            size={14}
-            color={colors.mutedForeground}
-            style={{ marginLeft: 8, marginBottom: 6 }}
+        <View style={[styles.accountsCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+          <AccountRow
+            icon="dollar-sign"
+            iconBg={colors.gold + "18"}
+            iconColor={colors.gold}
+            label="Base Pay"
+            amount={basePay}
+            detail={profile ? `${profile.rank} / ${profile.yearsOfService}+ years of service` : "Set up profile to calculate"}
           />
-        </TouchableOpacity>
+          <View style={[styles.accountDivider, { backgroundColor: colors.border }]} />
+          <AccountRow
+            icon="home"
+            iconBg={colors.primary + "14"}
+            iconColor={colors.primary}
+            label="BAH"
+            amount={bah}
+            detail={profile ? `${profile.location} / ${profile.hasDependents ? "With" : "Without"} dependents` : "Set up profile to calculate"}
+          />
+          <View style={[styles.accountDivider, { backgroundColor: colors.border }]} />
+          <AccountRow
+            icon="shopping-bag"
+            iconBg={colors.success + "14"}
+            iconColor={colors.success}
+            label="BAS"
+            amount={bas}
+            detail={profile ? (profile.rank.startsWith("E-") ? "Enlisted rate" : "Officer rate") : undefined}
+          />
+          <View style={[styles.accountDivider, { backgroundColor: colors.border }]} />
+          <AccountRow
+            icon="trending-up"
+            iconBg={takeHome >= 0 ? colors.success + "14" : colors.destructive + "14"}
+            iconColor={takeHome >= 0 ? colors.success : colors.destructive}
+            label="Net Take-Home"
+            amount={takeHome}
+            negative={takeHome < 0}
+            infoIcon
+          />
+          <View style={[styles.accountDivider, { backgroundColor: colors.border }]} />
+          <AccountRow
+            icon="repeat"
+            iconBg={colors.warning + "14"}
+            iconColor={colors.warning}
+            label="Subscriptions"
+            amount={activeSubTotal}
+            negative={activeSubTotal > 0}
+            detail={`${subscriptions.filter(s => s.isActive).length} active subscriptions`}
+          />
+        </View>
 
-        {totalIncome > 0 && (
-          <Text style={[styles.heroDelta, { color: colors.success }]}>
-            +${totalIncome.toLocaleString()} gross this period
+        <View style={styles.syncRow}>
+          <Feather name="clock" size={12} color={colors.mutedForeground} />
+          <Text style={[styles.syncText, { color: colors.mutedForeground }]}>
+            Updated at {refreshTimeStr}
           </Text>
-        )}
-
-        <View style={[styles.heroDivider, { backgroundColor: colors.border }]} />
-
-        <View style={styles.heroStats}>
-          <View style={styles.heroStat}>
-            <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>INCOME</Text>
-            <Text style={[styles.statVal, { color: colors.gold }]}>${totalIncome.toLocaleString()}</Text>
-          </View>
-          <View style={[styles.heroStatDivider, { backgroundColor: colors.border }]} />
-          <View style={styles.heroStat}>
-            <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>SPENT</Text>
-            <Text style={[styles.statVal, { color: colors.destructive }]}>${totalSpending.toFixed(0)}</Text>
-          </View>
-          <View style={[styles.heroStatDivider, { backgroundColor: colors.border }]} />
-          <View style={styles.heroStat}>
-            <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>SUBS</Text>
-            <Text style={[styles.statVal, { color: colors.foreground }]}>${activeSubTotal.toFixed(0)}</Text>
-          </View>
+          <Text style={[styles.syncSep, { color: colors.mutedForeground }]}>|</Text>
+          <TouchableOpacity onPress={handleRefresh}>
+            <Text style={[styles.syncLink, { color: colors.foreground }]}>Refresh</Text>
+          </TouchableOpacity>
         </View>
       </View>
 
-      <View style={[styles.payStrip, { backgroundColor: colors.goldFaint, borderColor: colors.gold + "2E" }]}>
-        <View>
-          <Text style={[styles.payLabel, { color: colors.mutedForeground }]}>BASE PAY</Text>
-          <Text style={[styles.payAmount, { color: colors.gold }]}>${basePay.toLocaleString()}</Text>
-        </View>
-        <View style={{ alignItems: "flex-end" }}>
-          <Text style={[styles.payLabel, { color: colors.mutedForeground }]}>BAS</Text>
-          <Text style={[styles.payAmount, { color: colors.gold }]}>${bas.toFixed(0)}</Text>
-        </View>
-      </View>
-
-      {!profile ? (
-        <TouchableOpacity
-          style={[styles.setupCard, {
-            backgroundColor: colors.goldFaint,
-            borderRadius: colors.radius,
-            borderColor: colors.gold + "30",
-          }]}
-          onPress={() => router.push("/profile")}
-          activeOpacity={0.7}
-        >
-          <Feather name="alert-circle" size={20} color={colors.accent} />
-          <View style={styles.setupText}>
-            <Text style={[styles.setupTitle, { color: colors.foreground }]}>Set up your profile</Text>
-            <Text style={[styles.setupDesc, { color: colors.mutedForeground }]}>
-              Add your rank and duty station to see your pay breakdown
+      {completedCount < totalTasks ? (
+        <View style={styles.setupSection}>
+          <View style={styles.setupHeader}>
+            <Text style={[styles.setupHeaderLabel, { color: colors.mutedForeground }]}>
+              COMPLETE SETUP ({completedCount}/{totalTasks})
             </Text>
+            <View style={[styles.progressTrack, { backgroundColor: colors.border }]}>
+              <View style={[styles.progressFill, { backgroundColor: colors.primary, width: `${progressPct}%` as any }]} />
+            </View>
           </View>
-          <Feather name="chevron-right" size={18} color={colors.accent} />
-        </TouchableOpacity>
+
+          {pendingTasks.map((task) => (
+            <SetupTask
+              key={task.id}
+              icon={task.icon}
+              title={task.title}
+              description={task.desc}
+              completed={task.done}
+              onPress={() => {
+                if (task.id === "dti") markSetupDone(SETUP_KEYS.dti, setDtiVisited);
+                if (task.id === "allotments") markSetupDone(SETUP_KEYS.allotments, setAllotmentsVisited);
+                router.push(task.route as any);
+              }}
+            />
+          ))}
+
+          {completedCount > 0 ? (
+            <TouchableOpacity
+              style={[styles.completedHeader, { borderColor: colors.border }]}
+              onPress={() => setShowCompleted(!showCompleted)}
+              activeOpacity={0.7}
+            >
+              <View style={[styles.completedCheck, { backgroundColor: colors.success + "18" }]}>
+                <Feather name="check-circle" size={16} color={colors.success} />
+              </View>
+              <Text style={[styles.completedLabel, { color: colors.foreground }]}>
+                Completed tasks
+              </Text>
+              <Feather
+                name={showCompleted ? "chevron-up" : "chevron-down"}
+                size={16}
+                color={colors.mutedForeground}
+              />
+            </TouchableOpacity>
+          ) : null}
+
+          {showCompleted ? (
+            <View style={styles.completedList}>
+              {completedTasks.map((task) => (
+                <View key={task.id} style={styles.completedRow}>
+                  <Feather name="check" size={14} color={colors.success} />
+                  <Text style={[styles.completedText, { color: colors.mutedForeground }]}>{task.title}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </View>
       ) : null}
 
       <SectionHeader title="QUICK ACTIONS" />
@@ -176,7 +326,7 @@ export default function DashboardScreen() {
           { label: "DTI", icon: "percent" as const, route: "/dti-calculator" },
           { label: "LES", icon: "file-text" as const, route: "/les-guide" },
           { label: "Allotments", icon: "list" as const, route: "/allotments" },
-          { label: "Subs", icon: "repeat" as const, route: "/subscriptions" },
+          { label: "SCRA", icon: "shield" as const, route: "/scra-info" },
           { label: "Settings", icon: "settings" as const, route: "/settings" },
         ].map((action) => (
           <TouchableOpacity
@@ -196,61 +346,6 @@ export default function DashboardScreen() {
           </TouchableOpacity>
         ))}
       </View>
-
-      {topCategories.length > 0 ? (
-        <>
-          <SectionHeader title="TOP EXPENSES" actionLabel="See All" onAction={() => router.push("/(tabs)/budget")} />
-          <View style={[styles.expenseCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
-            {topCategories.map((cat, i) => (
-              <View
-                key={cat.id}
-                style={[
-                  styles.expenseRow,
-                  i < topCategories.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border },
-                ]}
-              >
-                <View style={[styles.expenseIcon, { backgroundColor: colors.primary + "12" }]}>
-                  <Feather name={cat.icon} size={14} color={colors.primary} />
-                </View>
-                <Text style={[styles.expenseName, { color: colors.foreground }]}>{cat.label}</Text>
-                <Text style={[styles.expenseAmt, { color: colors.accent }]}>${cat.total.toFixed(0)}</Text>
-              </View>
-            ))}
-          </View>
-        </>
-      ) : null}
-
-      <SectionHeader title="PAY BREAKDOWN" />
-      <View style={styles.payCards}>
-        <View style={[styles.payCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
-          <View style={[styles.payCardIcon, { backgroundColor: colors.primary + "14" }]}>
-            <Feather name="dollar-sign" size={18} color={colors.primary} />
-          </View>
-          <View style={styles.payCardContent}>
-            <Text style={[styles.payCardLabel, { color: colors.mutedForeground }]}>BASE PAY</Text>
-            <Text style={[styles.payCardAmount, { color: colors.foreground }]}>
-              ${basePay.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-            </Text>
-            <Text style={[styles.payCardSub, { color: colors.mutedForeground }]}>
-              {profile ? `${profile.rank} / ${profile.yearsOfService}+ yrs` : "Set profile"}
-            </Text>
-          </View>
-        </View>
-        <View style={[styles.payCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
-          <View style={[styles.payCardIcon, { backgroundColor: colors.success + "14" }]}>
-            <Feather name="shopping-bag" size={18} color={colors.success} />
-          </View>
-          <View style={styles.payCardContent}>
-            <Text style={[styles.payCardLabel, { color: colors.mutedForeground }]}>BAS</Text>
-            <Text style={[styles.payCardAmount, { color: colors.foreground }]}>
-              ${bas.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-            </Text>
-            <Text style={[styles.payCardSub, { color: colors.mutedForeground }]}>
-              Basic Allowance for Subsistence
-            </Text>
-          </View>
-        </View>
-      </View>
     </ScrollView>
   );
 }
@@ -263,157 +358,198 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingBottom: 14,
     borderBottomWidth: 1,
   },
-  brandRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  brandHex: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
+  settingsBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
   },
-  brandHexText: {
-    fontSize: 10,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: 0.5,
-  },
-  brandName: {
-    fontSize: 19,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: 2,
+  dateText: {
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 0.3,
   },
   profileBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
   },
-  hero: {
-    padding: 24,
-    paddingTop: 20,
-    borderBottomWidth: 1,
-    position: "relative",
-    overflow: "hidden",
+  accountsSection: {
+    paddingTop: 16,
   },
-  heroAccent: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 2,
-    opacity: 0.4,
-  },
-  heroEyebrow: {
-    fontSize: 9,
-    fontFamily: "Inter_500Medium",
-    letterSpacing: 2.5,
-    textTransform: "uppercase",
-    marginBottom: 10,
-  },
-  balanceRow: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    marginBottom: 6,
-  },
-  balanceNumbers: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-  },
-  balanceDollar: {
-    fontSize: 46,
-    fontFamily: "Inter_700Bold",
-    lineHeight: 50,
-    letterSpacing: -1,
-  },
-  balanceCents: {
-    fontSize: 22,
-    fontFamily: "Inter_400Regular",
-    paddingBottom: 4,
-  },
-  heroDelta: {
-    fontSize: 10,
-    fontFamily: "Inter_500Medium",
-    letterSpacing: 1,
-    marginBottom: 18,
-  },
-  heroDivider: {
-    height: 1,
-    marginBottom: 16,
-  },
-  heroStats: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  heroStat: {
-    flex: 1,
-    alignItems: "center",
-  },
-  heroStatDivider: {
-    width: 1,
-    height: 28,
-  },
-  statLabel: {
-    fontSize: 8,
-    fontFamily: "Inter_600SemiBold",
-    letterSpacing: 2,
-    textTransform: "uppercase",
-    marginBottom: 4,
-  },
-  statVal: {
-    fontSize: 16,
-    fontFamily: "Inter_700Bold",
-  },
-  payStrip: {
-    marginHorizontal: 16,
-    marginTop: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    padding: 14,
-    paddingHorizontal: 16,
+  accountsHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    paddingHorizontal: 16,
+    marginBottom: 10,
   },
-  payLabel: {
-    fontSize: 8,
+  accountsTitle: {
+    fontSize: 11,
     fontFamily: "Inter_600SemiBold",
     letterSpacing: 2,
-    textTransform: "uppercase",
-    marginBottom: 3,
   },
-  payAmount: {
-    fontSize: 18,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: 0.5,
+  accountsCard: {
+    marginHorizontal: 16,
+    borderWidth: 1,
+    overflow: "hidden",
   },
-  setupCard: {
+  accountRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginHorizontal: 16,
-    marginTop: 12,
-    padding: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    gap: 12,
+    flexWrap: "wrap",
+  },
+  accountIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  accountLabel: {
+    flex: 1,
+    fontSize: 15,
+    fontFamily: "Inter_500Medium",
+  },
+  accountAmount: {
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 0.3,
+  },
+  accountDetail: {
+    width: "100%",
+    paddingLeft: 48,
+    paddingTop: 4,
+  },
+  accountDetailText: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    lineHeight: 16,
+  },
+  accountDivider: {
+    height: 1,
+    marginLeft: 64,
+  },
+  syncRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 10,
+    gap: 6,
+  },
+  syncText: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+  },
+  syncSep: {
+    fontSize: 11,
+  },
+  syncLink: {
+    fontSize: 11,
+    fontFamily: "Inter_500Medium",
+    textDecorationLine: "underline",
+  },
+  setupSection: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 8,
+  },
+  setupHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginBottom: 12,
+  },
+  setupHeaderLabel: {
+    fontSize: 10,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 1.5,
+    flexShrink: 0,
+  },
+  progressTrack: {
+    flex: 1,
+    height: 5,
+    borderRadius: 3,
+    overflow: "hidden",
+  },
+  progressFill: {
+    height: "100%",
+    borderRadius: 3,
+  },
+  setupTask: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 14,
+    paddingHorizontal: 14,
     gap: 12,
     borderWidth: 1,
+    borderStyle: "dashed",
+    borderRadius: 10,
+    marginBottom: 6,
   },
-  setupText: {
+  setupTaskIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  setupTaskContent: {
     flex: 1,
+    gap: 2,
   },
-  setupTitle: {
+  setupTaskTitle: {
     fontSize: 14,
     fontFamily: "Inter_600SemiBold",
   },
-  setupDesc: {
+  setupTaskDesc: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",
-    marginTop: 2,
+  },
+  completedHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 12,
+    gap: 10,
+    borderTopWidth: 1,
+    marginTop: 4,
+  },
+  completedCheck: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  completedLabel: {
+    flex: 1,
+    fontSize: 14,
+    fontFamily: "Inter_500Medium",
+  },
+  completedList: {
+    paddingLeft: 38,
+    gap: 8,
+    paddingBottom: 8,
+  },
+  completedRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  completedText: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    textDecorationLine: "line-through",
   },
   actionsGrid: {
     flexDirection: "row",
@@ -442,70 +578,5 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     textTransform: "uppercase",
     textAlign: "center",
-  },
-  expenseCard: {
-    marginHorizontal: 16,
-    borderWidth: 1,
-    overflow: "hidden",
-  },
-  expenseRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    gap: 10,
-  },
-  expenseIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 7,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  expenseName: {
-    flex: 1,
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
-  },
-  expenseAmt: {
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
-  },
-  payCards: {
-    paddingHorizontal: 16,
-    gap: 8,
-  },
-  payCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 14,
-    gap: 14,
-    borderWidth: 1,
-  },
-  payCardIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 11,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  payCardContent: {
-    flex: 1,
-  },
-  payCardLabel: {
-    fontSize: 9,
-    fontFamily: "Inter_600SemiBold",
-    letterSpacing: 2,
-    textTransform: "uppercase",
-    marginBottom: 2,
-  },
-  payCardAmount: {
-    fontSize: 20,
-    fontFamily: "Inter_700Bold",
-  },
-  payCardSub: {
-    fontSize: 11,
-    fontFamily: "Inter_400Regular",
-    marginTop: 2,
   },
 });
