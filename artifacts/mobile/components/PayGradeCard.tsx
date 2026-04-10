@@ -17,9 +17,9 @@ export function PayGradeCard({ title, amount, subtitle, icon, accentColor }: Pay
   const accent = accentColor || colors.primary;
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
-      <View style={[styles.iconContainer, { backgroundColor: accent + "15" }]}>
-        <Feather name={icon} size={20} color={accent} />
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+      <View style={[styles.iconContainer, { backgroundColor: accent + "14" }]}>
+        <Feather name={icon} size={18} color={accent} />
       </View>
       <View style={styles.content}>
         <Text style={[styles.title, { color: colors.mutedForeground }]}>{title}</Text>
@@ -38,18 +38,14 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 16,
+    padding: 14,
     gap: 14,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
+    borderWidth: 1,
   },
   iconContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
+    width: 42,
+    height: 42,
+    borderRadius: 11,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -57,16 +53,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
+    fontSize: 9,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 2,
+    textTransform: "uppercase",
     marginBottom: 2,
   },
   amount: {
-    fontSize: 22,
+    fontSize: 20,
     fontFamily: "Inter_700Bold",
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_400Regular",
     marginTop: 2,
   },

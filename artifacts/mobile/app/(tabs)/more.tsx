@@ -26,23 +26,23 @@ function MenuItem({ icon, label, description, onPress, badge }: MenuItemProps) {
   const colors = useColors();
   return (
     <TouchableOpacity
-      style={[styles.menuItem, { backgroundColor: colors.card, borderRadius: colors.radius }]}
+      style={[styles.menuItem, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <View style={[styles.menuIcon, { backgroundColor: colors.primary + "12" }]}>
-        <Feather name={icon} size={20} color={colors.primary} />
+      <View style={[styles.menuIcon, { backgroundColor: colors.primary + "14" }]}>
+        <Feather name={icon} size={18} color={colors.primary} />
       </View>
       <View style={styles.menuContent}>
         <Text style={[styles.menuLabel, { color: colors.foreground }]}>{label}</Text>
         <Text style={[styles.menuDesc, { color: colors.mutedForeground }]}>{description}</Text>
       </View>
       {badge !== undefined && badge > 0 ? (
-        <View style={[styles.badge, { backgroundColor: colors.accent }]}>
-          <Text style={[styles.badgeText, { color: colors.accentForeground }]}>{badge}</Text>
+        <View style={[styles.badge, { backgroundColor: colors.gold }]}>
+          <Text style={[styles.badgeText, { color: colors.background }]}>{badge}</Text>
         </View>
       ) : null}
-      <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+      <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
     </TouchableOpacity>
   );
 }
@@ -65,7 +65,8 @@ export default function MoreScreen() {
       }}
       showsVerticalScrollIndicator={false}
     >
-      <View style={[styles.header, { paddingTop: Platform.OS === "web" ? 16 : insets.top + 16 }]}>
+      <View style={[styles.header, { borderBottomColor: colors.border, paddingTop: Platform.OS === "web" ? 16 : insets.top + 16 }]}>
+        <Text style={[styles.eyebrow, { color: colors.mutedForeground }]}>MILITARY RESOURCES</Text>
         <Text style={[styles.title, { color: colors.foreground }]}>Tools</Text>
       </View>
 
@@ -120,39 +121,44 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingHorizontal: 20,
-    paddingBottom: 8,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+  },
+  eyebrow: {
+    fontSize: 9,
+    fontFamily: "Inter_500Medium",
+    letterSpacing: 2.5,
+    textTransform: "uppercase",
+    marginBottom: 4,
   },
   title: {
-    fontSize: 24,
+    fontSize: 22,
     fontFamily: "Inter_700Bold",
+    letterSpacing: 0.5,
   },
   section: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingTop: 20,
     gap: 8,
   },
   sectionTitle: {
-    fontSize: 12,
+    fontSize: 9,
     fontFamily: "Inter_600SemiBold",
-    letterSpacing: 1,
+    letterSpacing: 3,
     marginBottom: 4,
   },
   menuItem: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 16,
-    gap: 14,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 2,
-    elevation: 1,
+    padding: 14,
+    gap: 12,
+    borderWidth: 1,
   },
   menuIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
+    width: 38,
+    height: 38,
+    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -161,23 +167,23 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   menuLabel: {
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: "Inter_600SemiBold",
   },
   menuDesc: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_400Regular",
   },
   badge: {
-    minWidth: 22,
-    height: 22,
-    borderRadius: 11,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 6,
   },
   badgeText: {
-    fontSize: 12,
+    fontSize: 10,
     fontFamily: "Inter_700Bold",
   },
 });

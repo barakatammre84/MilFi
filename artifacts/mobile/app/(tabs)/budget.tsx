@@ -52,19 +52,22 @@ export default function BudgetScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { paddingTop: Platform.OS === "web" ? webTopPad + 16 : insets.top + 16 }]}>
+      <View style={[styles.header, { borderBottomColor: colors.border, paddingTop: Platform.OS === "web" ? webTopPad + 16 : insets.top + 16 }]}>
         <View>
+          <Text style={[styles.eyebrow, { color: colors.mutedForeground }]}>EXPENSE TRACKING</Text>
           <Text style={[styles.title, { color: colors.foreground }]}>Budget</Text>
-          <Text style={[styles.totalText, { color: colors.mutedForeground }]}>
-            Total: ${totalExpenses.toFixed(2)}
-          </Text>
         </View>
         <TouchableOpacity
-          style={[styles.addBtn, { backgroundColor: colors.primary, borderRadius: colors.radius }]}
+          style={[styles.addBtn, { backgroundColor: colors.gold, borderRadius: colors.radius }]}
           onPress={() => setShowAddModal(true)}
         >
-          <Feather name="plus" size={20} color={colors.primaryForeground} />
+          <Feather name="plus" size={18} color={colors.background} />
         </TouchableOpacity>
+      </View>
+
+      <View style={[styles.totalStrip, { backgroundColor: colors.goldFaint, borderColor: colors.gold + "2E" }]}>
+        <Text style={[styles.totalLabel, { color: colors.mutedForeground }]}>TOTAL EXPENSES</Text>
+        <Text style={[styles.totalAmount, { color: colors.gold }]}>${totalExpenses.toFixed(2)}</Text>
       </View>
 
       <View style={styles.tabs}>
@@ -74,8 +77,8 @@ export default function BudgetScreen() {
             style={[
               styles.tab,
               {
-                backgroundColor: view === tab ? colors.primary : colors.secondary,
-                borderRadius: colors.radius,
+                backgroundColor: view === tab ? colors.gold : colors.secondary,
+                borderRadius: 6,
               },
             ]}
             onPress={() => setView(tab)}
@@ -84,21 +87,21 @@ export default function BudgetScreen() {
               style={[
                 styles.tabText,
                 {
-                  color: view === tab ? colors.primaryForeground : colors.secondaryForeground,
+                  color: view === tab ? colors.background : colors.mutedForeground,
                 },
               ]}
             >
-              {tab === "categories" ? "By Category" : "Recent"}
+              {tab === "categories" ? "BY CATEGORY" : "RECENT"}
             </Text>
           </TouchableOpacity>
         ))}
       </View>
 
       {view === "categories" ? (
-        <View style={[styles.catList, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
+        <View style={[styles.catList, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
           {categoryTotals.length === 0 ? (
             <View style={styles.empty}>
-              <Feather name="inbox" size={40} color={colors.mutedForeground} />
+              <Feather name="inbox" size={36} color={colors.mutedForeground} />
               <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
                 No expenses yet. Tap + to add one.
               </Text>
@@ -123,7 +126,7 @@ export default function BudgetScreen() {
           contentContainerStyle={styles.recentList}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Feather name="inbox" size={40} color={colors.mutedForeground} />
+              <Feather name="inbox" size={36} color={colors.mutedForeground} />
               <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
                 No expenses recorded yet.
               </Text>
@@ -133,12 +136,12 @@ export default function BudgetScreen() {
             const cat = BUDGET_CATEGORIES.find((c) => c.id === item.category);
             return (
               <TouchableOpacity
-                style={[styles.expenseRow, { backgroundColor: colors.card, borderRadius: colors.radius }]}
+                style={[styles.expenseRow, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
                 onLongPress={() => handleDelete(item.id, item.label)}
                 activeOpacity={0.7}
               >
-                <View style={[styles.expIcon, { backgroundColor: colors.primary + "12" }]}>
-                  <Feather name={cat?.icon || "more-horizontal"} size={16} color={colors.primary} />
+                <View style={[styles.expIcon, { backgroundColor: colors.primary + "14" }]}>
+                  <Feather name={cat?.icon || "more-horizontal"} size={14} color={colors.primary} />
                 </View>
                 <View style={styles.expInfo}>
                   <Text style={[styles.expLabel, { color: colors.foreground }]}>{item.label}</Text>
@@ -147,7 +150,7 @@ export default function BudgetScreen() {
                     {item.isRecurring ? " (recurring)" : ""}
                   </Text>
                 </View>
-                <Text style={[styles.expAmount, { color: colors.foreground }]}>
+                <Text style={[styles.expAmount, { color: colors.destructive }]}>
                   -${item.amount.toFixed(2)}
                 </Text>
               </TouchableOpacity>
@@ -173,44 +176,71 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingBottom: 12,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+  },
+  eyebrow: {
+    fontSize: 9,
+    fontFamily: "Inter_500Medium",
+    letterSpacing: 2.5,
+    textTransform: "uppercase",
+    marginBottom: 4,
   },
   title: {
-    fontSize: 24,
+    fontSize: 22,
     fontFamily: "Inter_700Bold",
-  },
-  totalText: {
-    fontSize: 14,
-    fontFamily: "Inter_500Medium",
-    marginTop: 2,
+    letterSpacing: 0.5,
   },
   addBtn: {
-    width: 44,
-    height: 44,
+    width: 40,
+    height: 40,
     alignItems: "center",
     justifyContent: "center",
   },
+  totalStrip: {
+    marginHorizontal: 16,
+    marginTop: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    padding: 14,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  totalLabel: {
+    fontSize: 8,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 2,
+  },
+  totalAmount: {
+    fontSize: 18,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 0.5,
+  },
   tabs: {
     flexDirection: "row",
-    paddingHorizontal: 20,
-    gap: 10,
-    marginBottom: 16,
+    paddingHorizontal: 16,
+    gap: 8,
+    marginTop: 14,
+    marginBottom: 14,
   },
   tab: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
   },
   tabText: {
-    fontSize: 14,
+    fontSize: 9,
     fontFamily: "Inter_600SemiBold",
+    letterSpacing: 1.5,
   },
   catList: {
-    marginHorizontal: 20,
+    marginHorizontal: 16,
+    borderWidth: 1,
     overflow: "hidden",
   },
   recentList: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     gap: 8,
     paddingBottom: 100,
   },
@@ -221,7 +251,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   emptyText: {
-    fontSize: 14,
+    fontSize: 13,
     fontFamily: "Inter_500Medium",
     textAlign: "center",
   },
@@ -230,16 +260,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 14,
     gap: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 2,
-    elevation: 1,
+    borderWidth: 1,
   },
   expIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: 32,
+    height: 32,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -248,15 +274,15 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   expLabel: {
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: "Inter_500Medium",
   },
   expCat: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_400Regular",
   },
   expAmount: {
-    fontSize: 16,
+    fontSize: 15,
     fontFamily: "Inter_600SemiBold",
   },
 });

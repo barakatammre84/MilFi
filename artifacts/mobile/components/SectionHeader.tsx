@@ -14,10 +14,10 @@ export function SectionHeader({ title, actionLabel, onAction }: SectionHeaderPro
 
   return (
     <View style={styles.container}>
-      <Text style={[styles.title, { color: colors.foreground }]}>{title}</Text>
+      <Text style={[styles.title, { color: colors.mutedForeground }]}>{title}</Text>
       {actionLabel && onAction ? (
         <TouchableOpacity onPress={onAction}>
-          <Text style={[styles.action, { color: colors.primary }]}>{actionLabel}</Text>
+          <Text style={[styles.action, { color: colors.gold }]}>{actionLabel}</Text>
         </TouchableOpacity>
       ) : null}
     </View>
@@ -29,16 +29,19 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingTop: 24,
-    paddingBottom: 12,
+    paddingHorizontal: 16,
+    paddingTop: 22,
+    paddingBottom: 10,
   },
   title: {
-    fontSize: 18,
-    fontFamily: "Inter_700Bold",
+    fontSize: 10,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 3,
+    textTransform: "uppercase",
   },
   action: {
-    fontSize: 14,
+    fontSize: 10,
     fontFamily: "Inter_500Medium",
+    letterSpacing: 1,
   },
 });

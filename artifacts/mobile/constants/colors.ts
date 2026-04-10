@@ -1,25 +1,28 @@
 const colors = {
   light: {
-    text: "#0B1A2E",
-    tint: "#1B5E8A",
+    text: "#1A1A14",
+    tint: "#B8963A",
 
-    background: "#F5F7FA",
-    foreground: "#0B1A2E",
+    background: "#FAF8F4",
+    foreground: "#1A1A14",
 
     card: "#FFFFFF",
-    cardForeground: "#0B1A2E",
+    cardForeground: "#1A1A14",
 
-    primary: "#1B5E8A",
+    surface: "#F2EFE8",
+    surfaceUp: "#EAE6DD",
+
+    primary: "#B8963A",
     primaryForeground: "#FFFFFF",
 
-    secondary: "#E8EDF2",
-    secondaryForeground: "#1A2B40",
+    secondary: "#EDE8DE",
+    secondaryForeground: "#3D3A32",
 
-    muted: "#E8EDF2",
-    mutedForeground: "#6B7C8F",
+    muted: "#EDE8DE",
+    mutedForeground: "#7A7568",
 
-    accent: "#C9942E",
-    accentForeground: "#FFFFFF",
+    accent: "#C9A84C",
+    accentForeground: "#1A1A14",
 
     destructive: "#C0392B",
     destructiveForeground: "#FFFFFF",
@@ -27,49 +30,66 @@ const colors = {
     success: "#27AE60",
     successForeground: "#FFFFFF",
 
-    border: "#D1D9E0",
-    input: "#D1D9E0",
+    border: "rgba(26,26,20,0.10)",
+    borderHi: "rgba(26,26,20,0.18)",
+    input: "#DDD8CE",
 
     warning: "#E67E22",
     warningForeground: "#FFFFFF",
+
+    gold: "#D4AF37",
+    goldFaint: "rgba(212,175,55,0.08)",
+    tan: "#8B6E4E",
+    tanFaint: "rgba(139,110,78,0.06)",
+    redFaint: "rgba(192,57,43,0.06)",
   },
 
   dark: {
-    text: "#E8EDF2",
-    tint: "#4A9CC9",
+    text: "#EDE8DE",
+    tint: "#D4AF37",
 
-    background: "#0B1A2E",
-    foreground: "#E8EDF2",
+    background: "#0F1109",
+    foreground: "#EDE8DE",
 
-    card: "#132B45",
-    cardForeground: "#E8EDF2",
+    card: "#181A13",
+    cardForeground: "#EDE8DE",
 
-    primary: "#4A9CC9",
-    primaryForeground: "#FFFFFF",
+    surface: "#181A13",
+    surfaceUp: "#1F2218",
 
-    secondary: "#1A2B40",
-    secondaryForeground: "#C8D6E5",
+    primary: "#D4AF37",
+    primaryForeground: "#0F1109",
 
-    muted: "#1A2B40",
-    mutedForeground: "#8899AA",
+    secondary: "#1F2218",
+    secondaryForeground: "#C8A97E",
 
-    accent: "#D4A843",
-    accentForeground: "#0B1A2E",
+    muted: "#1F2218",
+    mutedForeground: "#7A7568",
+
+    accent: "#C8A97E",
+    accentForeground: "#0F1109",
 
     destructive: "#E74C3C",
     destructiveForeground: "#FFFFFF",
 
     success: "#2ECC71",
-    successForeground: "#FFFFFF",
+    successForeground: "#0F1109",
 
-    border: "#1E3550",
-    input: "#1E3550",
+    border: "rgba(200,169,126,0.14)",
+    borderHi: "rgba(200,169,126,0.32)",
+    input: "rgba(200,169,126,0.14)",
 
     warning: "#F39C12",
-    warningForeground: "#0B1A2E",
+    warningForeground: "#0F1109",
+
+    gold: "#D4AF37",
+    goldFaint: "rgba(212,175,55,0.10)",
+    tan: "#C8A97E",
+    tanFaint: "rgba(200,169,126,0.08)",
+    redFaint: "rgba(231,76,60,0.10)",
   },
 
-  radius: 12,
+  radius: 10,
 };
 
 export default colors;

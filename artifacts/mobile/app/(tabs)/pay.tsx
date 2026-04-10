@@ -50,11 +50,9 @@ export default function PayCalculatorScreen() {
       }}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.headerArea}>
+      <View style={[styles.headerArea, { borderBottomColor: colors.border, paddingTop: Platform.OS === "web" ? 16 : insets.top + 16 }]}>
+        <Text style={[styles.eyebrow, { color: colors.mutedForeground }]}>2024 MILITARY PAY TABLES</Text>
         <Text style={[styles.title, { color: colors.foreground }]}>Pay Calculator</Text>
-        <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          2024 Military Pay Tables
-        </Text>
       </View>
 
       <View style={styles.controls}>
@@ -79,7 +77,7 @@ export default function PayCalculatorScreen() {
           <View
             style={[
               styles.toggle,
-              { backgroundColor: hasDep ? colors.primary : colors.muted },
+              { backgroundColor: hasDep ? colors.gold : colors.muted },
             ]}
           >
             <View
@@ -95,14 +93,15 @@ export default function PayCalculatorScreen() {
         </TouchableOpacity>
       </View>
 
-      <View style={[styles.totalCard, { backgroundColor: colors.accent, borderRadius: colors.radius * 1.5 }]}>
-        <Text style={[styles.totalLabel, { color: colors.accentForeground + "CC" }]}>
-          Total Monthly Pay
+      <View style={[styles.totalCard, { backgroundColor: colors.surfaceUp, borderColor: colors.gold + "40", borderRadius: colors.radius }]}>
+        <View style={[styles.totalAccent, { backgroundColor: colors.gold }]} />
+        <Text style={[styles.totalLabel, { color: colors.mutedForeground }]}>
+          TOTAL MONTHLY PAY
         </Text>
-        <Text style={[styles.totalAmount, { color: colors.accentForeground }]}>
+        <Text style={[styles.totalAmount, { color: colors.gold }]}>
           ${totalMonthly.toLocaleString("en-US", { minimumFractionDigits: 2 })}
         </Text>
-        <Text style={[styles.totalAnnual, { color: colors.accentForeground + "99" }]}>
+        <Text style={[styles.totalAnnual, { color: colors.mutedForeground }]}>
           ${totalAnnual.toLocaleString("en-US", { minimumFractionDigits: 2 })} / year
         </Text>
       </View>
@@ -123,8 +122,8 @@ export default function PayCalculatorScreen() {
         />
       </View>
 
-      <View style={[styles.infoCard, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
-        <Text style={[styles.infoTitle, { color: colors.foreground }]}>About Military Pay</Text>
+      <View style={[styles.infoCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+        <Text style={[styles.infoEyebrow, { color: colors.mutedForeground }]}>ABOUT MILITARY PAY</Text>
         <Text style={[styles.infoText, { color: colors.mutedForeground }]}>
           Base pay is determined by rank and years of service. BAS (Basic Allowance for Subsistence) helps offset the cost of meals. BAH (Basic Allowance for Housing) varies by location and dependency status. Use the BAH Lookup tool for location-specific rates.
         </Text>
@@ -138,21 +137,24 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerArea: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 8,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+  },
+  eyebrow: {
+    fontSize: 9,
+    fontFamily: "Inter_500Medium",
+    letterSpacing: 2.5,
+    textTransform: "uppercase",
+    marginBottom: 6,
   },
   title: {
-    fontSize: 24,
+    fontSize: 22,
     fontFamily: "Inter_700Bold",
-  },
-  subtitle: {
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
-    marginTop: 4,
+    letterSpacing: 0.5,
   },
   controls: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     gap: 14,
     paddingVertical: 16,
   },
@@ -178,39 +180,55 @@ const styles = StyleSheet.create({
     borderRadius: 11,
   },
   totalCard: {
-    marginHorizontal: 20,
+    marginHorizontal: 16,
     padding: 24,
     alignItems: "center",
     gap: 4,
+    borderWidth: 1,
+    overflow: "hidden",
+    position: "relative",
+  },
+  totalAccent: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 2,
+    opacity: 0.6,
   },
   totalLabel: {
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
+    fontSize: 9,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 2.5,
   },
   totalAmount: {
-    fontSize: 36,
+    fontSize: 38,
     fontFamily: "Inter_700Bold",
+    letterSpacing: -0.5,
   },
   totalAnnual: {
-    fontSize: 14,
+    fontSize: 12,
     fontFamily: "Inter_400Regular",
+    letterSpacing: 0.5,
   },
   breakdown: {
-    padding: 20,
-    gap: 10,
-  },
-  infoCard: {
-    marginHorizontal: 20,
-    padding: 20,
+    padding: 16,
     gap: 8,
   },
-  infoTitle: {
-    fontSize: 16,
+  infoCard: {
+    marginHorizontal: 16,
+    padding: 18,
+    gap: 8,
+    borderWidth: 1,
+  },
+  infoEyebrow: {
+    fontSize: 9,
     fontFamily: "Inter_600SemiBold",
+    letterSpacing: 2,
   },
   infoText: {
-    fontSize: 14,
+    fontSize: 13,
     fontFamily: "Inter_400Regular",
-    lineHeight: 22,
+    lineHeight: 20,
   },
 });
