@@ -67,6 +67,17 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
+            urlPattern: /\/api\/pay\/tables$/,
+            handler: "StaleWhileRevalidate",
+            options: {
+              cacheName: "pay-tables-cache",
+              expiration: {
+                maxEntries: 1,
+                maxAgeSeconds: 60 * 60 * 24 * 7,
+              },
+            },
+          },
+          {
             urlPattern: /\/api\/pay\/grades$/,
             handler: "StaleWhileRevalidate",
             options: {

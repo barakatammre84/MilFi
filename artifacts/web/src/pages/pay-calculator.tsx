@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -16,7 +16,7 @@ import {
   getListSavedCalculationsQueryKey,
 } from "@workspace/api-client-react";
 import { useOnlineStatus } from "@/hooks/use-online-status";
-import { offlineCalculatePay } from "@/lib/offline-calculator";
+import { offlineCalculatePay, isOfflineError, prefetchMilitaryData, type OfflinePayResult } from "@/lib/offline-calculator";
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
@@ -35,12 +35,14 @@ export function PayCalculatorPage() {
   const [yearsOfService, setYearsOfService] = useState(4);
   const [dependencyStatus, setDependencyStatus] = useState("");
   const [zipCode, setZipCode] = useState("");
-  const [offlineResult, setOfflineResult] = useState<ReturnType<typeof offlineCalculatePay>>(null);
+  const [offlineResult, setOfflineResult] = useState<OfflinePayResult | null>(null);
   const [isOfflineCalc, setIsOfflineCalc] = useState(false);
+
+  useEffect(() => { prefetchMilitaryData(); }, []);
 
   const result = isOfflineCalc ? offlineResult : calculatePay.data;
 
-  const handleCalculate = () => {
+  const handleCalculate = async () => {
     if (!payGrade || !dependencyStatus) {
       toast({ title: "Missing fields", description: "Please select pay grade and dependency status.", variant: "destructive" });
       return;
@@ -54,15 +56,15 @@ export function PayCalculatorPage() {
     };
 
     if (!isOnline) {
-      const localResult = offlineCalculatePay(params);
-      if (localResult) {
-        setOfflineResult(localResult);
-        setIsOfflineCalc(true);
-        toast({ title: "Offline mode", description: "Calculated using cached data. Some rates may be limited." });
-      } else {
+      const localResult = await offlineCalculatePay(params);
+      if (isOfflineError(localResult)) {
         setOfflineResult(null);
         setIsOfflineCalc(false);
-        toast({ title: "Offline error", description: "Could not calculate offline for this pay grade.", variant: "destructive" });
+        toast({ title: "Offline error", description: localResult.error, variant: "destructive" });
+      } else {
+        setOfflineResult(localResult);
+        setIsOfflineCalc(true);
+        toast({ title: "Offline mode", description: "Calculated using cached data." });
       }
       return;
     }

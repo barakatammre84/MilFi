@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -16,7 +16,7 @@ import {
   getListSavedCalculationsQueryKey,
 } from "@workspace/api-client-react";
 import { useOnlineStatus } from "@/hooks/use-online-status";
-import { offlineLookupBah } from "@/lib/offline-calculator";
+import { offlineLookupBah, isOfflineError, prefetchMilitaryData, type OfflineBahResult } from "@/lib/offline-calculator";
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
@@ -34,12 +34,14 @@ export function BahLookupPage() {
   const [zipCode, setZipCode] = useState("");
   const [payGrade, setPayGrade] = useState("");
   const [withDependents, setWithDependents] = useState(false);
-  const [offlineResult, setOfflineResult] = useState<ReturnType<typeof offlineLookupBah>>(null);
+  const [offlineResult, setOfflineResult] = useState<OfflineBahResult | null>(null);
   const [isOfflineCalc, setIsOfflineCalc] = useState(false);
+
+  useEffect(() => { prefetchMilitaryData(); }, []);
 
   const result = isOfflineCalc ? offlineResult : lookupBah.data;
 
-  const handleLookup = () => {
+  const handleLookup = async () => {
     if (!zipCode || !payGrade) {
       toast({ title: "Missing fields", description: "Please select a station and pay grade.", variant: "destructive" });
       return;
@@ -48,15 +50,15 @@ export function BahLookupPage() {
     const params = { zipCode, payGrade, withDependents };
 
     if (!isOnline) {
-      const localResult = offlineLookupBah(params);
-      if (localResult) {
-        setOfflineResult(localResult);
-        setIsOfflineCalc(true);
-        toast({ title: "Offline mode", description: "Looked up using cached data. Some stations may be unavailable." });
-      } else {
+      const localResult = await offlineLookupBah(params);
+      if (isOfflineError(localResult)) {
         setOfflineResult(null);
         setIsOfflineCalc(false);
-        toast({ title: "Offline error", description: "No cached rate for this station/grade combination.", variant: "destructive" });
+        toast({ title: "Offline error", description: localResult.error, variant: "destructive" });
+      } else {
+        setOfflineResult(localResult);
+        setIsOfflineCalc(true);
+        toast({ title: "Offline mode", description: "Looked up using cached data." });
       }
       return;
     }

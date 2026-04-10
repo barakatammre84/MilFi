@@ -6,6 +6,10 @@ import {
 } from "@workspace/api-zod";
 import {
   PAY_GRADES,
+  BASE_PAY_TABLE,
+  BAH_RATES,
+  BAS_RATES,
+  STATIONS,
   getBasePay,
   getBahRate,
   getBasRate,
@@ -16,6 +20,15 @@ const router: IRouter = Router();
 
 router.get("/pay/grades", async (_req, res): Promise<void> => {
   res.json(ListPayGradesResponse.parse(PAY_GRADES));
+});
+
+router.get("/pay/tables", async (_req, res): Promise<void> => {
+  res.json({
+    basePayTable: BASE_PAY_TABLE,
+    bahRates: BAH_RATES,
+    basRates: BAS_RATES,
+    stations: STATIONS,
+  });
 });
 
 router.post("/pay/calculate", async (req, res): Promise<void> => {
