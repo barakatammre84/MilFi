@@ -39,7 +39,7 @@ The project is built as a pnpm workspace monorepo, organizing `web`, `api-server
 - **Theming (Mobile)**: `ThemeProvider` with system/light/dark modes and AsyncStorage persistence.
 
 ### Core Features
-- **Web App**: Landing page with onboarding and testimonials, Pay Calculator (2026 DFAS tables), BAH Lookup (30 installations), User Dashboard (profile, saved calculations, Pro features), Pricing page, and Clerk-based authentication. Advanced features include a military-specific DTI Calculator, Allotment Auditor, and Stripe subscription management.
+- **Web App**: Landing page with onboarding and testimonials, Pay Calculator (2026 DFAS tables), BAH Lookup (30 installations), User Dashboard (profile, saved calculations, Pro features), Pricing page, and Clerk-based authentication. Advanced features include a military-specific DTI Calculator, Allotment Auditor, Stripe subscription management, and a 5-screen interactive SCRA Rate Protection Calculator (eligibility, loan entry, results with animated counters, document generation with claim letters/call scripts/NCO reports, and action tracker).
 - **Mobile App**: Dashboard, Pay Calculator, BAH/BAS Lookup, Budget/Subscription Trackers, LES Guide, SCRA/MLA Info, DTI Calculator with color-coded risk assessment, Allotment Auditor with optimization tips, and customizable theme settings.
 - **Spouse & Household System**: Role selection (Service Member/Spouse), household linking via invite codes, spouse onboarding flow, combined household dashboard, deployment manager, and dedicated spouse tools (Career Income Planner, MSRRA Tax Reference, Professional License Tracker). This system includes a "Family Pro" tier.
 
