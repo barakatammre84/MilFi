@@ -173,11 +173,11 @@ export default function DashboardScreen() {
           { label: "Pay Calc", icon: "dollar-sign" as const, route: "/(tabs)/pay" },
           { label: "Budget", icon: "pie-chart" as const, route: "/(tabs)/budget" },
           { label: "BAH", icon: "map-pin" as const, route: "/bah-lookup" },
+          { label: "DTI", icon: "percent" as const, route: "/dti-calculator" },
           { label: "LES", icon: "file-text" as const, route: "/les-guide" },
-          { label: "SCRA", icon: "shield" as const, route: "/scra-info" },
+          { label: "Allotments", icon: "list" as const, route: "/allotments" },
           { label: "Subs", icon: "repeat" as const, route: "/subscriptions" },
-          { label: "Benefits", icon: "award" as const, route: "/(tabs)/more" },
-          { label: "Profile", icon: "user" as const, route: "/profile" },
+          { label: "Settings", icon: "settings" as const, route: "/settings" },
         ].map((action) => (
           <TouchableOpacity
             key={action.label}

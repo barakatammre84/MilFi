@@ -53,15 +53,18 @@ export default function BAHLookupScreen() {
       }}
       showsVerticalScrollIndicator={false}
     >
-      <View style={[styles.header, { paddingTop: Platform.OS === "web" ? 16 : insets.top + 16 }]}>
+      <View style={[styles.header, { borderBottomColor: colors.border, paddingTop: Platform.OS === "web" ? 16 : insets.top + 16 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <Feather name="arrow-left" size={22} color={colors.foreground} />
         </TouchableOpacity>
-        <Text style={[styles.title, { color: colors.foreground }]}>BAH Lookup</Text>
+        <View style={styles.headerCenter}>
+          <Text style={[styles.eyebrow, { color: colors.mutedForeground }]}>HOUSING ALLOWANCE</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>BAH Lookup</Text>
+        </View>
         <View style={styles.spacer} />
       </View>
 
-      <View style={[styles.card, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
+      <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
         <PickerSelect
           label="Duty Station"
           value={location}
@@ -131,7 +134,7 @@ export default function BAHLookupScreen() {
         </View>
       )}
 
-      <View style={[styles.infoCard, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
+      <View style={[styles.infoCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
         <Text style={[styles.infoTitle, { color: colors.foreground }]}>About BAH</Text>
         <Text style={[styles.infoText, { color: colors.mutedForeground }]}>
           Basic Allowance for Housing (BAH) is a U.S. military benefit that offsets housing costs for service members. Rates are based on local civilian housing costs, pay grade, and dependency status. BAH is non-taxable income.
@@ -148,8 +151,9 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
     gap: 12,
   },
   backBtn: {
@@ -158,19 +162,30 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  title: {
+  headerCenter: {
     flex: 1,
-    fontSize: 20,
+  },
+  eyebrow: {
+    fontSize: 9,
+    fontFamily: "Inter_500Medium",
+    letterSpacing: 2.5,
+    textTransform: "uppercase",
+    marginBottom: 2,
+  },
+  title: {
+    fontSize: 22,
     fontFamily: "Inter_700Bold",
-    textAlign: "center",
+    letterSpacing: 0.5,
   },
   spacer: {
     width: 40,
   },
   card: {
-    marginHorizontal: 20,
-    padding: 20,
+    marginHorizontal: 16,
+    marginTop: 16,
+    padding: 18,
     gap: 18,
+    borderWidth: 1,
   },
   depToggle: {
     flexDirection: "row",
@@ -209,9 +224,10 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   infoCard: {
-    marginHorizontal: 20,
-    padding: 20,
+    marginHorizontal: 16,
+    padding: 16,
     gap: 8,
+    borderWidth: 1,
   },
   infoTitle: {
     fontSize: 16,

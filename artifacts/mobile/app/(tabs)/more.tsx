@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useBudget } from "@/context/BudgetContext";
+import { useTheme } from "@/context/ThemeContext";
 import { useColors } from "@/hooks/useColors";
 
 interface MenuItemProps {
@@ -20,18 +21,20 @@ interface MenuItemProps {
   description: string;
   onPress: () => void;
   badge?: number;
+  accentColor?: string;
 }
 
-function MenuItem({ icon, label, description, onPress, badge }: MenuItemProps) {
+function MenuItem({ icon, label, description, onPress, badge, accentColor }: MenuItemProps) {
   const colors = useColors();
+  const iconColor = accentColor || colors.primary;
   return (
     <TouchableOpacity
       style={[styles.menuItem, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <View style={[styles.menuIcon, { backgroundColor: colors.primary + "14" }]}>
-        <Feather name={icon} size={18} color={colors.primary} />
+      <View style={[styles.menuIcon, { backgroundColor: iconColor + "14" }]}>
+        <Feather name={icon} size={18} color={iconColor} />
       </View>
       <View style={styles.menuContent}>
         <Text style={[styles.menuLabel, { color: colors.foreground }]}>{label}</Text>
@@ -52,6 +55,7 @@ export default function MoreScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { subscriptions } = useBudget();
+  const { resolvedScheme } = useTheme();
 
   const activeSubs = subscriptions.filter((s) => s.isActive).length;
   const webTopPad = Platform.OS === "web" ? 67 : 0;
@@ -71,7 +75,14 @@ export default function MoreScreen() {
       </View>
 
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>ALLOWANCES</Text>
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>CALCULATORS</Text>
+        <MenuItem
+          icon="percent"
+          label="DTI Calculator"
+          description="Debt-to-Income ratio analysis"
+          onPress={() => router.push("/dti-calculator")}
+          accentColor={colors.gold}
+        />
         <MenuItem
           icon="map-pin"
           label="BAH Lookup"
@@ -89,6 +100,12 @@ export default function MoreScreen() {
           onPress={() => router.push("/subscriptions")}
           badge={activeSubs}
         />
+        <MenuItem
+          icon="list"
+          label="Allotment Auditor"
+          description="Review and optimize LES allotments"
+          onPress={() => router.push("/allotments")}
+        />
       </View>
 
       <View style={styles.section}>
@@ -105,11 +122,22 @@ export default function MoreScreen() {
           description="Service member protections & benefits"
           onPress={() => router.push("/scra-info")}
         />
+      </View>
+
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>APP</Text>
         <MenuItem
           icon="user"
           label="Profile"
           description="Update rank, location, and preferences"
           onPress={() => router.push("/profile")}
+        />
+        <MenuItem
+          icon={resolvedScheme === "dark" ? "moon" : "sun"}
+          label="Settings"
+          description="Appearance, theme, and preferences"
+          onPress={() => router.push("/settings")}
+          accentColor={colors.gold}
         />
       </View>
     </ScrollView>

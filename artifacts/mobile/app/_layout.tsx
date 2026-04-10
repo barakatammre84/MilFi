@@ -15,6 +15,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { BudgetProvider } from "@/context/BudgetContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -29,6 +30,9 @@ function RootLayoutNav() {
       <Stack.Screen name="subscriptions" options={{ headerShown: false }} />
       <Stack.Screen name="les-guide" options={{ headerShown: false }} />
       <Stack.Screen name="scra-info" options={{ headerShown: false }} />
+      <Stack.Screen name="settings" options={{ headerShown: false }} />
+      <Stack.Screen name="dti-calculator" options={{ headerShown: false }} />
+      <Stack.Screen name="allotments" options={{ headerShown: false }} />
     </Stack>
   );
 }
@@ -53,13 +57,15 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
-          <BudgetProvider>
-            <GestureHandlerRootView>
-              <KeyboardProvider>
-                <RootLayoutNav />
-              </KeyboardProvider>
-            </GestureHandlerRootView>
-          </BudgetProvider>
+          <ThemeProvider>
+            <BudgetProvider>
+              <GestureHandlerRootView>
+                <KeyboardProvider>
+                  <RootLayoutNav />
+                </KeyboardProvider>
+              </GestureHandlerRootView>
+            </BudgetProvider>
+          </ThemeProvider>
         </QueryClientProvider>
       </ErrorBoundary>
     </SafeAreaProvider>

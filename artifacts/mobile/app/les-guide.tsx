@@ -90,15 +90,18 @@ export default function LESGuideScreen() {
       }}
       showsVerticalScrollIndicator={false}
     >
-      <View style={[styles.header, { paddingTop: Platform.OS === "web" ? 16 : insets.top + 16 }]}>
+      <View style={[styles.header, { borderBottomColor: colors.border, paddingTop: Platform.OS === "web" ? 16 : insets.top + 16 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <Feather name="arrow-left" size={22} color={colors.foreground} />
         </TouchableOpacity>
-        <Text style={[styles.title, { color: colors.foreground }]}>LES Guide</Text>
+        <View style={styles.headerCenter}>
+          <Text style={[styles.eyebrow, { color: colors.mutedForeground }]}>PAY REFERENCE</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>LES Guide</Text>
+        </View>
         <View style={styles.spacer} />
       </View>
 
-      <View style={[styles.introCard, { backgroundColor: colors.primary + "10", borderRadius: colors.radius }]}>
+      <View style={[styles.introCard, { backgroundColor: colors.goldFaint, borderColor: colors.gold + "20", borderRadius: colors.radius }]}>
         <Feather name="info" size={18} color={colors.primary} />
         <Text style={[styles.introText, { color: colors.foreground }]}>
           Your Leave and Earnings Statement (LES) is your military paycheck stub. Understanding each section helps you manage your finances effectively.
@@ -110,7 +113,7 @@ export default function LESGuideScreen() {
         return (
           <View key={section.title} style={styles.section}>
             <TouchableOpacity
-              style={[styles.sectionHeader, { backgroundColor: colors.card, borderRadius: colors.radius }]}
+              style={[styles.sectionHeader, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
               onPress={() => setExpanded(isExpanded ? null : section.title)}
               activeOpacity={0.7}
             >
@@ -125,7 +128,7 @@ export default function LESGuideScreen() {
               />
             </TouchableOpacity>
             {isExpanded ? (
-              <View style={[styles.sectionContent, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
+              <View style={[styles.sectionContent, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
                 {section.items.map((item, idx) => (
                   <View
                     key={item.label}
@@ -159,8 +162,9 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingBottom: 16,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
     gap: 12,
   },
   backBtn: {
@@ -169,22 +173,33 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  title: {
+  headerCenter: {
     flex: 1,
-    fontSize: 20,
+  },
+  eyebrow: {
+    fontSize: 9,
+    fontFamily: "Inter_500Medium",
+    letterSpacing: 2.5,
+    textTransform: "uppercase",
+    marginBottom: 2,
+  },
+  title: {
+    fontSize: 22,
     fontFamily: "Inter_700Bold",
-    textAlign: "center",
+    letterSpacing: 0.5,
   },
   spacer: {
     width: 40,
   },
   introCard: {
     flexDirection: "row",
-    marginHorizontal: 20,
-    padding: 16,
+    marginHorizontal: 16,
+    marginTop: 16,
+    padding: 14,
     gap: 12,
     alignItems: "flex-start",
     marginBottom: 8,
+    borderWidth: 1,
   },
   introText: {
     flex: 1,
@@ -202,11 +217,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 16,
     gap: 12,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 2,
-    elevation: 1,
+    borderWidth: 1,
   },
   sectionIcon: {
     width: 36,
@@ -223,6 +234,7 @@ const styles = StyleSheet.create({
   sectionContent: {
     marginTop: 4,
     overflow: "hidden",
+    borderWidth: 1,
   },
   lesItem: {
     padding: 16,

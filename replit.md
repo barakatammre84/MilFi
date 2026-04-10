@@ -50,6 +50,9 @@ Built in a pnpm workspace monorepo.
 ## Mobile App Features
 
 - Dashboard, Pay Calculator, BAH/BAS Lookup, Budget Tracker, Subscription Tracker, LES Guide, SCRA/MLA Info, Profile
+- DTI Calculator — Debt-to-Income ratio analysis with color-coded ratings (Excellent/Good/Caution/High Risk) and VA loan guidelines
+- Allotment Auditor — Manual LES allotment entry (up to 6 rows) with type cycling (savings/loan/insurance/other) and optimization tips
+- Settings — Manual dark/light/system theme toggle with AsyncStorage persistence, profile shortcut, app branding/version info
 
 ### Mobile Theme (Tactical Military Aesthetic)
 
@@ -57,7 +60,10 @@ Built in a pnpm workspace monorepo.
 - **Light Mode**: Warm cream `#FAF8F4` bg, `#F2EFE8` surface, gold `#B8963A` primary, tan `#8B6E4E`, muted `#7A7568`
 - **Typography**: Inter (all weights), uppercase tracked section labels (letterSpacing 2-3, fontSize 9-10), big-number hero balance
 - **Layout**: Top bar with MilFi brand hex + profile button, hero balance with eye toggle, pay strip, 8-cell quick actions grid, bordered cards with thin `border` instead of drop shadows
+- **Theme System**: `ThemeProvider` in `context/ThemeContext.tsx` wraps the app — supports system/light/dark modes with AsyncStorage persistence. `useColors()` reads from `useTheme().resolvedScheme`
 - **Colors hook**: `useColors()` from `@/hooks/useColors` returns palette + `gold`, `goldFaint`, `tan`, `tanFaint`, `redFaint`, `surface`, `surfaceUp`, `borderHi`
+- **Header Pattern**: All sub-screens use consistent eyebrow (small uppercase label) + bold title headers with back navigation and bottom border
+- **More Tab**: Organized into sections — Calculators, Tracking, Resources, App — with icon, label, description per item
 
 ## Project Structure
 

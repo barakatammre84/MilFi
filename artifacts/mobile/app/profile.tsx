@@ -66,15 +66,30 @@ export default function ProfileScreen() {
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
-      <View style={[styles.header, { paddingTop: Platform.OS === "web" ? 16 : insets.top + 16 }]}>
+      <View style={[styles.header, { borderBottomColor: colors.border, paddingTop: Platform.OS === "web" ? 16 : insets.top + 16 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <Feather name="arrow-left" size={22} color={colors.foreground} />
         </TouchableOpacity>
-        <Text style={[styles.title, { color: colors.foreground }]}>Profile</Text>
+        <View style={styles.headerCenter}>
+          <Text style={[styles.eyebrow, { color: colors.mutedForeground }]}>MILITARY PROFILE</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>Profile</Text>
+        </View>
         <View style={styles.spacer} />
       </View>
 
-      <View style={[styles.card, { backgroundColor: colors.card, borderRadius: colors.radius }]}>
+      {profile && (
+        <View style={[styles.currentCard, { backgroundColor: colors.goldFaint, borderColor: colors.gold + "30", borderRadius: colors.radius }]}>
+          <View style={[styles.rankBadge, { backgroundColor: colors.gold }]}>
+            <Text style={[styles.rankBadgeText, { color: colors.background }]}>{profile.rank}</Text>
+          </View>
+          <View style={styles.currentInfo}>
+            <Text style={[styles.currentName, { color: colors.foreground }]}>{profile.rank} / {profile.yearsOfService}+ yrs</Text>
+            <Text style={[styles.currentLocation, { color: colors.mutedForeground }]}>{profile.location}</Text>
+          </View>
+        </View>
+      )}
+
+      <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
         <PickerSelect
           label="Pay Grade"
           value={rank}
@@ -103,7 +118,7 @@ export default function ProfileScreen() {
           <View
             style={[
               styles.toggle,
-              { backgroundColor: hasDep ? colors.primary : colors.muted },
+              { backgroundColor: hasDep ? colors.gold : colors.muted },
             ]}
           >
             <View
@@ -120,10 +135,10 @@ export default function ProfileScreen() {
       </View>
 
       <TouchableOpacity
-        style={[styles.saveBtn, { backgroundColor: colors.primary, borderRadius: colors.radius }]}
+        style={[styles.saveBtn, { backgroundColor: colors.gold, borderRadius: colors.radius }]}
         onPress={handleSave}
       >
-        <Text style={[styles.saveBtnText, { color: colors.primaryForeground }]}>Save Profile</Text>
+        <Text style={[styles.saveBtnText, { color: colors.background }]}>Save Profile</Text>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -136,8 +151,9 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
     gap: 12,
   },
   backBtn: {
@@ -146,19 +162,63 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  title: {
+  headerCenter: {
     flex: 1,
-    fontSize: 20,
+  },
+  eyebrow: {
+    fontSize: 9,
+    fontFamily: "Inter_500Medium",
+    letterSpacing: 2.5,
+    textTransform: "uppercase",
+    marginBottom: 2,
+  },
+  title: {
+    fontSize: 22,
     fontFamily: "Inter_700Bold",
-    textAlign: "center",
+    letterSpacing: 0.5,
   },
   spacer: {
     width: 40,
   },
+  currentCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginHorizontal: 16,
+    marginTop: 16,
+    padding: 14,
+    gap: 12,
+    borderWidth: 1,
+  },
+  rankBadge: {
+    width: 42,
+    height: 42,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  rankBadgeText: {
+    fontSize: 11,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 0.5,
+  },
+  currentInfo: {
+    flex: 1,
+    gap: 2,
+  },
+  currentName: {
+    fontSize: 14,
+    fontFamily: "Inter_600SemiBold",
+  },
+  currentLocation: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+  },
   card: {
-    marginHorizontal: 20,
-    padding: 20,
+    marginHorizontal: 16,
+    marginTop: 16,
+    padding: 18,
     gap: 18,
+    borderWidth: 1,
   },
   depToggle: {
     flexDirection: "row",
@@ -182,13 +242,15 @@ const styles = StyleSheet.create({
     borderRadius: 11,
   },
   saveBtn: {
-    marginHorizontal: 20,
+    marginHorizontal: 16,
     marginTop: 24,
     paddingVertical: 16,
     alignItems: "center",
   },
   saveBtnText: {
-    fontSize: 16,
+    fontSize: 14,
     fontFamily: "Inter_600SemiBold",
+    letterSpacing: 1,
+    textTransform: "uppercase",
   },
 });

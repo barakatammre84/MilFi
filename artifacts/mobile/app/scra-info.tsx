@@ -85,11 +85,14 @@ export default function SCRAInfoScreen() {
       }}
       showsVerticalScrollIndicator={false}
     >
-      <View style={[styles.header, { paddingTop: Platform.OS === "web" ? 16 : insets.top + 16 }]}>
+      <View style={[styles.header, { borderBottomColor: colors.border, paddingTop: Platform.OS === "web" ? 16 : insets.top + 16 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <Feather name="arrow-left" size={22} color={colors.foreground} />
         </TouchableOpacity>
-        <Text style={[styles.title, { color: colors.foreground }]}>SCRA / MLA</Text>
+        <View style={styles.headerCenter}>
+          <Text style={[styles.eyebrow, { color: colors.mutedForeground }]}>LEGAL PROTECTIONS</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>SCRA / MLA</Text>
+        </View>
         <View style={styles.spacer} />
       </View>
 
@@ -112,7 +115,7 @@ export default function SCRAInfoScreen() {
       {PROTECTIONS.map((item) => (
         <View
           key={item.title}
-          style={[styles.card, { backgroundColor: colors.card, borderRadius: colors.radius }]}
+          style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
         >
           <View style={[styles.cardIcon, { backgroundColor: colors.primary + "12" }]}>
             <Feather name={item.icon} size={18} color={colors.primary} />
@@ -133,7 +136,7 @@ export default function SCRAInfoScreen() {
       {MLA_ITEMS.map((item) => (
         <View
           key={item.title}
-          style={[styles.card, { backgroundColor: colors.card, borderRadius: colors.radius }]}
+          style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
         >
           <View style={styles.cardContent}>
             <Text style={[styles.cardTitle, { color: colors.foreground }]}>{item.title}</Text>
@@ -161,8 +164,9 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingBottom: 16,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
     gap: 12,
   },
   backBtn: {
@@ -171,11 +175,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  title: {
+  headerCenter: {
     flex: 1,
-    fontSize: 20,
+  },
+  eyebrow: {
+    fontSize: 9,
+    fontFamily: "Inter_500Medium",
+    letterSpacing: 2.5,
+    textTransform: "uppercase",
+    marginBottom: 2,
+  },
+  title: {
+    fontSize: 22,
     fontFamily: "Inter_700Bold",
-    textAlign: "center",
+    letterSpacing: 0.5,
   },
   spacer: {
     width: 40,
@@ -210,16 +223,12 @@ const styles = StyleSheet.create({
   },
   card: {
     flexDirection: "row",
-    marginHorizontal: 20,
+    marginHorizontal: 16,
     padding: 16,
     gap: 14,
     marginBottom: 8,
     alignItems: "flex-start",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 2,
-    elevation: 1,
+    borderWidth: 1,
   },
   cardIcon: {
     width: 38,

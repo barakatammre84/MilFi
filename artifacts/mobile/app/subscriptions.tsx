@@ -49,16 +49,19 @@ export default function SubscriptionsScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { paddingTop: Platform.OS === "web" ? webTopPad + 16 : insets.top + 16 }]}>
+      <View style={[styles.header, { borderBottomColor: colors.border, paddingTop: Platform.OS === "web" ? webTopPad + 16 : insets.top + 16 }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <Feather name="arrow-left" size={22} color={colors.foreground} />
         </TouchableOpacity>
-        <Text style={[styles.title, { color: colors.foreground }]}>Subscriptions</Text>
+        <View style={styles.headerCenter}>
+          <Text style={[styles.eyebrow, { color: colors.mutedForeground }]}>TRACKING</Text>
+          <Text style={[styles.title, { color: colors.foreground }]}>Subscriptions</Text>
+        </View>
         <TouchableOpacity
-          style={[styles.addBtn, { backgroundColor: colors.primary, borderRadius: colors.radius }]}
+          style={[styles.addBtn, { backgroundColor: colors.gold, borderRadius: colors.radius }]}
           onPress={() => setShowAdd(true)}
         >
-          <Feather name="plus" size={20} color={colors.primaryForeground} />
+          <Feather name="plus" size={20} color={colors.background} />
         </TouchableOpacity>
       </View>
 
@@ -118,8 +121,9 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingBottom: 16,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
     gap: 12,
   },
   backBtn: {
@@ -128,11 +132,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  title: {
+  headerCenter: {
     flex: 1,
-    fontSize: 20,
+  },
+  eyebrow: {
+    fontSize: 9,
+    fontFamily: "Inter_500Medium",
+    letterSpacing: 2.5,
+    textTransform: "uppercase",
+    marginBottom: 2,
+  },
+  title: {
+    fontSize: 22,
     fontFamily: "Inter_700Bold",
-    textAlign: "center",
+    letterSpacing: 0.5,
   },
   addBtn: {
     width: 40,
