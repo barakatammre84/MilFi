@@ -3,7 +3,7 @@ import { usePlaidLink, type PlaidLinkOnSuccessMetadata } from "react-plaid-link"
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Building2, Plus, Trash2, RefreshCw, AlertTriangle, Landmark } from "lucide-react";
+import { Building2, Plus, Trash2, RefreshCw, AlertTriangle, Landmark, ArrowDownLeft, ArrowUpRight, ShieldAlert, DollarSign } from "lucide-react";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -24,9 +24,31 @@ interface Liability {
   isScraEligible: boolean;
 }
 
+interface Transaction {
+  id: string;
+  date: string;
+  name: string | null;
+  amount: number;
+  category: string;
+  pending: boolean;
+}
+
+interface TransactionsData {
+  transactions: Transaction[];
+  dfasDeposits: Transaction[];
+  predatoryPayments: Transaction[];
+}
+
 function formatCurrency(amount: number | null): string {
   if (amount === null || amount === undefined) return "\u2014";
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
+}
+
+function formatDate(dateStr: string): string {
+  return new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
 }
 
 function PlaidLinkButton({ onSuccess }: { onSuccess: () => void }) {
@@ -113,9 +135,12 @@ export function ConnectedAccounts() {
   const { toast } = useToast();
   const [institutions, setInstitutions] = useState<PlaidInstitution[]>([]);
   const [liabilities, setLiabilities] = useState<Liability[]>([]);
+  const [txData, setTxData] = useState<TransactionsData | null>(null);
   const [loadingInstitutions, setLoadingInstitutions] = useState(true);
   const [loadingLiabilities, setLoadingLiabilities] = useState(false);
+  const [loadingTransactions, setLoadingTransactions] = useState(false);
   const [disconnecting, setDisconnecting] = useState<string | null>(null);
+  const [showAllTransactions, setShowAllTransactions] = useState(false);
 
   const fetchInstitutions = useCallback(async () => {
     try {
@@ -152,16 +177,39 @@ export function ConnectedAccounts() {
     fetchInstitutions().then(() => {});
   }, [fetchInstitutions]);
 
+  const fetchTransactions = useCallback(async () => {
+    setLoadingTransactions(true);
+    try {
+      const res = await fetch(`${basePath}/api/plaid/transactions`, {
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to fetch transactions");
+      const data = await res.json();
+      setTxData(data);
+    } catch {
+      toast({ title: "Error", description: "Failed to fetch transactions.", variant: "destructive" });
+    } finally {
+      setLoadingTransactions(false);
+    }
+  }, [toast]);
+
   useEffect(() => {
     if (institutions.length > 0 && liabilities.length === 0 && !loadingLiabilities) {
       fetchLiabilities();
     }
   }, [institutions, liabilities.length, loadingLiabilities, fetchLiabilities]);
 
+  useEffect(() => {
+    if (institutions.length > 0 && !txData && !loadingTransactions) {
+      fetchTransactions();
+    }
+  }, [institutions, txData, loadingTransactions, fetchTransactions]);
+
   const handleLinkSuccess = useCallback(() => {
     fetchInstitutions();
     fetchLiabilities();
-  }, [fetchInstitutions, fetchLiabilities]);
+    fetchTransactions();
+  }, [fetchInstitutions, fetchLiabilities, fetchTransactions]);
 
   const handleDisconnect = async (itemId: string) => {
     setDisconnecting(itemId);
@@ -174,8 +222,10 @@ export function ConnectedAccounts() {
       const data = await res.json();
       if (data.success) {
         toast({ title: "Disconnected", description: "Institution removed." });
+        setTxData(null);
         await fetchInstitutions();
         fetchLiabilities();
+        fetchTransactions();
       } else {
         toast({ title: "Error", description: "Failed to disconnect.", variant: "destructive" });
       }
@@ -316,6 +366,139 @@ export function ConnectedAccounts() {
                   </CardContent>
                 </Card>
               ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {institutions.length > 0 && (
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-bold">Transactions</h2>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={fetchTransactions}
+              disabled={loadingTransactions}
+              className="gap-2"
+            >
+              <RefreshCw className={`w-4 h-4 ${loadingTransactions ? "animate-spin" : ""}`} />
+              {loadingTransactions ? "Loading..." : "Refresh"}
+            </Button>
+          </div>
+
+          {txData?.predatoryPayments && txData.predatoryPayments.length > 0 && (
+            <Card className="border-destructive/30 bg-destructive/5 mb-4">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <ShieldAlert className="w-5 h-5 text-destructive" />
+                  <p className="font-semibold text-sm text-destructive">
+                    Predatory Lender Alert
+                  </p>
+                </div>
+                <p className="text-xs text-muted-foreground mb-3">
+                  We detected payments to lenders flagged as predatory. As a service member, you may have legal protections under the MLA (Military Lending Act).
+                </p>
+                <div className="space-y-2">
+                  {txData.predatoryPayments.map((tx) => (
+                    <div key={tx.id} className="flex items-center justify-between py-1.5">
+                      <div className="flex items-center gap-2">
+                        <AlertTriangle className="w-3.5 h-3.5 text-destructive" />
+                        <span className="text-sm font-medium">{tx.name || "Unknown"}</span>
+                        <span className="text-xs text-muted-foreground">{formatDate(tx.date)}</span>
+                      </div>
+                      <span className="text-sm font-semibold text-destructive">
+                        {formatCurrency(Math.abs(tx.amount))}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {txData?.dfasDeposits && txData.dfasDeposits.length > 0 && (
+            <Card className="border-emerald-500/30 bg-emerald-500/5 mb-4">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <DollarSign className="w-5 h-5 text-emerald-500" />
+                  <p className="font-semibold text-sm text-emerald-600 dark:text-emerald-400">
+                    DFAS Deposits Detected
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  {txData.dfasDeposits.map((tx) => (
+                    <div key={tx.id} className="flex items-center justify-between py-1.5">
+                      <div className="flex items-center gap-2">
+                        <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-500" />
+                        <span className="text-sm font-medium">{tx.name || "DFAS"}</span>
+                        <span className="text-xs text-muted-foreground">{formatDate(tx.date)}</span>
+                      </div>
+                      <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                        {formatCurrency(Math.abs(tx.amount))}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {loadingTransactions ? (
+            <Card className="border-border/50">
+              <CardContent className="p-5">
+                <div className="animate-pulse space-y-3">
+                  <div className="h-10 bg-muted rounded" />
+                  <div className="h-10 bg-muted rounded" />
+                  <div className="h-10 bg-muted rounded" />
+                </div>
+              </CardContent>
+            </Card>
+          ) : !txData || txData.transactions.length === 0 ? (
+            <Card className="border-border/50">
+              <CardContent className="p-6 text-center text-muted-foreground">
+                <p className="text-sm">
+                  {txData ? "No transactions found in the last 90 days." : "Click \"Refresh\" to load your recent transactions."}
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-1">
+              <p className="text-xs text-muted-foreground mb-3">
+                {txData.transactions.length} transactions from the last 90 days
+              </p>
+              {(showAllTransactions ? txData.transactions : txData.transactions.slice(0, 15)).map((tx) => (
+                <div key={tx.id} className="flex items-center justify-between py-2 px-3 rounded-md hover:bg-muted/50 transition-colors">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                      {tx.amount < 0 ? (
+                        <ArrowDownLeft className="w-4 h-4 text-emerald-500" />
+                      ) : (
+                        <ArrowUpRight className="w-4 h-4 text-muted-foreground" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium truncate">{tx.name || "Unknown"}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {formatDate(tx.date)}
+                        {tx.pending && " \u00B7 Pending"}
+                        {tx.category !== "Other" && ` \u00B7 ${tx.category}`}
+                      </p>
+                    </div>
+                  </div>
+                  <span className={`text-sm font-semibold shrink-0 ml-3 ${tx.amount < 0 ? "text-emerald-600 dark:text-emerald-400" : ""}`}>
+                    {tx.amount < 0 ? "+" : "-"}{formatCurrency(Math.abs(tx.amount))}
+                  </span>
+                </div>
+              ))}
+              {!showAllTransactions && txData.transactions.length > 15 && (
+                <button
+                  className="w-full py-2 text-sm text-primary hover:underline"
+                  onClick={() => setShowAllTransactions(true)}
+                >
+                  Show all {txData.transactions.length} transactions
+                </button>
+              )}
             </div>
           )}
         </div>

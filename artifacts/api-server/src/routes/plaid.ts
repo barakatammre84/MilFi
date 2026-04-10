@@ -5,6 +5,7 @@ import { isPredatoryLender } from "../lib/predatoryLenders";
 import { requireAuth, type AuthenticatedRequest } from "../middlewares/requireAuth";
 import { db, userProfilesTable, plaidItemsTable, plaidLiabilitiesTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
+import { logger } from "../lib/logger";
 
 interface LiabilityEntry {
   type: string;
@@ -53,7 +54,7 @@ router.post("/plaid/create-link-token", requireAuth, async (req, res) => {
 
     res.json({ linkToken: response.data.link_token });
   } catch (error) {
-    console.error("Plaid link token error:", getPlaidErrorMessage(error));
+    req.log.error({ plaidError: getPlaidErrorMessage(error) }, "Plaid link token error");
     res.status(500).json({ error: "Failed to create link token" });
   }
 });
@@ -103,7 +104,7 @@ router.post("/plaid/exchange-token", requireAuth, async (req, res) => {
 
     res.json({ success: true, itemId: item_id });
   } catch (error) {
-    console.error("Plaid exchange error:", getPlaidErrorMessage(error));
+    req.log.error({ plaidError: getPlaidErrorMessage(error) }, "Plaid exchange error");
     res.status(500).json({ error: "Failed to exchange token" });
   }
 });
@@ -197,7 +198,7 @@ router.get("/plaid/liabilities", requireAuth, async (req, res) => {
           }
         }
       } catch (itemError) {
-        console.error(`Plaid liabilities error for item ${item.itemId}:`, getPlaidErrorMessage(itemError));
+        logger.error({ plaidError: getPlaidErrorMessage(itemError), itemId: item.itemId }, "Plaid liabilities error for item");
       }
     }
 
@@ -220,7 +221,7 @@ router.get("/plaid/liabilities", requireAuth, async (req, res) => {
 
     res.json({ liabilities: allLiabilities, institutions });
   } catch (error) {
-    console.error("Plaid liabilities error:", getPlaidErrorMessage(error));
+    req.log.error({ plaidError: getPlaidErrorMessage(error) }, "Plaid liabilities error");
     res.status(500).json({ error: "Failed to fetch liabilities" });
   }
 });
@@ -307,13 +308,13 @@ router.get("/plaid/transactions", requireAuth, async (req, res) => {
           offset += txResponse.data.transactions.length;
         }
       } catch (itemError) {
-        console.error(`Plaid transactions error for item ${item.itemId}:`, getPlaidErrorMessage(itemError));
+        logger.error({ plaidError: getPlaidErrorMessage(itemError), itemId: item.itemId }, "Plaid transactions error for item");
       }
     }
 
     res.json({ transactions: allTransactions, dfasDeposits, predatoryPayments });
   } catch (error) {
-    console.error("Plaid transactions error:", getPlaidErrorMessage(error));
+    req.log.error({ plaidError: getPlaidErrorMessage(error) }, "Plaid transactions error");
     res.status(500).json({ error: "Failed to fetch transactions" });
   }
 });
@@ -344,7 +345,7 @@ router.get("/plaid/institutions", requireAuth, async (req, res) => {
 
     res.json({ institutions: items });
   } catch (error) {
-    console.error("Plaid institutions error:", error instanceof Error ? error.message : String(error));
+    req.log.error({ plaidError: getPlaidErrorMessage(error) }, "Plaid institutions error");
     res.status(500).json({ error: "Failed to fetch institutions" });
   }
 });
@@ -377,7 +378,7 @@ router.delete("/plaid/institution/:itemId", requireAuth, async (req, res) => {
     try {
       await plaidClient.itemRemove({ access_token: item.accessToken });
     } catch (removeError) {
-      console.warn(`Failed to remove Plaid item ${item.itemId} from Plaid:`, removeError instanceof Error ? removeError.message : String(removeError));
+      logger.warn({ plaidError: getPlaidErrorMessage(removeError), itemId: item.itemId }, "Failed to remove Plaid item from Plaid");
     }
 
     await db
@@ -397,7 +398,7 @@ router.delete("/plaid/institution/:itemId", requireAuth, async (req, res) => {
 
     res.json({ success: true });
   } catch (error) {
-    console.error("Plaid disconnect error:", error instanceof Error ? error.message : String(error));
+    req.log.error({ plaidError: getPlaidErrorMessage(error) }, "Plaid disconnect error");
     res.status(500).json({ error: "Failed to disconnect institution" });
   }
 });
