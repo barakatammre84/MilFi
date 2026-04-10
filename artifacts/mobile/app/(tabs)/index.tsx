@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { LoadingScreen, ErrorState } from "@/components/LoadingScreen";
 import { SectionHeader } from "@/components/SectionHeader";
 import { BUDGET_CATEGORIES, getBasePay, getBAS, getBAH } from "@/constants/militaryData";
 import { useBudget } from "@/context/BudgetContext";
@@ -113,7 +114,7 @@ const SETUP_KEYS = {
 export default function DashboardScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { profile, expenses, subscriptions } = useBudget();
+  const { profile, expenses, subscriptions, isLoading, loadError, retryLoad } = useBudget();
   const router = useRouter();
   const [showCompleted, setShowCompleted] = useState(false);
   const [dtiVisited, setDtiVisited] = useState(false);
@@ -173,6 +174,14 @@ export default function DashboardScreen() {
   const dateStr = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 
   const webTopPad = Platform.OS === "web" ? 67 : 0;
+
+  if (isLoading) {
+    return <LoadingScreen message="Loading your dashboard..." />;
+  }
+
+  if (loadError) {
+    return <ErrorState message={loadError} onRetry={retryLoad} />;
+  }
 
   return (
     <ScrollView

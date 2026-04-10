@@ -40,6 +40,8 @@ interface BudgetContextType {
   isLoading: boolean;
   isPro: boolean;
   setIsPro: (value: boolean) => void;
+  loadError: string | null;
+  retryLoad: () => void;
 }
 
 const BudgetContext = createContext<BudgetContextType | null>(null);
@@ -57,12 +59,11 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isPro, setIsProState] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
     try {
       const [expData, subData, profData, proData] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.expenses),
@@ -74,11 +75,16 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
       if (subData) setSubscriptions(JSON.parse(subData));
       if (profData) setProfile(JSON.parse(profData));
       if (proData) setIsProState(JSON.parse(proData));
-    } catch {
+    } catch (err) {
+      setLoadError("Could not load your saved data. Please try again.");
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   const saveExpenses = async (items: BudgetItem[]) => {
     await AsyncStorage.setItem(STORAGE_KEYS.expenses, JSON.stringify(items));
@@ -163,6 +169,8 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
         isLoading,
         isPro,
         setIsPro,
+        loadError,
+        retryLoad: loadData,
       }}
     >
       {children}

@@ -14,6 +14,8 @@ import {
   useSaveAllotments,
   getListAllotmentsQueryKey,
 } from "@workspace/api-client-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from "@/components/ui/empty";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -176,8 +178,9 @@ export function AllotmentAuditorPage() {
           );
           toast({ title: "Saved", description: "Your allotments have been saved and audited." });
         },
-        onError: () => {
-          toast({ title: "Error", description: "Could not save allotments.", variant: "destructive" });
+        onError: (error: unknown) => {
+          const message = error instanceof Error ? error.message : "Could not save allotments. Please check your connection and try again.";
+          toast({ title: "Save Failed", description: message, variant: "destructive" });
         },
       }
     );
@@ -189,11 +192,26 @@ export function AllotmentAuditorPage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-16 text-center">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-muted rounded w-1/3 mx-auto" />
-          <div className="h-4 bg-muted rounded w-1/2 mx-auto" />
+      <div className="container mx-auto px-4 py-10 md:py-16 max-w-4xl">
+        <div className="mb-8">
+          <Skeleton className="h-9 w-40 mb-4" />
+          <Skeleton className="h-10 w-64 mb-2" />
+          <Skeleton className="h-5 w-96" />
         </div>
+        <Card className="border-border/50">
+          <CardContent className="p-6 space-y-4">
+            {[1, 2].map((i) => (
+              <div key={i} className="p-4 rounded-lg border border-border/50">
+                <Skeleton className="h-4 w-32 mb-3" />
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {[1, 2, 3, 4].map((j) => (
+                    <Skeleton key={j} className="h-9 w-full" />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
       </div>
     );
   }
@@ -547,16 +565,23 @@ function BankDebtPaymentsSection() {
                 They are <strong>different from allotments</strong> — allotments are deducted by DFAS before your pay reaches the bank.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-6 text-center">
-              <CreditCard className="w-8 h-8 mx-auto mb-2 text-muted-foreground/40" />
-              <p className="text-sm text-muted-foreground">
-                No bank account linked yet. Connect your bank via Plaid to see loan payments detected from your transactions.
-              </p>
-              <Button variant="outline" size="sm" className="mt-3 gap-2" disabled>
-                <ExternalLink className="w-3 h-3" />
-                Connect Bank (Coming Soon)
-              </Button>
-            </div>
+            <Empty className="border border-border/50 rounded-lg">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <CreditCard className="w-5 h-5" />
+                </EmptyMedia>
+                <EmptyTitle>No bank account linked</EmptyTitle>
+                <EmptyDescription>
+                  Connect your bank via Plaid to see loan payments detected from your transactions.
+                </EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent>
+                <Button variant="outline" size="sm" className="gap-2" disabled>
+                  <ExternalLink className="w-3 h-3" />
+                  Connect Bank (Coming Soon)
+                </Button>
+              </EmptyContent>
+            </Empty>
           </div>
         </div>
       </CardContent>

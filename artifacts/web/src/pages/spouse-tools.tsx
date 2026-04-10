@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@/components/ui/empty";
 import {
   Briefcase, DollarSign, GraduationCap, Scale, FileText,
   ExternalLink, AlertTriangle, CheckCircle2, Clock, Plus, Trash2,
@@ -330,11 +331,17 @@ function ProfessionalLicenseTracker() {
         </CardHeader>
         <CardContent className="pt-0 space-y-4">
           {licenses.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground">
-              <FileText className="w-10 h-10 mx-auto mb-3 opacity-30" />
-              <p className="text-sm">No licenses tracked yet.</p>
-              <p className="text-xs mt-1">Add your professional licenses to track expiration and find reciprocity info.</p>
-            </div>
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <FileText className="w-5 h-5" />
+                </EmptyMedia>
+                <EmptyTitle>No licenses tracked</EmptyTitle>
+                <EmptyDescription>
+                  Add your professional licenses to track expiration and find reciprocity info.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           )}
 
           {licenses.map((license) => {

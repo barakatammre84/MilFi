@@ -15,6 +15,8 @@ import {
   Users, Briefcase, Home, ClipboardList,
 } from "lucide-react";
 import { ConnectedAccounts } from "@/components/connected-accounts";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@/components/ui/empty";
 import {
   useGetDashboardSummary,
   getGetDashboardSummaryQueryKey,
@@ -61,10 +63,25 @@ export function DashboardPage() {
 
   if (profileLoading) {
     return (
-      <div className="container mx-auto px-4 py-16 text-center">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-muted rounded w-1/3 mx-auto" />
-          <div className="h-4 bg-muted rounded w-1/2 mx-auto" />
+      <div className="container mx-auto px-4 py-16 max-w-6xl">
+        <div className="space-y-4 mb-8">
+          <Skeleton className="h-10 w-72" />
+          <Skeleton className="h-5 w-96" />
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <Card key={i} className="border-border/50">
+              <CardContent className="p-5">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="w-10 h-10 rounded-lg" />
+                  <div className="space-y-2 flex-1">
+                    <Skeleton className="h-3 w-16" />
+                    <Skeleton className="h-5 w-24" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </div>
     );
@@ -93,7 +110,17 @@ export function DashboardPage() {
       {dashLoading ? (
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {[1, 2, 3, 4].map((i) => (
-            <Card key={i} className="border-border/50"><CardContent className="p-5"><div className="animate-pulse h-16 bg-muted rounded" /></CardContent></Card>
+            <Card key={i} className="border-border/50">
+              <CardContent className="p-5">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="w-10 h-10 rounded-lg" />
+                  <div className="space-y-2 flex-1">
+                    <Skeleton className="h-3 w-16" />
+                    <Skeleton className="h-5 w-24" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
       ) : dashboard ? (
@@ -184,13 +211,17 @@ export function DashboardPage() {
               <div>
                 <h2 className="text-xl font-bold mb-4">Saved Calculations</h2>
                 {dashboard.recentCalculations.length === 0 ? (
-                  <Card className="border-border/50">
-                    <CardContent className="p-8 text-center text-muted-foreground">
-                      <Calculator className="w-10 h-10 mx-auto mb-3 opacity-30" />
-                      <p>No saved calculations yet.</p>
-                      <p className="text-sm mt-1">Use the Pay Calculator or BAH Lookup to save results here.</p>
-                    </CardContent>
-                  </Card>
+                  <Empty className="border border-border/50 rounded-lg">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <Calculator className="w-5 h-5" />
+                      </EmptyMedia>
+                      <EmptyTitle>No saved calculations</EmptyTitle>
+                      <EmptyDescription>
+                        Use the Pay Calculator or BAH Lookup to save results here.
+                      </EmptyDescription>
+                    </EmptyHeader>
+                  </Empty>
                 ) : (
                   <div className="space-y-3">
                     {dashboard.recentCalculations.map((calc) => (
@@ -421,7 +452,7 @@ function ManageSubscriptionButton() {
         toast({ title: "Error", description: "Could not open billing portal.", variant: "destructive" });
       }
     } catch {
-      toast({ title: "Error", description: "Something went wrong.", variant: "destructive" });
+      toast({ title: "Error", description: "Could not open billing portal. Please check your connection and try again.", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -475,8 +506,9 @@ function ProfileSetupForm() {
           queryClient.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() });
           toast({ title: "Profile Created", description: "Welcome to MilFi!" });
         },
-        onError: () => {
-          toast({ title: "Error", description: "Could not create profile.", variant: "destructive" });
+        onError: (error: unknown) => {
+          const message = error instanceof Error ? error.message : "Could not create profile. Please check your connection and try again.";
+          toast({ title: "Profile Creation Failed", description: message, variant: "destructive" });
         },
       }
     );
@@ -593,8 +625,9 @@ function RoleSelector() {
             setLocation("/dashboard/spouse-onboarding");
           }
         },
-        onError: () => {
-          toast({ title: "Error", description: "Could not set role.", variant: "destructive" });
+        onError: (error: unknown) => {
+          const message = error instanceof Error ? error.message : "Could not set your role. Please check your connection and try again.";
+          toast({ title: "Role Selection Failed", description: message, variant: "destructive" });
         },
       }
     );

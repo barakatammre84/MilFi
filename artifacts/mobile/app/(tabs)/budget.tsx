@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AddExpenseModal } from "@/components/AddExpenseModal";
 import { BudgetCategoryRow } from "@/components/BudgetCategoryRow";
+import { LoadingScreen, ErrorState, EmptyState } from "@/components/LoadingScreen";
 import { BUDGET_CATEGORIES } from "@/constants/militaryData";
 import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
@@ -21,9 +22,17 @@ import { useColors } from "@/hooks/useColors";
 export default function BudgetScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { expenses, addExpense, removeExpense } = useBudget();
+  const { expenses, addExpense, removeExpense, isLoading, loadError, retryLoad } = useBudget();
   const [showAddModal, setShowAddModal] = useState(false);
   const [view, setView] = useState<"categories" | "recent">("categories");
+
+  if (isLoading) {
+    return <LoadingScreen message="Loading budget..." />;
+  }
+
+  if (loadError) {
+    return <ErrorState message={loadError} onRetry={retryLoad} />;
+  }
 
   const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
 
@@ -106,12 +115,11 @@ export default function BudgetScreen() {
       {view === "categories" ? (
         <View style={[styles.catList, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
           {categoryTotals.length === 0 ? (
-            <View style={styles.empty}>
-              <Feather name="inbox" size={36} color={colors.mutedForeground} />
-              <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-                No expenses yet. Tap + to add one.
-              </Text>
-            </View>
+            <EmptyState
+              icon="inbox"
+              title="No expenses yet"
+              description="Tap + to add your first expense."
+            />
           ) : (
             categoryTotals.map((cat) => (
               <BudgetCategoryRow
@@ -131,12 +139,11 @@ export default function BudgetScreen() {
           scrollEnabled={expenses.length > 0}
           contentContainerStyle={styles.recentList}
           ListEmptyComponent={
-            <View style={styles.empty}>
-              <Feather name="inbox" size={36} color={colors.mutedForeground} />
-              <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-                No expenses recorded yet.
-              </Text>
-            </View>
+            <EmptyState
+              icon="inbox"
+              title="No expenses recorded"
+              description="Your recent expenses will appear here."
+            />
           }
           renderItem={({ item }) => {
             const cat = BUDGET_CATEGORIES.find((c) => c.id === item.category);
@@ -252,17 +259,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     gap: 8,
     paddingBottom: 100,
-  },
-  empty: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 48,
-    gap: 12,
-  },
-  emptyText: {
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
-    textAlign: "center",
   },
   expenseRow: {
     flexDirection: "row",

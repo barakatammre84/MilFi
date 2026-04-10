@@ -14,6 +14,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { OfflineBanner } from "@/components/OfflineBanner";
 import { BudgetProvider } from "@/context/BudgetContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 
@@ -64,6 +65,7 @@ export default function RootLayout() {
             <BudgetProvider>
               <GestureHandlerRootView>
                 <KeyboardProvider>
+                  <OfflineBanner />
                   <RootLayoutNav />
                 </KeyboardProvider>
               </GestureHandlerRootView>

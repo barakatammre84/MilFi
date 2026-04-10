@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AddSubscriptionModal } from "@/components/AddSubscriptionModal";
+import { LoadingScreen, ErrorState, EmptyState } from "@/components/LoadingScreen";
 import { SubscriptionCard } from "@/components/SubscriptionCard";
 import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
@@ -20,8 +21,16 @@ import { useColors } from "@/hooks/useColors";
 export default function RecurringScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { subscriptions, addSubscription, removeSubscription, toggleSubscription } = useBudget();
+  const { subscriptions, addSubscription, removeSubscription, toggleSubscription, isLoading, loadError, retryLoad } = useBudget();
   const [showAdd, setShowAdd] = useState(false);
+
+  if (isLoading) {
+    return <LoadingScreen message="Loading subscriptions..." />;
+  }
+
+  if (loadError) {
+    return <ErrorState message={loadError} onRetry={retryLoad} />;
+  }
 
   const monthlyTotal = subscriptions
     .filter((s) => s.isActive)
@@ -91,15 +100,11 @@ export default function RecurringScreen() {
         scrollEnabled={subscriptions.length > 0}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 100 }]}
         ListEmptyComponent={
-          <View style={styles.empty}>
-            <View style={[styles.emptyIcon, { backgroundColor: colors.goldFaint }]}>
-              <Feather name="repeat" size={32} color={colors.gold} />
-            </View>
-            <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No subscriptions yet</Text>
-            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-              Track your recurring bills and subscriptions.{"\n"}Tap + to add one.
-            </Text>
-          </View>
+          <EmptyState
+            icon="repeat"
+            title="No subscriptions yet"
+            description={"Track your recurring bills and subscriptions.\nTap + to add one."}
+          />
         }
         renderItem={({ item }) => (
           <SubscriptionCard
@@ -181,29 +186,5 @@ const styles = StyleSheet.create({
   list: {
     padding: 16,
     gap: 8,
-  },
-  empty: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 48,
-    gap: 10,
-  },
-  emptyIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 8,
-  },
-  emptyTitle: {
-    fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
-  },
-  emptyText: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-    textAlign: "center",
-    lineHeight: 20,
   },
 });

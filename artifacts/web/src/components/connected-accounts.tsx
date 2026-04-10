@@ -2,7 +2,9 @@ import { useState, useCallback, useEffect } from "react";
 import { usePlaidLink, type PlaidLinkOnSuccessMetadata } from "react-plaid-link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@/components/ui/empty";
 import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Building2, Plus, Trash2, RefreshCw, AlertTriangle, Landmark, ArrowDownLeft, ArrowUpRight, ShieldAlert, DollarSign } from "lucide-react";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -72,7 +74,7 @@ function PlaidLinkButton({ onSuccess }: { onSuccess: () => void }) {
         toast({ title: "Error", description: "Could not create link token.", variant: "destructive" });
       }
     } catch {
-      toast({ title: "Error", description: "Failed to connect to Plaid.", variant: "destructive" });
+      toast({ title: "Connection Failed", description: "Could not connect to Plaid. Please check your internet connection and try again.", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -99,7 +101,7 @@ function PlaidLinkButton({ onSuccess }: { onSuccess: () => void }) {
           toast({ title: "Error", description: "Failed to link account.", variant: "destructive" });
         }
       } catch {
-        toast({ title: "Error", description: "Failed to exchange token.", variant: "destructive" });
+        toast({ title: "Link Failed", description: "Bank account linking timed out or was interrupted. Please try connecting again.", variant: "destructive" });
       }
       setLinkToken(null);
     },
@@ -167,7 +169,7 @@ export function ConnectedAccounts() {
       const data = await res.json();
       setLiabilities(data.liabilities || []);
     } catch {
-      toast({ title: "Error", description: "Failed to fetch liabilities.", variant: "destructive" });
+      toast({ title: "Liabilities Unavailable", description: "Could not load liabilities from your bank. The connection may need to be refreshed.", variant: "destructive" });
     } finally {
       setLoadingLiabilities(false);
     }
@@ -187,7 +189,7 @@ export function ConnectedAccounts() {
       const data = await res.json();
       setTxData(data);
     } catch {
-      toast({ title: "Error", description: "Failed to fetch transactions.", variant: "destructive" });
+      toast({ title: "Transactions Unavailable", description: "Could not load recent transactions. Your bank connection may have expired — try reconnecting.", variant: "destructive" });
     } finally {
       setLoadingTransactions(false);
     }
@@ -230,7 +232,7 @@ export function ConnectedAccounts() {
         toast({ title: "Error", description: "Failed to disconnect.", variant: "destructive" });
       }
     } catch {
-      toast({ title: "Error", description: "Failed to disconnect.", variant: "destructive" });
+      toast({ title: "Disconnect Failed", description: "Could not remove this institution. Please try again.", variant: "destructive" });
     } finally {
       setDisconnecting(null);
     }
@@ -252,20 +254,30 @@ export function ConnectedAccounts() {
 
         {loadingInstitutions ? (
           <Card className="border-border/50">
-            <CardContent className="p-5">
-              <div className="animate-pulse h-12 bg-muted rounded" />
+            <CardContent className="p-5 space-y-3">
+              {[1, 2].map((i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <Skeleton className="w-9 h-9 rounded-lg" />
+                  <div className="space-y-2 flex-1">
+                    <Skeleton className="h-4 w-36" />
+                    <Skeleton className="h-3 w-24" />
+                  </div>
+                </div>
+              ))}
             </CardContent>
           </Card>
         ) : institutions.length === 0 ? (
-          <Card className="border-border/50">
-            <CardContent className="p-8 text-center text-muted-foreground">
-              <Landmark className="w-10 h-10 mx-auto mb-3 opacity-30" />
-              <p>No bank accounts connected yet.</p>
-              <p className="text-sm mt-1">
+          <Empty className="border border-border/50 rounded-lg">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Landmark className="w-5 h-5" />
+              </EmptyMedia>
+              <EmptyTitle>No bank accounts connected</EmptyTitle>
+              <EmptyDescription>
                 Connect your bank to automatically import liabilities and detect DFAS deposits.
-              </p>
-            </CardContent>
-          </Card>
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <div className="space-y-3">
             {institutions.map((inst) => (
@@ -317,21 +329,33 @@ export function ConnectedAccounts() {
 
           {loadingLiabilities ? (
             <Card className="border-border/50">
-              <CardContent className="p-5">
-                <div className="animate-pulse space-y-3">
-                  <div className="h-10 bg-muted rounded" />
-                  <div className="h-10 bg-muted rounded" />
-                </div>
+              <CardContent className="p-5 space-y-3">
+                {[1, 2].map((i) => (
+                  <div key={i} className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="w-9 h-9 rounded-lg" />
+                      <div className="space-y-2">
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-3 w-24" />
+                      </div>
+                    </div>
+                    <Skeleton className="h-5 w-20" />
+                  </div>
+                ))}
               </CardContent>
             </Card>
           ) : liabilities.length === 0 ? (
-            <Card className="border-border/50">
-              <CardContent className="p-6 text-center text-muted-foreground">
-                <p className="text-sm">
+            <Empty className="border border-border/50 rounded-lg">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <DollarSign className="w-5 h-5" />
+                </EmptyMedia>
+                <EmptyTitle>No liabilities loaded</EmptyTitle>
+                <EmptyDescription>
                   Click "Refresh" to load your liabilities from connected accounts.
-                </p>
-              </CardContent>
-            </Card>
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           ) : (
             <div className="space-y-3">
               {liabilities.map((liability, idx) => (
@@ -446,22 +470,33 @@ export function ConnectedAccounts() {
 
           {loadingTransactions ? (
             <Card className="border-border/50">
-              <CardContent className="p-5">
-                <div className="animate-pulse space-y-3">
-                  <div className="h-10 bg-muted rounded" />
-                  <div className="h-10 bg-muted rounded" />
-                  <div className="h-10 bg-muted rounded" />
-                </div>
+              <CardContent className="p-5 space-y-3">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="flex items-center justify-between py-2">
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="w-8 h-8 rounded-lg" />
+                      <div className="space-y-2">
+                        <Skeleton className="h-4 w-28" />
+                        <Skeleton className="h-3 w-20" />
+                      </div>
+                    </div>
+                    <Skeleton className="h-4 w-16" />
+                  </div>
+                ))}
               </CardContent>
             </Card>
           ) : !txData || txData.transactions.length === 0 ? (
-            <Card className="border-border/50">
-              <CardContent className="p-6 text-center text-muted-foreground">
-                <p className="text-sm">
+            <Empty className="border border-border/50 rounded-lg">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <ArrowDownLeft className="w-5 h-5" />
+                </EmptyMedia>
+                <EmptyTitle>No transactions</EmptyTitle>
+                <EmptyDescription>
                   {txData ? "No transactions found in the last 90 days." : "Click \"Refresh\" to load your recent transactions."}
-                </p>
-              </CardContent>
-            </Card>
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           ) : (
             <div className="space-y-1">
               <p className="text-xs text-muted-foreground mb-3">

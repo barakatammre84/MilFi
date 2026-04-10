@@ -157,8 +157,9 @@ export function DtiCalculatorPage() {
           queryClient.invalidateQueries({ queryKey: getListDtiSnapshotsQueryKey() });
           toast({ title: "Saved", description: "DTI snapshot saved for future comparison." });
         },
-        onError: () => {
-          toast({ title: "Error", description: "Could not save snapshot. Make sure you're signed in with a profile.", variant: "destructive" });
+        onError: (error: unknown) => {
+          const message = error instanceof Error ? error.message : "Could not save snapshot. Make sure you're signed in with a profile set up.";
+          toast({ title: "Save Failed", description: message, variant: "destructive" });
         },
       }
     );

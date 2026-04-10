@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { LoadingScreen, ErrorState } from "@/components/LoadingScreen";
 import { PayGradeCard } from "@/components/PayGradeCard";
 import { PickerSelect } from "@/components/PickerSelect";
 import { ALL_RANKS, getBasePay, getBAS } from "@/constants/militaryData";
@@ -18,11 +19,19 @@ import { useColors } from "@/hooks/useColors";
 export default function PayCalculatorScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { profile } = useBudget();
+  const { profile, isLoading, loadError, retryLoad } = useBudget();
 
   const [rank, setRank] = useState(profile?.rank || "E-4");
   const [years, setYears] = useState(String(profile?.yearsOfService || 0));
   const [hasDep, setHasDep] = useState(profile?.hasDependents ?? false);
+
+  if (isLoading) {
+    return <LoadingScreen message="Loading pay data..." />;
+  }
+
+  if (loadError) {
+    return <ErrorState message={loadError} onRetry={retryLoad} />;
+  }
 
   const basePay = getBasePay(rank, parseInt(years));
   const bas = getBAS(rank);
