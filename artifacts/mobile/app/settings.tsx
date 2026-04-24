@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
 import { ThemeMode, useTheme } from "@/context/ThemeContext";
 
@@ -25,6 +26,12 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { themeMode, setThemeMode, resolvedScheme } = useTheme();
+  const { resetOnboarding } = useBudget();
+
+  const handleReplayOnboarding = async () => {
+    await resetOnboarding();
+    router.back();
+  };
 
   const webTopPad = Platform.OS === "web" ? 67 : 0;
 
@@ -94,6 +101,21 @@ export default function SettingsScreen() {
           <View style={styles.menuContent}>
             <Text style={[styles.menuLabel, { color: colors.foreground }]}>Military Profile</Text>
             <Text style={[styles.menuDesc, { color: colors.mutedForeground }]}>Rank, station, dependents</Text>
+          </View>
+          <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.menuRow, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius, marginTop: 8 }]}
+          onPress={handleReplayOnboarding}
+          activeOpacity={0.7}
+        >
+          <View style={[styles.menuIcon, { backgroundColor: colors.gold + "18" }]}>
+            <Feather name="play-circle" size={16} color={colors.gold} />
+          </View>
+          <View style={styles.menuContent}>
+            <Text style={[styles.menuLabel, { color: colors.foreground }]}>Replay Onboarding</Text>
+            <Text style={[styles.menuDesc, { color: colors.mutedForeground }]}>Walk through setup again</Text>
           </View>
           <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
         </TouchableOpacity>

@@ -42,6 +42,9 @@ interface BudgetContextType {
   setIsPro: (value: boolean) => void;
   loadError: string | null;
   retryLoad: () => void;
+  hasOnboarded: boolean;
+  completeOnboarding: () => void;
+  resetOnboarding: () => void;
 }
 
 const BudgetContext = createContext<BudgetContextType | null>(null);
@@ -51,6 +54,7 @@ const STORAGE_KEYS = {
   subscriptions: "@milfi_subscriptions",
   profile: "@milfi_profile",
   isPro: "@milfi_is_pro",
+  hasOnboarded: "@milfi_has_onboarded",
 };
 
 export function BudgetProvider({ children }: { children: React.ReactNode }) {
@@ -58,6 +62,7 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isPro, setIsProState] = useState(false);
+  const [hasOnboarded, setHasOnboarded] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -65,16 +70,25 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(true);
     setLoadError(null);
     try {
-      const [expData, subData, profData, proData] = await Promise.all([
+      const [expData, subData, profData, proData, onboardedData] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.expenses),
         AsyncStorage.getItem(STORAGE_KEYS.subscriptions),
         AsyncStorage.getItem(STORAGE_KEYS.profile),
         AsyncStorage.getItem(STORAGE_KEYS.isPro),
+        AsyncStorage.getItem(STORAGE_KEYS.hasOnboarded),
       ]);
       if (expData) setExpenses(JSON.parse(expData));
       if (subData) setSubscriptions(JSON.parse(subData));
       if (profData) setProfile(JSON.parse(profData));
       if (proData) setIsProState(JSON.parse(proData));
+      if (onboardedData) {
+        setHasOnboarded(JSON.parse(onboardedData));
+      } else if (profData) {
+        setHasOnboarded(true);
+        await AsyncStorage.setItem(STORAGE_KEYS.hasOnboarded, JSON.stringify(true));
+      } else {
+        setHasOnboarded(false);
+      }
     } catch (err) {
       setLoadError("Could not load your saved data. Please try again.");
     } finally {
@@ -154,6 +168,16 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.setItem(STORAGE_KEYS.isPro, JSON.stringify(value));
   }, []);
 
+  const completeOnboarding = useCallback(async () => {
+    setHasOnboarded(true);
+    await AsyncStorage.setItem(STORAGE_KEYS.hasOnboarded, JSON.stringify(true));
+  }, []);
+
+  const resetOnboarding = useCallback(async () => {
+    setHasOnboarded(false);
+    await AsyncStorage.removeItem(STORAGE_KEYS.hasOnboarded);
+  }, []);
+
   return (
     <BudgetContext.Provider
       value={{
@@ -171,6 +195,9 @@ export function BudgetProvider({ children }: { children: React.ReactNode }) {
         setIsPro,
         loadError,
         retryLoad: loadData,
+        hasOnboarded,
+        completeOnboarding,
+        resetOnboarding,
       }}
     >
       {children}

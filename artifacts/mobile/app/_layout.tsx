@@ -17,7 +17,8 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { OfflineBanner } from "@/components/OfflineBanner";
-import { BudgetProvider } from "@/context/BudgetContext";
+import { OnboardingFlow } from "@/components/OnboardingFlow";
+import { BudgetProvider, useBudget } from "@/context/BudgetContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { setPlaidAuthTokenGetter } from "@/lib/api";
 
@@ -60,6 +61,20 @@ function RootLayoutNav() {
   );
 }
 
+function OnboardingGate() {
+  const { hasOnboarded, isLoading } = useBudget();
+  const [dismissed, setDismissed] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!hasOnboarded) setDismissed(false);
+  }, [hasOnboarded]);
+
+  if (isLoading) return null;
+  if (hasOnboarded || dismissed) return null;
+
+  return <OnboardingFlow visible onClose={() => setDismissed(true)} />;
+}
+
 function AppContent({ withClerk }: { withClerk?: boolean }) {
   return (
     <QueryClientProvider client={queryClient}>
@@ -70,6 +85,7 @@ function AppContent({ withClerk }: { withClerk?: boolean }) {
               <OfflineBanner />
               {withClerk && <AuthTokenBridge />}
               <RootLayoutNav />
+              <OnboardingGate />
             </KeyboardProvider>
           </GestureHandlerRootView>
         </BudgetProvider>
