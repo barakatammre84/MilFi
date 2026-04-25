@@ -16,6 +16,7 @@ import { CustomizeDashboardModal, type DashboardCardConfig } from "@/components/
 import { LoadingScreen, ErrorState } from "@/components/LoadingScreen";
 import { SectionHeader } from "@/components/SectionHeader";
 import { BUDGET_CATEGORIES, getBasePay, getBAS, getBAH } from "@/constants/militaryData";
+import { isMilitaryRole } from "@/constants/userRoles";
 import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -185,7 +186,8 @@ export default function DashboardScreen() {
     });
   }, []);
 
-  const hasMilitaryProfile = !!profile && profile.role !== "family" && !!profile.rank;
+  const hasMilitaryProfile =
+    !!profile && isMilitaryRole(profile.role ?? "service_member") && !!profile.rank;
   const basePay = hasMilitaryProfile ? getBasePay(profile!.rank, profile!.yearsOfService) : 0;
   const bas = hasMilitaryProfile ? getBAS(profile!.rank) : 0;
   const bah = hasMilitaryProfile ? (getBAH(profile!.location, profile!.rank, profile!.hasDependents) || 0) : 0;

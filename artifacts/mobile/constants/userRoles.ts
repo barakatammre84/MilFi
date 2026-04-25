@@ -1,17 +1,13 @@
 import type { Feather } from "@expo/vector-icons";
 
-import type { UserRole } from "@/context/BudgetContext";
-
-export type { UserRole };
-
 export type RoleOption = {
-  value: UserRole;
+  value: string;
   label: string;
   sublabel: string;
   icon: keyof typeof Feather.glyphMap;
 };
 
-export const ROLE_OPTIONS: RoleOption[] = [
+export const ROLE_OPTIONS = [
   {
     value: "service_member",
     label: "Active Service Member",
@@ -36,7 +32,25 @@ export const ROLE_OPTIONS: RoleOption[] = [
     sublabel: "Parent, sibling, or other supporter",
     icon: "users",
   },
-];
+] as const satisfies readonly RoleOption[];
+
+export type UserRole = (typeof ROLE_OPTIONS)[number]["value"];
+
+function assertNeverRole(role: never): never {
+  throw new Error(`Unhandled role: ${String(role)}`);
+}
+
+export function isMilitaryRole(role: UserRole): boolean {
+  switch (role) {
+    case "service_member":
+    case "spouse":
+    case "veteran":
+      return true;
+    case "family":
+      return false;
+  }
+  return assertNeverRole(role);
+}
 
 export type OnboardingStepName =
   | "welcome"
@@ -47,24 +61,29 @@ export type OnboardingStepName =
   | "family-summary";
 
 export function stepsForRole(role: UserRole): OnboardingStepName[] {
-  if (role === "family") {
-    return ["welcome", "role", "family-summary"];
+  switch (role) {
+    case "service_member":
+    case "spouse":
+    case "veteran":
+      return ["welcome", "role", "rank", "location", "summary"];
+    case "family":
+      return ["welcome", "role", "family-summary"];
   }
-  return ["welcome", "role", "rank", "location", "summary"];
+  return assertNeverRole(role);
 }
 
 export function eyebrowForRole(role: UserRole): string {
   switch (role) {
+    case "service_member":
+      return "MILITARY PROFILE";
     case "spouse":
       return "MILITARY SPOUSE PROFILE";
     case "veteran":
       return "VETERAN PROFILE";
     case "family":
       return "FAMILY PROFILE";
-    case "service_member":
-    default:
-      return "MILITARY PROFILE";
   }
+  return assertNeverRole(role);
 }
 
 export type OnboardingRankCopy = {
@@ -76,6 +95,13 @@ export type OnboardingRankCopy = {
 
 export function onboardingRankCopy(role: UserRole): OnboardingRankCopy {
   switch (role) {
+    case "service_member":
+      return {
+        title: "What's your rank?",
+        body: "We'll calculate your base pay automatically using current 2024 pay tables.",
+        rankLabel: "Pay Grade",
+        yearsLabel: "Years of Service",
+      };
     case "spouse":
       return {
         title: "Your service member's rank",
@@ -90,8 +116,7 @@ export function onboardingRankCopy(role: UserRole): OnboardingRankCopy {
         rankLabel: "Last Pay Grade",
         yearsLabel: "Years of Service at Separation",
       };
-    case "service_member":
-    default:
+    case "family":
       return {
         title: "What's your rank?",
         body: "We'll calculate your base pay automatically using current 2024 pay tables.",
@@ -99,6 +124,7 @@ export function onboardingRankCopy(role: UserRole): OnboardingRankCopy {
         yearsLabel: "Years of Service",
       };
   }
+  return assertNeverRole(role);
 }
 
 export type OnboardingLocationCopy = {
@@ -109,6 +135,12 @@ export type OnboardingLocationCopy = {
 
 export function locationCopy(role: UserRole): OnboardingLocationCopy {
   switch (role) {
+    case "service_member":
+      return {
+        title: "Where are you stationed?",
+        body: "We'll pull your BAH rate based on your duty station and dependent status.",
+        locationLabel: "Duty Station",
+      };
     case "spouse":
       return {
         title: "Where is your service member stationed?",
@@ -121,14 +153,14 @@ export function locationCopy(role: UserRole): OnboardingLocationCopy {
         body: "Used for historical BAH lookup and PCS history.",
         locationLabel: "Last Duty Station",
       };
-    case "service_member":
-    default:
+    case "family":
       return {
         title: "Where are you stationed?",
         body: "We'll pull your BAH rate based on your duty station and dependent status.",
         locationLabel: "Duty Station",
       };
   }
+  return assertNeverRole(role);
 }
 
 export type OnboardingSummaryCopy = {
@@ -139,6 +171,12 @@ export type OnboardingSummaryCopy = {
 
 export function summaryCopy(role: UserRole, rank: string): OnboardingSummaryCopy {
   switch (role) {
+    case "service_member":
+      return {
+        title: `You're all set, ${rank}.`,
+        body: "Here's what we estimate you're earning each month based on your profile.",
+        totalLabel: "ESTIMATED MONTHLY PAY",
+      };
     case "spouse":
       return {
         title: "You're all set.",
@@ -151,14 +189,14 @@ export function summaryCopy(role: UserRole, rank: string): OnboardingSummaryCopy
         body: `Here's what ${rank} earned at separation. Use it as a baseline for budgeting and benefit comparisons.`,
         totalLabel: "ESTIMATED PAY AT SEPARATION",
       };
-    case "service_member":
-    default:
+    case "family":
       return {
         title: `You're all set, ${rank}.`,
         body: "Here's what we estimate you're earning each month based on your profile.",
         totalLabel: "ESTIMATED MONTHLY PAY",
       };
   }
+  return assertNeverRole(role);
 }
 
 export type ProfileSectionCopy = {
@@ -171,6 +209,14 @@ export type ProfileSectionCopy = {
 
 export function profileSectionCopy(role: UserRole): ProfileSectionCopy {
   switch (role) {
+    case "service_member":
+      return {
+        sectionTitle: "Service Details",
+        sectionHint: "Powers your dashboard, BAH, and pay calculators.",
+        rankLabel: "Pay Grade",
+        yearsLabel: "Years of Service",
+        locationLabel: "Duty Station",
+      };
     case "spouse":
       return {
         sectionTitle: "Service Member Details",
@@ -189,8 +235,7 @@ export function profileSectionCopy(role: UserRole): ProfileSectionCopy {
         yearsLabel: "Years of Service at Separation",
         locationLabel: "Last Duty Station",
       };
-    case "service_member":
-    default:
+    case "family":
       return {
         sectionTitle: "Service Details",
         sectionHint: "Powers your dashboard, BAH, and pay calculators.",
@@ -199,4 +244,5 @@ export function profileSectionCopy(role: UserRole): ProfileSectionCopy {
         locationLabel: "Duty Station",
       };
   }
+  return assertNeverRole(role);
 }

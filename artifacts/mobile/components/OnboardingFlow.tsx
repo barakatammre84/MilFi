@@ -22,12 +22,14 @@ import {
 } from "@/constants/militaryData";
 import {
   ROLE_OPTIONS,
+  isMilitaryRole,
   locationCopy,
   onboardingRankCopy,
   stepsForRole,
   summaryCopy,
+  type UserRole,
 } from "@/constants/userRoles";
-import { useBudget, type UserRole } from "@/context/BudgetContext";
+import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
 
 const yearItems = [0, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20].map((y) => ({
@@ -107,20 +109,20 @@ export function OnboardingFlow({ visible, onClose }: OnboardingFlowProps) {
     if (Platform.OS !== "web") {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
-    if (role === "family") {
-      await updateProfile({
-        rank: "",
-        yearsOfService: 0,
-        location: "",
-        hasDependents: false,
-        role,
-      });
-    } else {
+    if (isMilitaryRole(role)) {
       await updateProfile({
         rank,
         yearsOfService: parseInt(years, 10) || 0,
         location,
         hasDependents: hasDep,
+        role,
+      });
+    } else {
+      await updateProfile({
+        rank: "",
+        yearsOfService: 0,
+        location: "",
+        hasDependents: false,
         role,
       });
     }
@@ -135,9 +137,9 @@ export function OnboardingFlow({ visible, onClose }: OnboardingFlowProps) {
 
   const isLastStep = step === totalSteps - 1;
   const primaryLabel = isLastStep
-    ? role === "family"
-      ? "Open MilFi"
-      : "Open Dashboard"
+    ? isMilitaryRole(role)
+      ? "Open Dashboard"
+      : "Open MilFi"
     : step === 0
       ? "Get Started"
       : "Continue";

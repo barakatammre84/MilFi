@@ -1,6 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 
+import type { UserRole } from "@/constants/userRoles";
+
+export type { UserRole };
+
 export interface BudgetItem {
   id: string;
   category: string;
@@ -19,8 +23,6 @@ export interface Subscription {
   category: string;
   isActive: boolean;
 }
-
-export type UserRole = "service_member" | "spouse" | "veteran" | "family";
 
 export interface UserProfile {
   rank: string;

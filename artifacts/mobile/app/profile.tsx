@@ -17,9 +17,11 @@ import { ALL_RANKS, BAH_LOCATIONS } from "@/constants/militaryData";
 import {
   ROLE_OPTIONS,
   eyebrowForRole,
+  isMilitaryRole,
   profileSectionCopy,
+  type UserRole,
 } from "@/constants/userRoles";
-import { useBudget, type UserRole } from "@/context/BudgetContext";
+import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
 
 function ProBadge({ colors }: { colors: ReturnType<typeof useColors> }) {
@@ -84,7 +86,7 @@ export default function ProfileScreen() {
     value: loc,
   }));
 
-  const showsMilitaryFields = role !== "family";
+  const showsMilitaryFields = isMilitaryRole(role);
   const copy = profileSectionCopy(role);
   const eyebrow = eyebrowForRole(role);
 
@@ -103,20 +105,20 @@ export default function ProfileScreen() {
     if (Platform.OS !== "web") {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
-    if (role === "family") {
-      updateProfile({
-        rank: "",
-        yearsOfService: 0,
-        location: "",
-        hasDependents: false,
-        role,
-      });
-    } else {
+    if (isMilitaryRole(role)) {
       updateProfile({
         rank,
         yearsOfService: parseInt(years, 10) || 0,
         location,
         hasDependents: hasDep,
+        role,
+      });
+    } else {
+      updateProfile({
+        rank: "",
+        yearsOfService: 0,
+        location: "",
+        hasDependents: false,
         role,
       });
     }
