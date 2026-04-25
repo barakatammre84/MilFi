@@ -235,6 +235,8 @@ function LesDecoderContent() {
         )}
 
         {result && <ResultsView result={result} colors={colors} onShareLine={onShareLine} />}
+
+        {!result && !loading && <StaticGuide colors={colors} />}
       </ScrollView>
     </View>
   );
@@ -395,9 +397,19 @@ function LineItem({
           <Text style={[styles.itemCode, { color: colors.text }]}>{item.code}</Text>
           <Text style={[styles.itemName, { color: colors.muted }]}>{item.name}</Text>
         </View>
-        <Text style={[styles.itemAmount, { color: colors.text }]}>
-          {formatCurrency(item.amount)}
-        </Text>
+        <View style={{ alignItems: "flex-end" }}>
+          <Text style={[styles.itemAmount, { color: colors.text }]}>
+            {formatCurrency(item.amount)}
+          </Text>
+          <Text
+            style={[
+              styles.itemTaxFlag,
+              { color: item.taxable ? "#f59e0b" : "#10b981" },
+            ]}
+          >
+            {item.taxable ? "Taxable" : "Tax-free"}
+          </Text>
+        </View>
       </TouchableOpacity>
       {open && (
         <View style={{ marginTop: 8, gap: 8 }}>
@@ -451,6 +463,162 @@ function AnomalyCard({
           </Text>
         )}
       </View>
+    </View>
+  );
+}
+
+interface GuideItem {
+  code: string;
+  name: string;
+  description: string;
+  exampleAmount: number;
+  taxable: boolean;
+}
+
+interface GuideSection {
+  title: string;
+  description: string;
+  items: GuideItem[];
+  isLeave?: boolean;
+}
+
+const GUIDE_SECTIONS: GuideSection[] = [
+  {
+    title: "Entitlements",
+    description: "All pay and allowances you are authorized to receive",
+    items: [
+      { code: "BASE PAY", name: "Basic Pay", description: "Your monthly salary based on pay grade and years of service. Taxable income.", exampleAmount: 3200, taxable: true },
+      { code: "BAH", name: "Basic Allowance for Housing", description: "Monthly housing allowance based on duty station ZIP, pay grade, and dependency status. Tax-free.", exampleAmount: 1500, taxable: false },
+      { code: "BAS", name: "Basic Allowance for Subsistence", description: "Monthly food allowance. Enlisted members receive a higher rate. Tax-free.", exampleAmount: 452.56, taxable: false },
+      { code: "FSA", name: "Family Separation Allowance", description: "Paid when separated from dependents 30+ days due to military orders. $250/month. Tax-free.", exampleAmount: 250, taxable: false },
+      { code: "HFP/IDP", name: "Hostile Fire / Imminent Danger Pay", description: "Paid when serving in a designated hostile fire zone. $225/month. Tax-free under CZTE.", exampleAmount: 225, taxable: false },
+    ],
+  },
+  {
+    title: "Deductions",
+    description: "Mandatory and voluntary withholdings from your pay",
+    items: [
+      { code: "FITW", name: "Federal Income Tax Withholding", description: "Federal income tax based on your W-4. Allowances like BAH and BAS are not taxed.", exampleAmount: -480, taxable: true },
+      { code: "FICA-SS", name: "Social Security Tax (OASDI)", description: "6.2% of taxable wages up to the annual cap.", exampleAmount: -198, taxable: true },
+      { code: "FICA-MED", name: "Medicare Tax", description: "1.45% of all taxable wages, no cap.", exampleAmount: -46, taxable: true },
+      { code: "SGLI", name: "Servicemembers Group Life Insurance", description: "Life insurance premium. Maximum coverage is $500,000 at $25/month.", exampleAmount: -25, taxable: false },
+      { code: "TSP", name: "Thrift Savings Plan Contribution", description: "Retirement contribution. Government matches up to 5% under BRS.", exampleAmount: -160, taxable: false },
+    ],
+  },
+  {
+    title: "Allotments",
+    description: "Voluntary recurring payments you have set up",
+    items: [
+      { code: "DISCRETIONARY", name: "Discretionary Allotment", description: "Voluntary allotments to bank accounts or family. Manage in myPay.", exampleAmount: -500, taxable: false },
+      { code: "CHARITY", name: "Combined Federal Campaign", description: "Voluntary charitable donations through CFC.", exampleAmount: -20, taxable: false },
+      { code: "REPAY", name: "Loan/Debt Repayment", description: "Allotments for repaying military debts, advance pay, or excess leave.", exampleAmount: 0, taxable: false },
+    ],
+  },
+  {
+    title: "Leave",
+    description: "Your leave balance and usage tracking",
+    isLeave: true,
+    items: [
+      { code: "BF BAL", name: "Brought Forward Balance", description: "Leave carried over from the previous fiscal year. Max 60 days (special rules up to 120).", exampleAmount: 15, taxable: false },
+      { code: "EARNED", name: "Leave Earned", description: "2.5 days/month, 30/year.", exampleAmount: 2.5, taxable: false },
+      { code: "USED", name: "Leave Used", description: "Days taken this period.", exampleAmount: 0, taxable: false },
+      { code: "CR BAL", name: "Current Balance", description: "Available leave. Use-or-lose above 60 days must be taken before Sep 30.", exampleAmount: 17.5, taxable: false },
+      { code: "ETS BAL", name: "ETS Balance", description: "Projected leave balance at end of term of service.", exampleAmount: 45, taxable: false },
+    ],
+  },
+];
+
+function StaticGuide({ colors }: { colors: ReturnType<typeof useColors> }) {
+  return (
+    <View>
+      <View
+        style={[
+          styles.guideIntro,
+          { backgroundColor: colors.card, borderColor: colors.border },
+        ]}
+      >
+        <Text style={[styles.guideIntroTitle, { color: colors.text }]}>
+          Reference: every line on your LES
+        </Text>
+        <Text style={[styles.guideIntroText, { color: colors.muted }]}>
+          Even before you paste an LES, here's what every code means with example amounts.
+          Tap any section to expand.
+        </Text>
+      </View>
+      {GUIDE_SECTIONS.map(s => (
+        <GuideSectionView key={s.title} section={s} colors={colors} />
+      ))}
+    </View>
+  );
+}
+
+function GuideSectionView({
+  section,
+  colors,
+}: {
+  section: GuideSection;
+  colors: ReturnType<typeof useColors>;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View
+      style={[
+        styles.guideSectionCard,
+        { backgroundColor: colors.card, borderColor: colors.border },
+      ]}
+    >
+      <TouchableOpacity onPress={() => setOpen(o => !o)} style={styles.guideSectionHeader}>
+        <Feather
+          name={open ? "chevron-down" : "chevron-right"}
+          size={16}
+          color={colors.muted}
+        />
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.guideSectionTitle, { color: colors.text }]}>{section.title}</Text>
+          <Text style={[styles.guideSectionDesc, { color: colors.muted }]}>
+            {section.description}
+          </Text>
+        </View>
+      </TouchableOpacity>
+      {open &&
+        section.items.map(item => (
+          <View
+            key={item.code}
+            style={[styles.guideItemRow, { borderTopColor: colors.border }]}
+          >
+            <View style={styles.guideItemHead}>
+              <Text
+                style={[
+                  styles.guideItemCode,
+                  { backgroundColor: colors.border + "44", color: colors.muted },
+                ]}
+              >
+                {item.code}
+              </Text>
+              <Text style={[styles.guideItemName, { color: colors.text }]}>{item.name}</Text>
+              <View style={{ alignItems: "flex-end" }}>
+                <Text style={[styles.guideItemAmount, { color: colors.text }]}>
+                  {section.isLeave
+                    ? `${item.exampleAmount.toFixed(1)} days`
+                    : formatCurrency(item.exampleAmount)}
+                </Text>
+                {!section.isLeave && (
+                  <Text
+                    style={[
+                      styles.itemTaxFlag,
+                      { color: item.taxable ? "#f59e0b" : "#10b981" },
+                    ]}
+                  >
+                    {item.taxable ? "Taxable" : "Tax-free"}
+                  </Text>
+                )}
+              </View>
+            </View>
+            <Text style={[styles.guideItemDesc, { color: colors.muted }]}>
+              {item.description}
+            </Text>
+          </View>
+        ))}
     </View>
   );
 }
@@ -574,7 +742,49 @@ const styles = StyleSheet.create({
   itemCode: { fontSize: 12, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
   itemName: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 2 },
   itemAmount: { fontSize: 13, fontFamily: "Inter_700Bold" },
+  itemTaxFlag: { fontSize: 10, fontFamily: "Inter_500Medium", marginTop: 2 },
   itemDesc: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  guideIntro: {
+    marginHorizontal: 16,
+    marginTop: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderRadius: 8,
+  },
+  guideIntroTitle: { fontSize: 13, fontFamily: "Inter_600SemiBold", marginBottom: 4 },
+  guideIntroText: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  guideSectionCard: {
+    marginHorizontal: 16,
+    marginTop: 10,
+    borderWidth: 1,
+    borderRadius: 8,
+  },
+  guideSectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 12,
+    gap: 10,
+  },
+  guideSectionTitle: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  guideSectionDesc: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 2 },
+  guideItemRow: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    gap: 4,
+  },
+  guideItemHead: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  guideItemCode: {
+    fontSize: 11,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 0.5,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  guideItemName: { flex: 1, fontSize: 12, fontFamily: "Inter_500Medium" },
+  guideItemAmount: { fontSize: 12, fontFamily: "Inter_700Bold" },
+  guideItemDesc: { fontSize: 11, fontFamily: "Inter_400Regular", lineHeight: 16, marginTop: 4 },
   anomalyCard: {
     flexDirection: "row",
     gap: 8,

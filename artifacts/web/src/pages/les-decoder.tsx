@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +12,10 @@ import { Link } from "wouter";
 import {
   AlertTriangle,
   ArrowRightLeft,
+  Calendar,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   ClipboardPaste,
   DollarSign,
   FileText,
@@ -56,8 +59,14 @@ export function LesDecoderPage() {
   const [result, setResult] = useState<AnnotatedLesResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"paste" | "upload">("paste");
+  const [inputMode, setInputMode] = useState<"paste" | "upload">("paste");
+  const [view, setView] = useState<"input" | "result">("input");
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // When a fresh result comes in, switch to the Annotated Result tab
+  useEffect(() => {
+    if (result) setView("result");
+  }, [result]);
 
   const handleParseText = useCallback(async () => {
     setError(null);
@@ -130,6 +139,8 @@ export function LesDecoderPage() {
     [hasDependents, profile?.payGrade],
   );
 
+  const payGrade = profile?.payGrade ?? "E-5";
+
   return (
     <div className="min-h-screen bg-background">
       <ProSubnav />
@@ -144,106 +155,133 @@ export function LesDecoderPage() {
           </p>
         </div>
 
-        <Card className="mb-6">
-          <CardContent className="pt-6">
-            <Tabs value={activeTab} onValueChange={v => setActiveTab(v as "paste" | "upload")}>
-              <TabsList className="grid w-full grid-cols-2 mb-4">
-                <TabsTrigger value="paste" data-testid="tab-paste">
-                  <ClipboardPaste className="h-4 w-4 mr-2" /> Paste Text
-                </TabsTrigger>
-                <TabsTrigger value="upload" data-testid="tab-upload">
-                  <Upload className="h-4 w-4 mr-2" /> Upload PDF
-                </TabsTrigger>
-              </TabsList>
+        <Tabs value={view} onValueChange={v => setView(v as "input" | "result")}>
+          <TabsList className="grid w-full grid-cols-2 mb-4 max-w-md">
+            <TabsTrigger value="input" data-testid="tab-view-input">
+              <ClipboardPaste className="h-4 w-4 mr-2" /> Decode
+            </TabsTrigger>
+            <TabsTrigger value="result" data-testid="tab-view-result" disabled={!result}>
+              <Sparkles className="h-4 w-4 mr-2" /> Annotated Result
+              {result && (
+                <Badge variant="secondary" className="ml-2">
+                  {result.anomalyCount}
+                </Badge>
+              )}
+            </TabsTrigger>
+          </TabsList>
 
-              <TabsContent value="paste" className="space-y-4">
-                <Textarea
-                  value={text}
-                  onChange={e => setText(e.target.value)}
-                  placeholder="Paste the full text of your LES here. From myPay, open your LES PDF, select all (Ctrl/Cmd+A), copy, and paste."
-                  className="min-h-[220px] font-mono text-sm"
-                  data-testid="textarea-les"
-                />
-                <div className="flex flex-wrap items-center gap-3">
-                  <label className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={hasDependents}
-                      onChange={e => setHasDependents(e.target.checked)}
-                      data-testid="check-deps"
+          <TabsContent value="input" className="space-y-6">
+            <Card>
+              <CardContent className="pt-6">
+                <Tabs value={inputMode} onValueChange={v => setInputMode(v as "paste" | "upload")}>
+                  <TabsList className="grid w-full grid-cols-2 mb-4">
+                    <TabsTrigger value="paste" data-testid="tab-paste">
+                      <ClipboardPaste className="h-4 w-4 mr-2" /> Paste Text
+                    </TabsTrigger>
+                    <TabsTrigger value="upload" data-testid="tab-upload">
+                      <Upload className="h-4 w-4 mr-2" /> Upload PDF
+                    </TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="paste" className="space-y-4">
+                    <Textarea
+                      value={text}
+                      onChange={e => setText(e.target.value)}
+                      placeholder="Paste the full text of your LES here. From myPay, open your LES PDF, select all (Ctrl/Cmd+A), copy, and paste."
+                      className="min-h-[220px] font-mono text-sm"
+                      data-testid="textarea-les"
                     />
-                    I have dependents
-                  </label>
-                  <Button
-                    onClick={handleParseText}
-                    disabled={!text.trim() || loading}
-                    data-testid="button-decode"
-                  >
-                    {loading ? (
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    ) : (
-                      <Sparkles className="h-4 w-4 mr-2" />
-                    )}
-                    Decode my LES
-                  </Button>
-                </div>
-              </TabsContent>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={hasDependents}
+                          onChange={e => setHasDependents(e.target.checked)}
+                          data-testid="check-deps"
+                        />
+                        I have dependents
+                      </label>
+                      <Button
+                        onClick={handleParseText}
+                        disabled={!text.trim() || loading}
+                        data-testid="button-decode"
+                      >
+                        {loading ? (
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                          <Sparkles className="h-4 w-4 mr-2" />
+                        )}
+                        Decode my LES
+                      </Button>
+                    </div>
+                  </TabsContent>
 
-              <TabsContent value="upload" className="space-y-4">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  className="hidden"
-                  onChange={e => {
-                    const file = e.target.files?.[0];
-                    if (file) void handleUploadPdf(file);
-                  }}
-                  data-testid="input-file"
-                />
-                <div
-                  className="border-2 border-dashed border-muted-foreground/30 rounded-lg p-10 text-center cursor-pointer hover:border-primary/50 transition"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <Upload className="h-10 w-10 mx-auto mb-2 text-muted-foreground" />
-                  <p className="font-medium">Drop your LES PDF or click to browse</p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Up to 5 MB. Your LES never leaves our server unencrypted, and nothing is stored unless you save it.
-                  </p>
-                </div>
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={hasDependents}
-                    onChange={e => setHasDependents(e.target.checked)}
-                  />
-                  I have dependents
-                </label>
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
+                  <TabsContent value="upload" className="space-y-4">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      className="hidden"
+                      onChange={e => {
+                        const file = e.target.files?.[0];
+                        if (file) void handleUploadPdf(file);
+                      }}
+                      data-testid="input-file"
+                    />
+                    <div
+                      className="border-2 border-dashed border-muted-foreground/30 rounded-lg p-10 text-center cursor-pointer hover:border-primary/50 transition"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <Upload className="h-10 w-10 mx-auto mb-2 text-muted-foreground" />
+                      <p className="font-medium">Drop your LES PDF or click to browse</p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Up to 5 MB. Your LES never leaves our server unencrypted, and nothing is stored unless you save it.
+                      </p>
+                    </div>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={hasDependents}
+                        onChange={e => setHasDependents(e.target.checked)}
+                      />
+                      I have dependents
+                    </label>
+                  </TabsContent>
+                </Tabs>
+              </CardContent>
+            </Card>
 
-        {error && (
-          <Alert variant="destructive" className="mb-6" data-testid="alert-error">
-            <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>We couldn't decode that LES</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
+            {error && (
+              <Alert variant="destructive" data-testid="alert-error">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>We couldn't decode that LES</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
 
-        {loading && !result && (
-          <div className="text-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-            <p className="mt-2 text-muted-foreground">Decoding your LES…</p>
-          </div>
-        )}
+            {loading && (
+              <div className="text-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+                <p className="mt-2 text-muted-foreground">Decoding your LES…</p>
+              </div>
+            )}
 
-        {result ? (
-          <ResultView result={result} isPro={profile?.subscriptionStatus === "pro"} />
-        ) : (
-          !loading && <EmptyStateGuide />
-        )}
+            {!loading && <StaticGuide payGrade={payGrade} />}
+          </TabsContent>
+
+          <TabsContent value="result" className="space-y-6">
+            {result ? (
+              <ResultView result={result} isPro={profile?.subscriptionStatus === "pro"} />
+            ) : (
+              <Card className="border-dashed">
+                <CardContent className="py-12 text-center text-muted-foreground">
+                  <FileText className="h-10 w-10 mx-auto mb-3" />
+                  <p>Decode an LES on the Decode tab to see your annotated results here.</p>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
@@ -549,55 +587,175 @@ function AnomalyCard({ anomaly }: { anomaly: DetectedAnomaly }) {
   );
 }
 
-function EmptyStateGuide() {
+interface GuideItem {
+  code: string;
+  name: string;
+  description: string;
+  exampleAmount: number;
+  taxable: boolean;
+}
+
+interface GuideSection {
+  title: string;
+  icon: React.ComponentType<{ className?: string }>;
+  description: string;
+  items: GuideItem[];
+  isLeave?: boolean;
+}
+
+function getGuideSections(payGrade: string): GuideSection[] {
+  const isEnlisted = payGrade.startsWith("E");
+  const isOfficer = payGrade.startsWith("O");
+  const basePay = isOfficer ? 5500 : isEnlisted ? 3200 : 4400;
+  const bah = isOfficer ? 2100 : isEnlisted ? 1500 : 1800;
+  const bas = isEnlisted ? 452.56 : 311.68;
+
+  return [
+    {
+      title: "Entitlements",
+      icon: DollarSign,
+      description: "All pay and allowances you are authorized to receive",
+      items: [
+        { code: "BASE PAY", name: "Basic Pay", description: "Your monthly salary based on pay grade and years of service. Taxable income.", exampleAmount: basePay, taxable: true },
+        { code: "BAH", name: "Basic Allowance for Housing", description: "Monthly allowance for housing costs based on duty station ZIP, pay grade, and dependency status. Tax-free.", exampleAmount: bah, taxable: false },
+        { code: "BAS", name: "Basic Allowance for Subsistence", description: "Monthly food allowance. Enlisted members receive a higher rate. Tax-free.", exampleAmount: bas, taxable: false },
+        { code: "COLA", name: "Cost of Living Allowance", description: "Additional allowance for high-cost areas (CONUS) or overseas. Tax-free.", exampleAmount: 0, taxable: false },
+        { code: "FSA", name: "Family Separation Allowance", description: "Paid when separated from dependents 30+ days due to orders. $250/month. Tax-free.", exampleAmount: 250, taxable: false },
+        { code: "HDP", name: "Hardship Duty Pay", description: "Extra pay for duty in hardship locations. $50–$150/month.", exampleAmount: 100, taxable: true },
+        { code: "HFP/IDP", name: "Hostile Fire / Imminent Danger Pay", description: "Paid when serving in a designated hostile fire zone. $225/month. Tax-free under CZTE.", exampleAmount: 225, taxable: false },
+      ],
+    },
+    {
+      title: "Deductions",
+      icon: MinusCircle,
+      description: "Mandatory and voluntary withholdings from your pay",
+      items: [
+        { code: "FITW", name: "Federal Income Tax Withholding", description: "Federal income tax based on W-4. Allowances like BAH and BAS are not taxed.", exampleAmount: -(basePay * 0.15), taxable: true },
+        { code: "SITW", name: "State Income Tax Withholding", description: "State tax based on State of Legal Residence. Some states have no income tax.", exampleAmount: -(basePay * 0.04), taxable: true },
+        { code: "FICA-SS", name: "Social Security Tax (OASDI)", description: "6.2% of taxable wages up to the annual cap.", exampleAmount: -(basePay * 0.062), taxable: true },
+        { code: "FICA-MED", name: "Medicare Tax", description: "1.45% of all taxable wages, no cap.", exampleAmount: -(basePay * 0.0145), taxable: true },
+        { code: "SGLI", name: "Servicemembers Group Life Insurance", description: "Life insurance premium. Maximum coverage $500,000 at $25/month.", exampleAmount: -25, taxable: false },
+        { code: "TSP", name: "Thrift Savings Plan Contribution", description: "Retirement contribution. Government matches up to 5% under BRS.", exampleAmount: -(basePay * 0.05), taxable: false },
+      ],
+    },
+    {
+      title: "Allotments",
+      icon: ArrowRightLeft,
+      description: "Voluntary recurring payments you have set up",
+      items: [
+        { code: "DISCRETIONARY", name: "Discretionary Allotment", description: "Voluntary allotments to bank accounts or family. Manage in myPay.", exampleAmount: -500, taxable: false },
+        { code: "CHARITY", name: "Combined Federal Campaign", description: "Voluntary charitable donations through CFC.", exampleAmount: -20, taxable: false },
+        { code: "REPAY", name: "Loan/Debt Repayment", description: "Allotments to repay military debts, advance pay, or excess leave.", exampleAmount: 0, taxable: false },
+      ],
+    },
+    {
+      title: "Leave",
+      icon: Calendar,
+      description: "Your leave balance and usage tracking",
+      isLeave: true,
+      items: [
+        { code: "BF BAL", name: "Brought Forward Balance", description: "Leave carried over from previous fiscal year. Max 60 days (special rules up to 120).", exampleAmount: 15, taxable: false },
+        { code: "EARNED", name: "Leave Earned", description: "2.5 days/month, 30/year.", exampleAmount: 2.5, taxable: false },
+        { code: "USED", name: "Leave Used", description: "Days taken this period.", exampleAmount: 0, taxable: false },
+        { code: "CR BAL", name: "Current Balance", description: "Available leave. Use-or-lose above 60 days must be taken before Sep 30.", exampleAmount: 17.5, taxable: false },
+        { code: "ETS BAL", name: "ETS Balance", description: "Projected leave balance at end of term of service.", exampleAmount: 45, taxable: false },
+      ],
+    },
+  ];
+}
+
+function StaticGuide({ payGrade }: { payGrade: string }) {
+  const sections = useMemo(() => getGuideSections(payGrade), [payGrade]);
   return (
-    <Card className="border-dashed">
-      <CardContent className="pt-6 space-y-4">
-        <div className="text-center py-6">
-          <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-          <h2 className="text-xl font-semibold mb-1">What you'll see after decoding</h2>
-          <p className="text-sm text-muted-foreground max-w-md mx-auto">
-            Every code on your LES — explained in plain English. Plus we cross-check the math, flag anomalies, and let you share any line in a tap.
+    <div className="space-y-4" data-testid="static-guide">
+      <Card className="border-primary/20 bg-primary/5">
+        <CardContent className="pt-6">
+          <h2 className="text-lg font-semibold mb-1 flex items-center gap-2">
+            <FileText className="h-5 w-5 text-primary" /> Reference: Every line on your LES
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Even before you paste an LES, here's what every code means — with example amounts for {payGrade}.
+            Tap any section to expand.
           </p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
-          <FeatureBullet
-            icon={<DollarSign className="h-5 w-5" />}
-            title="Plain-English glossary"
-            body="BASE PAY, BAH, FSA, SGLI, TSP, FICA-MED — all 30+ common LES codes explained."
-          />
-          <FeatureBullet
-            icon={<CheckCircle2 className="h-5 w-5" />}
-            title="Math reconciliation"
-            body="We add up your entitlements, deductions, and allotments to verify the printed totals."
-          />
-          <FeatureBullet
-            icon={<AlertTriangle className="h-5 w-5" />}
-            title="Anomaly detection"
-            body="Predatory allotments, missing BAH, zero TSP contributions, leave overages, and more."
-          />
-        </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+      {sections.map(s => (
+        <GuideSectionCard key={s.title} section={s} />
+      ))}
+      <Card>
+        <CardContent className="pt-6">
+          <h3 className="font-semibold mb-2">Understanding Your LES</h3>
+          <ul className="space-y-1.5 text-sm text-muted-foreground list-disc pl-5">
+            <li>Your LES is produced on the 1st and 15th and is available on myPay.</li>
+            <li>Review every LES — errors in pay grade, years of service, or allowances can cost thousands.</li>
+            <li>Tax-free allowances (BAH, BAS) are a major military benefit not shown on your W-2.</li>
+            <li>Example amounts are for {payGrade}; your actual amounts may vary.</li>
+          </ul>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 
-function FeatureBullet({
-  icon,
-  title,
-  body,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  body: string;
-}) {
+function GuideSectionCard({ section }: { section: GuideSection }) {
+  const [open, setOpen] = useState(false);
+  const Icon = section.icon;
   return (
-    <div className="border rounded-md p-3">
-      <div className="flex items-center gap-2 font-medium text-sm mb-1">
-        {icon} {title}
-      </div>
-      <p className="text-xs text-muted-foreground">{body}</p>
-    </div>
+    <Card data-testid={`guide-section-${section.title.toLowerCase()}`}>
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        className="w-full text-left"
+      >
+        <CardContent className="pt-5 pb-5">
+          <div className="flex items-center gap-3">
+            <Icon className="h-5 w-5 text-primary" />
+            <div className="flex-1">
+              <h3 className="font-semibold">{section.title}</h3>
+              <p className="text-xs text-muted-foreground">{section.description}</p>
+            </div>
+            {open ? (
+              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+            ) : (
+              <ChevronRight className="h-4 w-4 text-muted-foreground" />
+            )}
+          </div>
+        </CardContent>
+      </button>
+      {open && (
+        <div className="border-t">
+          {section.items.map(item => (
+            <div key={item.code} className="px-5 py-3 border-b last:border-b-0">
+              <div className="flex items-start justify-between mb-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded text-muted-foreground">
+                    {item.code}
+                  </span>
+                  <span className="font-medium text-sm">{item.name}</span>
+                </div>
+                <div className="text-right ml-3">
+                  <span className="font-semibold text-sm">
+                    {section.isLeave
+                      ? `${item.exampleAmount.toFixed(1)} days`
+                      : formatCurrency(item.exampleAmount)}
+                  </span>
+                  {!section.isLeave && (
+                    <span
+                      className={`block text-xs ${item.taxable ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}`}
+                    >
+                      {item.taxable ? "Taxable" : "Tax-free"}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed mt-1">
+                {item.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+    </Card>
   );
 }
 
