@@ -20,11 +20,14 @@ export interface Subscription {
   isActive: boolean;
 }
 
+export type UserRole = "service_member" | "spouse" | "veteran" | "family";
+
 export interface UserProfile {
   rank: string;
   yearsOfService: number;
   location: string;
   hasDependents: boolean;
+  role?: UserRole;
 }
 
 interface BudgetContextType {

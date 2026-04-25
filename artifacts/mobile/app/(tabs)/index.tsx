@@ -185,9 +185,10 @@ export default function DashboardScreen() {
     });
   }, []);
 
-  const basePay = profile ? getBasePay(profile.rank, profile.yearsOfService) : 0;
-  const bas = profile ? getBAS(profile.rank) : 0;
-  const bah = profile ? (getBAH(profile.location, profile.rank, profile.hasDependents) || 0) : 0;
+  const hasMilitaryProfile = !!profile && profile.role !== "family" && !!profile.rank;
+  const basePay = hasMilitaryProfile ? getBasePay(profile!.rank, profile!.yearsOfService) : 0;
+  const bas = hasMilitaryProfile ? getBAS(profile!.rank) : 0;
+  const bah = hasMilitaryProfile ? (getBAH(profile!.location, profile!.rank, profile!.hasDependents) || 0) : 0;
   const totalIncome = basePay + bas + bah;
 
   const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
@@ -288,7 +289,7 @@ export default function DashboardScreen() {
               iconColor={colors.gold}
               label="Base Pay"
               amount={basePay}
-              detail={profile ? `${profile.rank} / ${profile.yearsOfService}+ years of service` : "Set up profile to calculate"}
+              detail={hasMilitaryProfile ? `${profile!.rank} / ${profile!.yearsOfService}+ years of service` : "Set up profile to calculate"}
             />
             <View style={[styles.accountDivider, { backgroundColor: colors.border }]} />
             <AccountRow
@@ -297,7 +298,7 @@ export default function DashboardScreen() {
               iconColor={colors.primary}
               label="BAH"
               amount={bah}
-              detail={profile ? `${profile.location} / ${profile.hasDependents ? "With" : "Without"} dependents` : "Set up profile to calculate"}
+              detail={hasMilitaryProfile ? `${profile!.location} / ${profile!.hasDependents ? "With" : "Without"} dependents` : "Set up profile to calculate"}
             />
             <View style={[styles.accountDivider, { backgroundColor: colors.border }]} />
             <AccountRow
@@ -306,7 +307,7 @@ export default function DashboardScreen() {
               iconColor={colors.success}
               label="BAS"
               amount={bas}
-              detail={profile ? (profile.rank.startsWith("E-") ? "Enlisted rate" : "Officer rate") : undefined}
+              detail={hasMilitaryProfile ? (profile!.rank.startsWith("E-") ? "Enlisted rate" : "Officer rate") : undefined}
             />
             <View style={[styles.accountDivider, { backgroundColor: colors.border }]} />
             <AccountRow

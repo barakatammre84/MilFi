@@ -61,6 +61,7 @@ export default function ProfileScreen() {
       yearsOfService: parseInt(years),
       location,
       hasDependents: hasDep,
+      role: profile?.role,
     });
     router.back();
   };
