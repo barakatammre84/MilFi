@@ -93,12 +93,16 @@ router.post(
         res.status(400).json({ error: "PDF body required (Content-Type: application/pdf)" });
         return;
       }
-      // Use the inner module path to avoid pdf-parse's top-level test PDF read.
-      const pdfParseMod = await import("pdf-parse/lib/pdf-parse.js");
-      const pdfParse = (pdfParseMod as { default?: (b: Buffer) => Promise<{ text: string }> }).default
-        ?? (pdfParseMod as unknown as (b: Buffer) => Promise<{ text: string }>);
-      const result = await pdfParse(req.body);
-      const text = result?.text ?? "";
+      // pdf-parse v1 ships a Node-friendly default function that takes a Buffer.
+      // Use the inner module path to avoid the package's top-level test-PDF read
+      // that triggers ENOENT on first import in some bundles.
+      const pdfParseMod = (await import("pdf-parse/lib/pdf-parse.js")) as
+        | { default: (b: Buffer) => Promise<{ text: string }> }
+        | ((b: Buffer) => Promise<{ text: string }>);
+      const pdfParse =
+        typeof pdfParseMod === "function" ? pdfParseMod : pdfParseMod.default;
+      const out = await pdfParse(req.body);
+      const text = out?.text ?? "";
       if (!text.trim()) {
         res.status(422).json({
           error: "Could not extract text from this PDF. Scanned/image LES PDFs aren't supported yet — paste the text instead.",
