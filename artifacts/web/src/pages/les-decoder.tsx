@@ -56,6 +56,12 @@ export function LesDecoderPage() {
   const [text, setText] = useState("");
   const profileDeps = !!profile?.dependencyStatus && profile.dependencyStatus !== "single";
   const [hasDependents, setHasDependents] = useState<boolean>(profileDeps);
+  const [hasDependentsTouched, setHasDependentsTouched] = useState<boolean>(false);
+  // Sync from profile when it loads/changes, unless the user has manually
+  // overridden the toggle in this session.
+  useEffect(() => {
+    if (!hasDependentsTouched) setHasDependents(profileDeps);
+  }, [profileDeps, hasDependentsTouched]);
   const [result, setResult] = useState<AnnotatedLesResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -196,7 +202,10 @@ export function LesDecoderPage() {
                         <input
                           type="checkbox"
                           checked={hasDependents}
-                          onChange={e => setHasDependents(e.target.checked)}
+                          onChange={e => {
+                            setHasDependentsTouched(true);
+                            setHasDependents(e.target.checked);
+                          }}
                           data-testid="check-deps"
                         />
                         I have dependents
@@ -233,7 +242,7 @@ export function LesDecoderPage() {
                       onClick={() => fileInputRef.current?.click()}
                     >
                       <Upload className="h-10 w-10 mx-auto mb-2 text-muted-foreground" />
-                      <p className="font-medium">Drop your LES PDF or click to browse</p>
+                      <p className="font-medium">Click to upload your LES PDF</p>
                       <p className="text-sm text-muted-foreground mt-1">
                         Up to 5 MB. Your LES never leaves our server unencrypted, and nothing is stored unless you save it.
                       </p>
@@ -242,7 +251,10 @@ export function LesDecoderPage() {
                       <input
                         type="checkbox"
                         checked={hasDependents}
-                        onChange={e => setHasDependents(e.target.checked)}
+                        onChange={e => {
+                          setHasDependentsTouched(true);
+                          setHasDependents(e.target.checked);
+                        }}
                       />
                       I have dependents
                     </label>
