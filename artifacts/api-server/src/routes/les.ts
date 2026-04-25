@@ -116,7 +116,14 @@ router.post(
       res.json(annotated);
     } catch (err) {
       req.log.error({ err }, "LES parse-pdf failed");
-      res.status(500).json({ error: "Failed to parse PDF" });
+      // Treat extraction failures as user-facing input errors (422) with the
+      // same "paste instead" guidance as the empty-text branch — invalid PDFs,
+      // password-protected PDFs, and scanned PDFs all share the same recovery
+      // path for the user.
+      res.status(422).json({
+        error:
+          "Could not extract text from this PDF. Scanned/image LES PDFs aren't supported yet — paste the text instead.",
+      });
     }
   },
 );

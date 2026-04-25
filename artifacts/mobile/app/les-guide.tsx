@@ -244,7 +244,10 @@ function LesDecoderContent() {
             isPro={isPro}
             onSavePress={() => {
               void trackEvent("les_save_clicked", { anomalyCount: result.anomalyCount });
-              Alert.alert("Saved", "Your LES has been saved to history.");
+              Alert.alert(
+                "Coming soon",
+                "Saving your decoded LES to history is on the way. We've recorded your interest.",
+              );
             }}
             onComparePress={() => {
               void trackEvent("les_compare_clicked", { anomalyCount: result.anomalyCount });
