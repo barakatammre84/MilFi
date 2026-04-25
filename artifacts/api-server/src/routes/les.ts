@@ -73,8 +73,6 @@ router.post("/les/parse-text", async (req: Request, res: Response): Promise<void
       res.status(400).json({ error: "text is required" });
       return;
     }
-    // Use Buffer.byteLength for true UTF-8 byte size — consistent with the
-    // event-payload validator and resilient to multi-byte characters.
     if (Buffer.byteLength(text, "utf8") > MAX_TEXT_BYTES) {
       res.status(413).json({ error: "LES text too large" });
       return;
@@ -118,10 +116,7 @@ router.post(
       res.json(annotated);
     } catch (err) {
       req.log.error({ err }, "LES parse-pdf failed");
-      // Treat extraction failures as user-facing input errors (422) with the
-      // same "paste instead" guidance as the empty-text branch — invalid PDFs,
-      // password-protected PDFs, and scanned PDFs all share the same recovery
-      // path for the user.
+      // All extraction failures (invalid/password-protected/scanned) share the same recovery: paste the text.
       res.status(422).json({
         error:
           "Could not extract text from this PDF. Scanned/image LES PDFs aren't supported yet — paste the text instead.",
