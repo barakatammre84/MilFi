@@ -539,35 +539,45 @@ function LineItemRow({ item }: { item: AnnotatedLineItem }) {
       className={`border rounded-lg p-3 ${hasAnomalies ? "border-amber-500/50 bg-amber-500/5" : ""}`}
       data-testid={`line-${item.code}`}
     >
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        className="w-full flex items-start justify-between text-left"
-      >
-        <div className="flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-sm font-semibold">{item.code}</span>
-            <span className="text-sm text-muted-foreground">— {item.name}</span>
-            {item.taxable === true && <Badge variant="secondary">Taxable</Badge>}
-            {item.taxable === false && <Badge variant="outline">Tax-free</Badge>}
-            {hasAnomalies && (
-              <Badge className="bg-amber-500/20 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20">
-                {item.anomalies.length} flag{item.anomalies.length > 1 ? "s" : ""}
-              </Badge>
-            )}
+      <div className="flex items-start justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => setOpen(o => !o)}
+          className="flex-1 flex items-start justify-between text-left"
+        >
+          <div className="flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-mono text-sm font-semibold">{item.code}</span>
+              <span className="text-sm text-muted-foreground">— {item.name}</span>
+              {item.taxable === true && <Badge variant="secondary">Taxable</Badge>}
+              {item.taxable === false && <Badge variant="outline">Tax-free</Badge>}
+              {hasAnomalies && (
+                <Badge className="bg-amber-500/20 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20">
+                  {item.anomalies.length} flag{item.anomalies.length > 1 ? "s" : ""}
+                </Badge>
+              )}
+            </div>
           </div>
-        </div>
-        <span className="font-mono font-semibold ml-3">{formatCurrency(item.amount)}</span>
-      </button>
+          <span className="font-mono font-semibold ml-3">{formatCurrency(item.amount)}</span>
+        </button>
+        {/* Always-visible per-line share affordance — no need to expand the row first. */}
+        <Button
+          size="icon"
+          variant="ghost"
+          onClick={onShare}
+          aria-label={`Share ${item.code}`}
+          data-testid={`share-${item.code}`}
+          className="h-8 w-8 shrink-0"
+        >
+          <Share2 className="h-4 w-4" />
+        </Button>
+      </div>
       {open && (
         <div className="mt-3 space-y-3 border-t pt-3">
           <p className="text-sm">{item.description}</p>
           {item.anomalies.map(a => (
             <AnomalyCard key={a.ruleId} anomaly={a} />
           ))}
-          <Button size="sm" variant="outline" onClick={onShare} data-testid={`share-${item.code}`}>
-            <Share2 className="h-3.5 w-3.5 mr-2" /> Share this line
-          </Button>
         </div>
       )}
     </div>
