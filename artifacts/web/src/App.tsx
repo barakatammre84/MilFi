@@ -26,6 +26,8 @@ import { SpouseToolsPage } from "./pages/spouse-tools";
 import { SpouseOnboardingPage } from "./pages/spouse-onboarding";
 import { AllotmentAuditorPage } from "./pages/allotment-auditor";
 import { DtiCalculatorPage } from "./pages/dti-calculator";
+import { PrivacyPage } from "./pages/privacy";
+import { TermsPage } from "./pages/terms";
 import NotFound from "@/pages/not-found";
 import { Layout } from "./components/layout";
 
@@ -146,6 +148,8 @@ function ClerkProviderWithRoutes() {
               <Route path="/pricing" component={PricingPage} />
               <Route path="/success" component={SuccessPage} />
               <Route path="/cancel" component={CancelPage} />
+              <Route path="/privacy" component={PrivacyPage} />
+              <Route path="/terms" component={TermsPage} />
               <Route component={NotFound} />
             </Switch>
           </Layout>

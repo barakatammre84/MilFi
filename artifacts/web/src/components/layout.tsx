@@ -125,6 +125,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <Link href="/pay-calculator" className="hover:text-foreground transition-colors">Pay Calculator</Link>
               <Link href="/bah-lookup" className="hover:text-foreground transition-colors">BAH Lookup</Link>
               <Link href="/pricing" className="hover:text-foreground transition-colors">Pro</Link>
+              <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
+              <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
             </nav>
             <p className="text-xs text-muted-foreground text-center md:text-right max-w-sm">
               Military Finance, Simplified. Not affiliated with the Department of Defense.

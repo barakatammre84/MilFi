@@ -25,15 +25,25 @@ interface EmptyStateProps {
   icon: keyof typeof Feather.glyphMap;
   title: string;
   description: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  actionIcon?: keyof typeof Feather.glyphMap;
 }
 
-export function EmptyState({ icon, title, description }: EmptyStateProps) {
+export function EmptyState({
+  icon,
+  title,
+  description,
+  actionLabel,
+  onAction,
+  actionIcon,
+}: EmptyStateProps) {
   const colors = useColors();
 
   return (
     <View style={styles.emptyContainer}>
-      <View style={[styles.emptyIcon, { backgroundColor: colors.primary + "14" }]}>
-        <Feather name={icon} size={32} color={colors.primary} />
+      <View style={[styles.emptyIcon, { backgroundColor: colors.gold + "18" }]}>
+        <Feather name={icon} size={30} color={colors.gold} />
       </View>
       <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
         {title}
@@ -41,6 +51,25 @@ export function EmptyState({ icon, title, description }: EmptyStateProps) {
       <Text style={[styles.emptyDescription, { color: colors.mutedForeground }]}>
         {description}
       </Text>
+      {actionLabel && onAction ? (
+        <TouchableOpacity
+          style={[
+            styles.emptyAction,
+            { backgroundColor: colors.gold, borderRadius: colors.radius },
+          ]}
+          onPress={onAction}
+          accessibilityRole="button"
+          accessibilityLabel={actionLabel}
+          activeOpacity={0.85}
+        >
+          {actionIcon ? (
+            <Feather name={actionIcon} size={15} color={colors.background} />
+          ) : null}
+          <Text style={[styles.emptyActionText, { color: colors.background }]}>
+            {actionLabel}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
     </View>
   );
 }
@@ -133,5 +162,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Inter_600SemiBold",
     textAlign: "center",
+  },
+  emptyAction: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 22,
+    marginTop: 12,
+  },
+  emptyActionText: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 0.4,
   },
 });

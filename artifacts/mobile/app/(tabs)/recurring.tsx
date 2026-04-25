@@ -102,8 +102,11 @@ export default function RecurringScreen() {
         ListEmptyComponent={
           <EmptyState
             icon="repeat"
-            title="No subscriptions yet"
-            description={"Track your recurring bills and subscriptions.\nTap + to add one."}
+            title="Track every recurring charge"
+            description="Streaming, gym, insurance, storage — add them once and we'll add them up so nothing surprises you."
+            actionLabel="Add First Subscription"
+            actionIcon="plus"
+            onAction={() => setShowAdd(true)}
           />
         }
         renderItem={({ item }) => (

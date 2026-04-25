@@ -1,22 +1,40 @@
 {
   "expo": {
-    "name": "MilitaryFinance",
-    "slug": "mobile",
+    "name": "MilFi",
+    "slug": "milfi",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
+    "scheme": "milfi",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "description": "Military finance, simplified. Pay calculator, BAH lookup, LES decoder, deployment savings, SCRA tools — built for service members and their families.",
+    "primaryColor": "#D4AF37",
     "splash": {
       "image": "./assets/images/icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0B1A2E"
+      "backgroundColor": "#0F1109"
     },
     "ios": {
-      "supportsTablet": false
+      "bundleIdentifier": "com.milfi.app",
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "LSApplicationCategoryType": "public.app-category.finance"
+      }
     },
-    "android": {},
+    "android": {
+      "package": "com.milfi.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#0F1109"
+      }
+    },
     "web": {
       "favicon": "./assets/images/icon.png"
     },

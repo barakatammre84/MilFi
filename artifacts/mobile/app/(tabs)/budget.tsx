@@ -116,9 +116,12 @@ export default function BudgetScreen() {
         <View style={[styles.catList, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
           {categoryTotals.length === 0 ? (
             <EmptyState
-              icon="inbox"
-              title="No expenses yet"
-              description="Tap + to add your first expense."
+              icon="pie-chart"
+              title="Build your budget"
+              description="Track where your money goes each month — start with rent, groceries, or that auto-pay you keep forgetting about."
+              actionLabel="Add First Expense"
+              actionIcon="plus"
+              onAction={() => setShowAddModal(true)}
             />
           ) : (
             categoryTotals.map((cat) => (
@@ -140,9 +143,12 @@ export default function BudgetScreen() {
           contentContainerStyle={styles.recentList}
           ListEmptyComponent={
             <EmptyState
-              icon="inbox"
-              title="No expenses recorded"
-              description="Your recent expenses will appear here."
+              icon="clock"
+              title="Nothing logged yet"
+              description="Your recent transactions will show up here as soon as you add one."
+              actionLabel="Add Expense"
+              actionIcon="plus"
+              onAction={() => setShowAddModal(true)}
             />
           }
           renderItem={({ item }) => {
