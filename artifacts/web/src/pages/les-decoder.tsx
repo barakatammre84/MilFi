@@ -397,7 +397,10 @@ function ProActionButtons({ isPro, anomalyCount }: { isPro: boolean; anomalyCoun
 function UpgradeButton() {
   return (
     <Link href="/upgrade">
-      <Button data-testid="button-upgrade-to-save">
+      <Button
+        data-testid="button-upgrade-to-save"
+        onClick={() => void trackEvent("les_upgrade_clicked")}
+      >
         <Star className="h-4 w-4 mr-2" /> Upgrade to save & compare
       </Button>
     </Link>

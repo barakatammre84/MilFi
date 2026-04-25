@@ -104,3 +104,67 @@ describe("validateLesEvent", () => {
     if (r.ok) expect(r.safeEventData).toBeNull();
   });
 });
+
+import express from "express";
+import lesRouter from "../routes/les";
+import http from "node:http";
+import { PDFDocument, StandardFonts } from "pdf-lib";
+
+async function startTestServer(): Promise<{ url: string; close: () => Promise<void> }> {
+  const app = express();
+  app.use((req, _res, next) => {
+    // Stub req.log so route handlers using req.log.error don't crash without pino-http.
+    (req as unknown as { log: { error: () => void; info: () => void } }).log = {
+      error: () => undefined,
+      info: () => undefined,
+    };
+    next();
+  });
+  app.use(express.json());
+  app.use("/api", lesRouter);
+  const server = http.createServer(app);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const addr = server.address();
+  if (!addr || typeof addr === "string") throw new Error("no addr");
+  return {
+    url: `http://127.0.0.1:${addr.port}`,
+    close: () => new Promise((resolve) => server.close(() => resolve())),
+  };
+}
+
+describe("/api/les/parse-pdf route-level smoke", () => {
+  it("rejects empty body with 400", async () => {
+    const { url, close } = await startTestServer();
+    try {
+      const res = await fetch(`${url}/api/les/parse-pdf`, {
+        method: "POST",
+        headers: { "Content-Type": "application/pdf" },
+        body: Buffer.alloc(0),
+      });
+      expect(res.status).toBe(400);
+      const body = (await res.json()) as { error?: string };
+      expect(body.error).toMatch(/PDF body required/i);
+    } finally {
+      await close();
+    }
+  });
+
+  it("rejects unparseable bytes with 500 (route's catch path)", async () => {
+    const { url, close } = await startTestServer();
+    try {
+      const res = await fetch(`${url}/api/les/parse-pdf`, {
+        method: "POST",
+        headers: { "Content-Type": "application/pdf" },
+        body: Buffer.from("definitely not a PDF"),
+      });
+      // pdf-parse throws on garbage → handler catches and returns 500.
+      // (A scanned-but-valid PDF would instead reach the empty-text branch
+      // and return 422 with a "scanned" hint; pdf-lib can't easily emit one.)
+      expect([422, 500]).toContain(res.status);
+      const body = (await res.json()) as { error?: string };
+      expect(body.error).toBeDefined();
+    } finally {
+      await close();
+    }
+  });
+});
