@@ -20,6 +20,13 @@ import {
   getBAS,
   getBasePay,
 } from "@/constants/militaryData";
+import {
+  ROLE_OPTIONS,
+  locationCopy,
+  onboardingRankCopy,
+  stepsForRole,
+  summaryCopy,
+} from "@/constants/userRoles";
 import { useBudget, type UserRole } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -37,124 +44,6 @@ const locationItems = BAH_LOCATIONS.map((loc) => ({
   label: loc,
   value: loc,
 }));
-
-type RoleOption = {
-  value: UserRole;
-  label: string;
-  sublabel: string;
-  icon: keyof typeof Feather.glyphMap;
-};
-
-const ROLE_OPTIONS: RoleOption[] = [
-  {
-    value: "service_member",
-    label: "Active Service Member",
-    sublabel: "Active Duty, Reserves, or Guard",
-    icon: "star",
-  },
-  {
-    value: "spouse",
-    label: "Military Spouse",
-    sublabel: "Tracking your household's finances",
-    icon: "heart",
-  },
-  {
-    value: "veteran",
-    label: "Veteran",
-    sublabel: "Separated or retired from service",
-    icon: "shield",
-  },
-  {
-    value: "family",
-    label: "Family Member",
-    sublabel: "Parent, sibling, or other supporter",
-    icon: "users",
-  },
-];
-
-type StepName = "welcome" | "role" | "rank" | "location" | "summary" | "family-summary";
-
-function stepsForRole(role: UserRole): StepName[] {
-  if (role === "family") {
-    return ["welcome", "role", "family-summary"];
-  }
-  return ["welcome", "role", "rank", "location", "summary"];
-}
-
-function rankCopy(role: UserRole) {
-  switch (role) {
-    case "spouse":
-      return {
-        title: "Your service member's rank",
-        body: "We'll calculate household military pay using current 2024 pay tables.",
-        rankLabel: "Their Pay Grade",
-        yearsLabel: "Their Years of Service",
-      };
-    case "veteran":
-      return {
-        title: "What was your last rank?",
-        body: "We use this to estimate historical pay and tailor benefit calculators.",
-        rankLabel: "Last Pay Grade",
-        yearsLabel: "Years of Service at Separation",
-      };
-    case "service_member":
-    default:
-      return {
-        title: "What's your rank?",
-        body: "We'll calculate your base pay automatically using current 2024 pay tables.",
-        rankLabel: "Pay Grade",
-        yearsLabel: "Years of Service",
-      };
-  }
-}
-
-function locationCopy(role: UserRole) {
-  switch (role) {
-    case "spouse":
-      return {
-        title: "Where is your service member stationed?",
-        body: "We'll pull the BAH rate for your duty station and dependent status.",
-        locationLabel: "Duty Station",
-      };
-    case "veteran":
-      return {
-        title: "Where were you last stationed?",
-        body: "Used for historical BAH lookup and PCS history.",
-        locationLabel: "Last Duty Station",
-      };
-    case "service_member":
-    default:
-      return {
-        title: "Where are you stationed?",
-        body: "We'll pull your BAH rate based on your duty station and dependent status.",
-        locationLabel: "Duty Station",
-      };
-  }
-}
-
-function summaryCopy(role: UserRole, rank: string) {
-  switch (role) {
-    case "spouse":
-      return {
-        title: "You're all set.",
-        body: `Here's what your household earns each month with ${rank} as the service member.`,
-        totalLabel: "ESTIMATED HOUSEHOLD MILITARY PAY",
-      };
-    case "veteran":
-      return {
-        title: "Welcome back.",
-        body: `Here's what ${rank} earned at separation. Use it as a baseline for budgeting and benefit comparisons.`,
-        totalLabel: "ESTIMATED PAY AT SEPARATION",
-      };
-    case "service_member":
-    default:
-      return {
-        title: `You're all set, ${rank}.`,
-        body: "Here's what we estimate you're earning each month based on your profile.",
-        totalLabel: "ESTIMATED MONTHLY PAY",
-      };
-  }
-}
 
 function formatCurrency(n: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -573,7 +462,7 @@ function RankStep({
   onRank: (v: string) => void;
   onYears: (v: string) => void;
 }) {
-  const copy = rankCopy(role);
+  const copy = onboardingRankCopy(role);
   return (
     <View style={styles.stepContent}>
       <Text style={[styles.eyebrow, { color: colors.mutedForeground }]}>

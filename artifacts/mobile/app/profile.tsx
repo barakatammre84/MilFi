@@ -14,88 +14,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PickerSelect } from "@/components/PickerSelect";
 import { ALL_RANKS, BAH_LOCATIONS } from "@/constants/militaryData";
+import {
+  ROLE_OPTIONS,
+  eyebrowForRole,
+  profileSectionCopy,
+} from "@/constants/userRoles";
 import { useBudget, type UserRole } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
-
-type RoleOption = {
-  value: UserRole;
-  label: string;
-  sublabel: string;
-  icon: keyof typeof Feather.glyphMap;
-};
-
-const ROLE_OPTIONS: RoleOption[] = [
-  {
-    value: "service_member",
-    label: "Active Service Member",
-    sublabel: "Active Duty, Reserves, or Guard",
-    icon: "star",
-  },
-  {
-    value: "spouse",
-    label: "Military Spouse",
-    sublabel: "Tracking your household's finances",
-    icon: "heart",
-  },
-  {
-    value: "veteran",
-    label: "Veteran",
-    sublabel: "Separated or retired from service",
-    icon: "shield",
-  },
-  {
-    value: "family",
-    label: "Family Member",
-    sublabel: "Parent, sibling, or other supporter",
-    icon: "users",
-  },
-];
-
-function eyebrowForRole(role: UserRole): string {
-  switch (role) {
-    case "spouse":
-      return "MILITARY SPOUSE PROFILE";
-    case "veteran":
-      return "VETERAN PROFILE";
-    case "family":
-      return "FAMILY PROFILE";
-    case "service_member":
-    default:
-      return "MILITARY PROFILE";
-  }
-}
-
-function rankCopy(role: UserRole) {
-  switch (role) {
-    case "spouse":
-      return {
-        sectionTitle: "Service Member Details",
-        sectionHint:
-          "We use these to estimate household military pay and BAH.",
-        rankLabel: "Their Pay Grade",
-        yearsLabel: "Their Years of Service",
-        locationLabel: "Their Duty Station",
-      };
-    case "veteran":
-      return {
-        sectionTitle: "Service Details",
-        sectionHint:
-          "Used for historical pay estimates and benefit calculators.",
-        rankLabel: "Last Pay Grade",
-        yearsLabel: "Years of Service at Separation",
-        locationLabel: "Last Duty Station",
-      };
-    case "service_member":
-    default:
-      return {
-        sectionTitle: "Service Details",
-        sectionHint: "Powers your dashboard, BAH, and pay calculators.",
-        rankLabel: "Pay Grade",
-        yearsLabel: "Years of Service",
-        locationLabel: "Duty Station",
-      };
-  }
-}
 
 function ProBadge({ colors }: { colors: ReturnType<typeof useColors> }) {
   const { isPro } = useBudget();
@@ -160,7 +85,7 @@ export default function ProfileScreen() {
   }));
 
   const showsMilitaryFields = role !== "family";
-  const copy = rankCopy(role);
+  const copy = profileSectionCopy(role);
   const eyebrow = eyebrowForRole(role);
 
   const summaryRank = profile?.rank || rank;
