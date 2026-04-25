@@ -10,7 +10,7 @@ import {
   onboardingRankCopy,
   stepsForRole,
   summaryCopy,
-} from "../../constants/userRoles";
+} from "@workspace/shared";
 
 vi.mock("react-native", () => {
   const ReactLib = require("react") as typeof import("react");
