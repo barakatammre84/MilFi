@@ -1,0 +1,90 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`annotateLes - snapshot of full annotated payload > matches stable annotated structure for E-5 basic LES 1`] = `
+{
+  "annotated": {
+    "allotments": [
+      {
+        "amount": 500,
+        "anomalies": [],
+        "code": "DISCRETIONARY",
+      },
+      {
+        "amount": 20,
+        "anomalies": [],
+        "code": "CFC",
+      },
+    ],
+    "deductions": [
+      {
+        "amount": 458.59,
+        "anomalies": [],
+        "code": "FITW",
+        "taxable": true,
+      },
+      {
+        "amount": 189.55,
+        "anomalies": [],
+        "code": "FICA-SS",
+        "taxable": true,
+      },
+      {
+        "amount": 44.33,
+        "anomalies": [],
+        "code": "FICA-MED",
+        "taxable": true,
+      },
+      {
+        "amount": 25,
+        "anomalies": [],
+        "code": "SGLI",
+        "taxable": false,
+      },
+      {
+        "amount": 1,
+        "anomalies": [],
+        "code": "TSGLI",
+        "taxable": false,
+      },
+      {
+        "amount": 152.86,
+        "anomalies": [],
+        "code": "TSP",
+        "taxable": false,
+      },
+    ],
+    "entitlements": [
+      {
+        "amount": 3057.3,
+        "anomalies": [],
+        "code": "BASE PAY",
+        "taxable": true,
+      },
+      {
+        "amount": 1413,
+        "anomalies": [],
+        "code": "BAH",
+        "taxable": false,
+      },
+      {
+        "amount": 452.56,
+        "anomalies": [],
+        "code": "BAS",
+        "taxable": false,
+      },
+    ],
+  },
+  "anomalyCount": 0,
+  "computedTotals": {
+    "allotments": 520,
+    "deductions": 871.33,
+    "entitlements": 4922.860000000001,
+    "netPay": 3531.5300000000007,
+  },
+  "globalAnomalyRuleIds": [],
+  "reconciliation": {
+    "discrepancies": [],
+    "matches": true,
+  },
+}
+`;

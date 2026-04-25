@@ -54,3 +54,53 @@ describe("LES parse-pdf backend (pdf-parse import contract)", () => {
     );
   });
 });
+
+import { validateLesEvent, MAX_EVENT_DATA_BYTES } from "../routes/les";
+
+describe("validateLesEvent", () => {
+  it("accepts whitelisted eventType with no eventData", () => {
+    const r = validateLesEvent({ eventType: "les_pasted" });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.safeEventData).toBeNull();
+  });
+
+  it("accepts the new les_upgrade_clicked event with a small object payload", () => {
+    const r = validateLesEvent({
+      eventType: "les_upgrade_clicked",
+      eventData: { anomalyCount: 2 },
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.safeEventData).toEqual({ anomalyCount: 2 });
+  });
+
+  it("rejects unknown eventType with 400", () => {
+    const r = validateLesEvent({ eventType: "hax", eventData: {} });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.status).toBe(400);
+      expect(r.error).toMatch(/eventType/i);
+    }
+  });
+
+  it("rejects oversized eventData with 413 (byte-accurate)", () => {
+    const big = "x".repeat(MAX_EVENT_DATA_BYTES + 100);
+    const r = validateLesEvent({
+      eventType: "les_pasted",
+      eventData: { big },
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.status).toBe(413);
+      expect(r.error).toMatch(/large/i);
+    }
+  });
+
+  it("treats arrays as no-op (safeEventData=null) rather than rejecting hard", () => {
+    const r = validateLesEvent({
+      eventType: "les_pasted",
+      eventData: [1, 2, 3],
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.safeEventData).toBeNull();
+  });
+});

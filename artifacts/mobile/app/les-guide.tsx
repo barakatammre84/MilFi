@@ -24,6 +24,7 @@ import {
   type DetectedAnomaly,
 } from "@workspace/les-parser";
 
+import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
 
 function getApiBase(): string {
@@ -56,6 +57,7 @@ function LesDecoderContent() {
   const colors = useColors();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { isPro } = useBudget();
   const [text, setText] = useState("");
   const [hasDependents, setHasDependents] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -234,7 +236,26 @@ function LesDecoderContent() {
           </View>
         )}
 
-        {result && <ResultsView result={result} colors={colors} onShareLine={onShareLine} />}
+        {result && (
+          <ResultsView
+            result={result}
+            colors={colors}
+            onShareLine={onShareLine}
+            isPro={isPro}
+            onSavePress={() => {
+              void trackEvent("les_save_clicked", { anomalyCount: result.anomalyCount });
+              Alert.alert("Saved", "Your LES has been saved to history.");
+            }}
+            onComparePress={() => {
+              void trackEvent("les_compare_clicked", { anomalyCount: result.anomalyCount });
+              router.push("/les-history" as never);
+            }}
+            onUpgradePress={() => {
+              void trackEvent("les_upgrade_clicked", { anomalyCount: result.anomalyCount });
+              router.push("/upgrade");
+            }}
+          />
+        )}
 
         {!result && !loading && <StaticGuide colors={colors} />}
       </ScrollView>
@@ -246,10 +267,18 @@ function ResultsView({
   result,
   colors,
   onShareLine,
+  onSavePress,
+  onComparePress,
+  onUpgradePress,
+  isPro,
 }: {
   result: AnnotatedLesResult;
   colors: ReturnType<typeof useColors>;
   onShareLine: (item: AnnotatedLineItem) => void;
+  onSavePress: () => void;
+  onComparePress: () => void;
+  onUpgradePress: () => void;
+  isPro: boolean;
 }) {
   const { annotated, computedTotals, reconciliation, globalAnomalies, parsed } = result;
   return (
@@ -327,6 +356,47 @@ function ResultsView({
         colors={colors}
         onShareLine={onShareLine}
       />
+
+      <View style={[styles.sectionCard, { borderColor: colors.border, backgroundColor: colors.card }]}>
+        <Text style={[styles.sectionTitle, { color: colors.text, marginBottom: 4 }]}>
+          Save & track this LES
+        </Text>
+        <Text style={{ color: colors.mutedForeground, fontSize: 13, marginBottom: 12 }}>
+          Compare it month over month to catch creeping deductions before they become a debt notice.
+        </Text>
+        {isPro ? (
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <TouchableOpacity
+              testID="button-save-pro"
+              onPress={onSavePress}
+              style={[
+                styles.primaryBtn,
+                { flex: 1, backgroundColor: "transparent", borderWidth: 1, borderColor: colors.border },
+              ]}
+            >
+              <Feather name="save" size={14} color={colors.text} />
+              <Text style={[styles.primaryBtnText, { color: colors.text }]}>Save</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              testID="button-compare-pro"
+              onPress={onComparePress}
+              style={[styles.primaryBtn, { flex: 1, backgroundColor: colors.primary }]}
+            >
+              <Feather name="repeat" size={14} color="#fff" />
+              <Text style={styles.primaryBtnText}>Compare</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <TouchableOpacity
+            testID="button-upgrade-to-save"
+            onPress={onUpgradePress}
+            style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+          >
+            <Feather name="star" size={14} color="#fff" />
+            <Text style={styles.primaryBtnText}>Upgrade to save & compare</Text>
+          </TouchableOpacity>
+        )}
+      </View>
     </View>
   );
 }

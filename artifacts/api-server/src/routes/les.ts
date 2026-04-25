@@ -18,6 +18,7 @@ const ALLOWED_EVENT_TYPES = new Set([
   "les_share_clicked",
   "les_save_clicked",
   "les_compare_clicked",
+  "les_upgrade_clicked",
 ]);
 
 const MAX_TEXT_BYTES = 200_000;
@@ -120,23 +121,65 @@ router.post(
   },
 );
 
+// Cap analytics event payload to avoid abuse (logs/db ingest).
+export const MAX_EVENT_DATA_BYTES = 2048;
+
+export type ValidatedEvent =
+  | { ok: true; safeEventData: object | null }
+  | { ok: false; status: number; error: string };
+
+/**
+ * Pure validator for /les/event payloads. Extracted for unit testing.
+ * - Rejects unknown eventType (400).
+ * - Rejects non-serializable eventData (400).
+ * - Rejects eventData larger than MAX_EVENT_DATA_BYTES (413).
+ * - Silently coerces non-object eventData (arrays, primitives, null, undefined)
+ *   to a stored value of `null` rather than 400, so well-meaning clients that
+ *   send slightly off-shape payloads still get the eventType recorded.
+ */
+export function validateLesEvent(input: {
+  eventType?: unknown;
+  eventData?: unknown;
+}): ValidatedEvent {
+  const { eventType, eventData } = input;
+  if (typeof eventType !== "string" || !ALLOWED_EVENT_TYPES.has(eventType)) {
+    return { ok: false, status: 400, error: "Invalid eventType" };
+  }
+  if (eventData == null) return { ok: true, safeEventData: null };
+  if (typeof eventData !== "object" || Array.isArray(eventData)) {
+    return { ok: true, safeEventData: null };
+  }
+  let serialized: string;
+  try {
+    serialized = JSON.stringify(eventData);
+  } catch {
+    return { ok: false, status: 400, error: "eventData must be JSON-serializable" };
+  }
+  if (Buffer.byteLength(serialized, "utf8") > MAX_EVENT_DATA_BYTES) {
+    return { ok: false, status: 413, error: "eventData too large" };
+  }
+  return { ok: true, safeEventData: eventData as object };
+}
+
 router.post("/les/event", async (req: Request, res: Response): Promise<void> => {
   try {
-    const { eventType, eventData } = (req.body ?? {}) as {
+    const validated = validateLesEvent((req.body ?? {}) as {
       eventType?: unknown;
       eventData?: unknown;
-    };
-    if (typeof eventType !== "string" || !ALLOWED_EVENT_TYPES.has(eventType)) {
-      res.status(400).json({ error: "Invalid eventType" });
+    });
+    if (!validated.ok) {
+      res.status(validated.status).json({ error: validated.error });
       return;
     }
+    const eventType = (req.body as { eventType: string }).eventType;
+    const safeEventData = validated.safeEventData;
     const clerkId = clerkIdFromReq(req);
     const userId = await resolveProfileId(clerkId);
     await db.insert(analyticsEventsTable).values({
       userId,
       eventType,
       pageContext: "les_decoder",
-      eventData: (eventData && typeof eventData === "object") ? (eventData as object) : null,
+      eventData: safeEventData,
     });
     res.json({ success: true });
   } catch (err) {

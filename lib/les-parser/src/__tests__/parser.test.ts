@@ -136,3 +136,39 @@ describe("parseLesText - empty", () => {
     expect(parsed.warnings.length).toBeGreaterThan(0);
   });
 });
+
+describe("annotateLes - snapshot of full annotated payload", () => {
+  it("matches stable annotated structure for E-5 basic LES", () => {
+    const parsed = parseLesText(FIXTURE_E5_BASIC);
+    const annotated = annotateLes(parsed, { hasDependents: true });
+
+    // Snapshot a stable subset (drop volatile fields like dictionary descriptions
+    // that may evolve and aren't part of the annotation contract).
+    const snapshot = {
+      computedTotals: annotated.computedTotals,
+      reconciliation: annotated.reconciliation,
+      anomalyCount: annotated.anomalyCount,
+      annotated: {
+        entitlements: annotated.annotated.entitlements.map((i) => ({
+          code: i.code,
+          amount: i.amount,
+          taxable: i.taxable,
+          anomalies: i.anomalies.map((a) => a.ruleId),
+        })),
+        deductions: annotated.annotated.deductions.map((i) => ({
+          code: i.code,
+          amount: i.amount,
+          taxable: i.taxable,
+          anomalies: i.anomalies.map((a) => a.ruleId),
+        })),
+        allotments: annotated.annotated.allotments.map((i) => ({
+          code: i.code,
+          amount: i.amount,
+          anomalies: i.anomalies.map((a) => a.ruleId),
+        })),
+      },
+      globalAnomalyRuleIds: annotated.globalAnomalies.map((a) => a.ruleId).sort(),
+    };
+    expect(snapshot).toMatchSnapshot();
+  });
+});
