@@ -465,40 +465,43 @@ function LineItem({
         },
       ]}
     >
-      <TouchableOpacity onPress={() => setOpen(o => !o)} style={styles.lineItemHeader}>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.itemCode, { color: colors.text }]}>{item.code}</Text>
-          <Text style={[styles.itemName, { color: colors.muted }]}>{item.name}</Text>
-        </View>
-        <View style={{ alignItems: "flex-end" }}>
-          <Text style={[styles.itemAmount, { color: colors.text }]}>
-            {formatCurrency(item.amount)}
-          </Text>
-          <Text
-            style={[
-              styles.itemTaxFlag,
-              { color: item.taxable ? "#f59e0b" : "#10b981" },
-            ]}
-          >
-            {item.taxable ? "Taxable" : "Tax-free"}
-          </Text>
-        </View>
-      </TouchableOpacity>
+      <View style={styles.lineItemHeader}>
+        <TouchableOpacity onPress={() => setOpen(o => !o)} style={{ flex: 1, flexDirection: "row" }}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.itemCode, { color: colors.text }]}>{item.code}</Text>
+            <Text style={[styles.itemName, { color: colors.muted }]}>{item.name}</Text>
+          </View>
+          <View style={{ alignItems: "flex-end" }}>
+            <Text style={[styles.itemAmount, { color: colors.text }]}>
+              {formatCurrency(item.amount)}
+            </Text>
+            <Text
+              style={[
+                styles.itemTaxFlag,
+                { color: item.taxable ? "#f59e0b" : "#10b981" },
+              ]}
+            >
+              {item.taxable ? "Taxable" : "Tax-free"}
+            </Text>
+          </View>
+        </TouchableOpacity>
+        {/* Always-visible per-line share affordance — parity with web. */}
+        <TouchableOpacity
+          onPress={onShare}
+          accessibilityLabel={`Share ${item.code}`}
+          testID={`share-${item.code}`}
+          hitSlop={8}
+          style={{ paddingHorizontal: 8, paddingVertical: 4, marginLeft: 4 }}
+        >
+          <Feather name="share-2" size={18} color={colors.muted} />
+        </TouchableOpacity>
+      </View>
       {open && (
         <View style={{ marginTop: 8, gap: 8 }}>
           <Text style={[styles.itemDesc, { color: colors.text }]}>{item.description}</Text>
           {item.anomalies.map(a => (
             <AnomalyCard key={a.ruleId} anomaly={a} colors={colors} />
           ))}
-          <TouchableOpacity
-            onPress={onShare}
-            style={[styles.shareBtn, { borderColor: colors.border }]}
-          >
-            <Feather name="share-2" size={12} color={colors.text} />
-            <Text style={[styles.secondaryBtnText, { color: colors.text }]}>
-              Share this line
-            </Text>
-          </TouchableOpacity>
         </View>
       )}
     </View>
