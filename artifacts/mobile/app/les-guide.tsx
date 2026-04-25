@@ -1,309 +1,598 @@
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import * as Clipboard from "expo-clipboard";
+import Constants from "expo-constants";
+import React, { useCallback, useState } from "react";
 import {
+  ActivityIndicator,
+  Alert,
   Platform,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  buildShareSummary,
+  formatCurrency,
+  type AnnotatedLesResult,
+  type AnnotatedLineItem,
+  type DetectedAnomaly,
+} from "@workspace/les-parser";
 
-import { ProFeatureGate } from "@/components/ProFeatureGate";
-import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
-import { BASE_PAY_2024, BAS_RATES } from "@/constants/militaryData";
 
-interface LESLineItem {
-  code: string;
-  name: string;
-  description: string;
-  amount: number;
-  taxable: boolean;
+function getApiBase(): string {
+  if (Platform.OS === "web") return "/api";
+  const domain =
+    Constants.expoConfig?.extra?.EXPO_PUBLIC_DOMAIN ??
+    (typeof process !== "undefined"
+      ? (process.env as Record<string, string | undefined>).EXPO_PUBLIC_DOMAIN
+      : undefined);
+  if (!domain) return "/api";
+  const host = domain.includes("://") ? domain : `https://${domain}`;
+  return `${host}/api`;
 }
 
-interface LESSection {
-  title: string;
-  icon: keyof typeof Feather.glyphMap;
-  description: string;
-  items: LESLineItem[];
-  isLeave?: boolean;
-}
+const API_BASE = getApiBase();
 
-function getLesSections(payGrade: string, yearsOfService: number): LESSection[] {
-  const isEnlisted = payGrade.startsWith("E");
-  const isOfficer = payGrade.startsWith("O");
-
-  const payTable = BASE_PAY_2024[payGrade] || {};
-  const payKeys = Object.keys(payTable).map(Number).sort((a, b) => a - b);
-  const matchedKey = payKeys.reduce((best, k) => (k <= yearsOfService ? k : best), payKeys[0] ?? 0);
-  const basePay = payTable[matchedKey] ?? 3200;
-
-  const bas = isEnlisted ? BAS_RATES.enlisted : BAS_RATES.officer;
-  const bah = isOfficer ? 2100 : isEnlisted ? 1500 : 1800;
-
-  return [
-    {
-      title: "Entitlements",
-      icon: "plus-circle",
-      description: "All pay and allowances you receive",
-      items: [
-        { code: "BASE PAY", name: "Basic Pay", description: "Monthly salary based on pay grade and years of service. Taxable income.", amount: basePay, taxable: true },
-        { code: "BAH", name: "Basic Allowance for Housing", description: "Monthly allowance for housing costs. Rate depends on duty station, pay grade, and dependency status. Tax-free.", amount: bah, taxable: false },
-        { code: "BAS", name: "Basic Allowance for Subsistence", description: "Monthly food allowance. Enlisted receive higher rate. Tax-free.", amount: bas, taxable: false },
-        { code: "COLA", name: "Cost of Living Allowance", description: "Additional allowance for high-cost areas. Tax-free.", amount: 0, taxable: false },
-        { code: "FSA", name: "Family Separation Allowance", description: "Paid when separated from dependents 30+ days. $250/month. Tax-free.", amount: 250, taxable: false },
-        { code: "HDP", name: "Hardship Duty Pay", description: "Extra pay for hardship duty locations. $50-$150/month.", amount: 100, taxable: true },
-        { code: "HFP/IDP", name: "Hostile Fire / Imminent Danger", description: "For service in designated hostile zones. $225/month. Tax-free under CZTE.", amount: 225, taxable: false },
-      ],
-    },
-    {
-      title: "Deductions",
-      icon: "minus-circle",
-      description: "Mandatory and voluntary withholdings",
-      items: [
-        { code: "FITW", name: "Federal Income Tax", description: "Federal income tax based on W-4. Only on taxable pay (base pay, special pays).", amount: -(basePay * 0.15), taxable: true },
-        { code: "SITW", name: "State Income Tax", description: "Based on state of legal residence. Some states have no income tax.", amount: -(basePay * 0.04), taxable: true },
-        { code: "FICA-SS", name: "Social Security (OASDI)", description: "6.2% of taxable wages up to annual cap.", amount: -(basePay * 0.062), taxable: true },
-        { code: "FICA-MED", name: "Medicare Tax", description: "1.45% of all taxable wages, no cap.", amount: -(basePay * 0.0145), taxable: true },
-        { code: "SGLI", name: "SGLI Premium", description: "Life insurance. Max $500K coverage at $25/month.", amount: -25, taxable: false },
-        { code: "TSGLI", name: "Traumatic Injury Protection", description: "$1/month add-on to SGLI for qualifying injuries.", amount: -1, taxable: false },
-        { code: "TSP", name: "TSP Contribution", description: "Retirement savings. Traditional or Roth. Gov matches up to 5% under BRS.", amount: -(basePay * 0.05), taxable: false },
-        { code: "AFRDP", name: "Armed Forces Retirement", description: "Applies under certain retirement systems. Usually $0.", amount: 0, taxable: false },
-      ],
-    },
-    {
-      title: "Allotments",
-      icon: "repeat",
-      description: "Voluntary recurring payments",
-      items: [
-        { code: "DISCRETIONARY", name: "Discretionary Allotment", description: "Voluntary payments to bank accounts, family, or investments. Manage through myPay.", amount: -500, taxable: false },
-        { code: "CHARITY", name: "Combined Federal Campaign", description: "Voluntary charitable donations through CFC.", amount: -20, taxable: false },
-        { code: "REPAY", name: "Loan/Debt Repayment", description: "Allotments for military-related debts, advance pay, or excess leave.", amount: 0, taxable: false },
-      ],
-    },
-    {
-      title: "Leave",
-      icon: "calendar",
-      description: "Leave balance and usage tracking",
-      isLeave: true,
-      items: [
-        { code: "BF BAL", name: "Brought Forward Balance", description: "Leave carried from previous fiscal year. Max 60 days (special rules: up to 120).", amount: 15, taxable: false },
-        { code: "EARNED", name: "Leave Earned", description: "2.5 days per month (30/year). Accrues regardless of usage.", amount: 2.5, taxable: false },
-        { code: "USED", name: "Leave Used", description: "Days taken this period. Includes regular, emergency, and convalescent leave.", amount: 0, taxable: false },
-        { code: "CR BAL", name: "Current Balance", description: "Available leave. Use-or-lose above 60 days must be taken by Sep 30.", amount: 17.5, taxable: false },
-        { code: "ETS BAL", name: "ETS Balance", description: "Projected leave at End of Term. Important for terminal leave planning.", amount: 45, taxable: false },
-      ],
-    },
-  ];
-}
-
-function formatAmount(amount: number, isLeave?: boolean): string {
-  if (isLeave) return amount.toFixed(1);
-  if (amount === 0) return "$0.00";
-  const abs = Math.abs(amount);
-  const formatted = "$" + abs.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return amount < 0 ? `-${formatted}` : formatted;
+async function trackEvent(eventType: string, eventData?: Record<string, unknown>) {
+  try {
+    await fetch(`${API_BASE}/les/event`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eventType, eventData }),
+    });
+  } catch {
+    // best-effort
+  }
 }
 
 function LesDecoderContent() {
   const colors = useColors();
-  const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { profile } = useBudget();
+  const insets = useSafeAreaInsets();
+  const [text, setText] = useState("");
+  const [hasDependents, setHasDependents] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<AnnotatedLesResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const payGrade = profile?.rank || "E-5";
-  const yos = profile?.yearsOfService ?? 2;
-  const sections = getLesSections(payGrade, yos);
+  const onDecode = useCallback(async () => {
+    if (!text.trim()) return;
+    setError(null);
+    setLoading(true);
+    setResult(null);
+    try {
+      void trackEvent("les_pasted", { textLength: text.length });
+      const res = await fetch(`${API_BASE}/les/parse-text`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, hasDependents }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error((data as { error?: string }).error ?? "Failed to parse LES");
+      }
+      const data = (await res.json()) as AnnotatedLesResult;
+      setResult(data);
+      if (data.anomalyCount > 0) {
+        void trackEvent("les_anomaly_flagged", { count: data.anomalyCount });
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to parse LES";
+      setError(message);
+      void trackEvent("les_parse_failed", { source: "paste", message });
+    } finally {
+      setLoading(false);
+    }
+  }, [text, hasDependents]);
 
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const onPasteFromClipboard = useCallback(async () => {
+    try {
+      const content = await Clipboard.getStringAsync();
+      if (content) setText(content);
+    } catch {
+      Alert.alert("Couldn't read clipboard");
+    }
+  }, []);
 
-  const totalEntitlements = sections[0].items.reduce((s, i) => s + i.amount, 0);
-  const totalDeductions = sections[1].items.reduce((s, i) => s + i.amount, 0);
-  const totalAllotments = sections[2].items.reduce((s, i) => s + i.amount, 0);
-  const netPay = totalEntitlements + totalDeductions + totalAllotments;
-
-  const webTopPad = Platform.OS === "web" ? 67 : 0;
+  const onShareLine = useCallback(async (item: AnnotatedLineItem) => {
+    void trackEvent("les_share_clicked", { code: item.code });
+    const message = buildShareSummary({
+      code: item.code,
+      name: item.name,
+      amount: item.amount,
+      description: item.description,
+    });
+    try {
+      await Share.share({ message, title: `${item.code} — ${item.name}` });
+    } catch {
+      try {
+        await Clipboard.setStringAsync(message);
+        Alert.alert("Copied", "Line summary copied to clipboard.");
+      } catch {
+        // ignore
+      }
+    }
+  }, []);
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
-      contentContainerStyle={{
-        paddingBottom: Platform.OS === "web" ? 34 : insets.bottom + 40,
-        paddingTop: webTopPad,
-      }}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={[styles.header, { borderBottomColor: colors.border, paddingTop: Platform.OS === "web" ? 16 : insets.top + 16 }]}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <View
+        style={[
+          styles.header,
+          {
+            paddingTop: insets.top + 8,
+            backgroundColor: colors.background,
+            borderBottomColor: colors.border,
+          },
+        ]}
+      >
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Feather name="arrow-left" size={22} color={colors.foreground} />
+          <Feather name="arrow-left" size={22} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
-          <Text style={[styles.eyebrow, { color: colors.mutedForeground }]}>PRO TOOL</Text>
-          <Text style={[styles.title, { color: colors.foreground }]}>LES Decoder</Text>
+          <Text style={[styles.eyebrow, { color: colors.muted }]}>
+            DECODER
+          </Text>
+          <Text style={[styles.title, { color: colors.text }]}>LES Decoder</Text>
         </View>
         <View style={styles.spacer} />
       </View>
 
-      <View style={[styles.infoCard, { backgroundColor: colors.goldFaint, borderColor: colors.gold + "20", borderRadius: colors.radius }]}>
-        <Feather name="file-text" size={16} color={colors.primary} />
-        <Text style={[styles.infoText, { color: colors.foreground }]}>
-          Every LES line item explained in plain English. Showing example amounts for {payGrade} with {yos}+ years of service.
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 80 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View
+          style={[
+            styles.infoCard,
+            { backgroundColor: colors.card, borderColor: colors.border },
+          ]}
+        >
+          <Feather name="info" size={18} color={colors.primary} />
+          <Text style={[styles.infoText, { color: colors.text }]}>
+            Paste your LES text below. We'll decode every line, reconcile your totals, and flag predatory allotments, missing BAH, and zero TSP.
+          </Text>
+        </View>
+
+        <View
+          style={[
+            styles.pasteCard,
+            { backgroundColor: colors.card, borderColor: colors.border },
+          ]}
+        >
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            multiline
+            placeholder="Paste LES text here…"
+            placeholderTextColor={colors.muted}
+            style={[styles.textArea, { color: colors.text }]}
+          />
+          <View style={styles.actionsRow}>
+            <TouchableOpacity
+              onPress={onPasteFromClipboard}
+              style={[styles.secondaryBtn, { borderColor: colors.border }]}
+            >
+              <Feather name="clipboard" size={14} color={colors.text} />
+              <Text style={[styles.secondaryBtnText, { color: colors.text }]}>
+                Paste from clipboard
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setHasDependents(v => !v)}
+              style={[
+                styles.toggle,
+                {
+                  borderColor: hasDependents ? colors.primary : colors.border,
+                  backgroundColor: hasDependents ? colors.primary + "22" : "transparent",
+                },
+              ]}
+            >
+              <Feather
+                name={hasDependents ? "check-square" : "square"}
+                size={14}
+                color={colors.text}
+              />
+              <Text style={[styles.secondaryBtnText, { color: colors.text }]}>
+                I have dependents
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <TouchableOpacity
+            onPress={onDecode}
+            disabled={!text.trim() || loading}
+            style={[
+              styles.primaryBtn,
+              {
+                backgroundColor: colors.primary,
+                opacity: !text.trim() || loading ? 0.5 : 1,
+              },
+            ]}
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <>
+                <Feather name="zap" size={16} color="#fff" />
+                <Text style={styles.primaryBtnText}>Decode my LES</Text>
+              </>
+            )}
+          </TouchableOpacity>
+        </View>
+
+        {error && (
+          <View style={[styles.errorCard, { borderColor: "#dc2626", backgroundColor: "#dc262611" }]}>
+            <Feather name="alert-triangle" size={16} color="#dc2626" />
+            <Text style={[styles.errorText, { color: "#dc2626" }]}>{error}</Text>
+          </View>
+        )}
+
+        {result && <ResultsView result={result} colors={colors} onShareLine={onShareLine} />}
+      </ScrollView>
+    </View>
+  );
+}
+
+function ResultsView({
+  result,
+  colors,
+  onShareLine,
+}: {
+  result: AnnotatedLesResult;
+  colors: ReturnType<typeof useColors>;
+  onShareLine: (item: AnnotatedLineItem) => void;
+}) {
+  const { annotated, computedTotals, reconciliation, globalAnomalies, parsed } = result;
+  return (
+    <View style={{ paddingHorizontal: 16, gap: 12, marginTop: 12 }}>
+      <View
+        style={[
+          styles.banner,
+          {
+            borderColor: reconciliation.matches ? "#10b981" : "#dc2626",
+            backgroundColor: reconciliation.matches ? "#10b98111" : "#dc262611",
+          },
+        ]}
+      >
+        <Feather
+          name={reconciliation.matches ? "check-circle" : "alert-triangle"}
+          size={16}
+          color={reconciliation.matches ? "#10b981" : "#dc2626"}
+        />
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.bannerTitle, { color: colors.text }]}>
+            {reconciliation.matches
+              ? `Net pay reconciles: ${formatCurrency(computedTotals.netPay)}`
+              : "Totals don't match what's printed"}
+          </Text>
+          {!reconciliation.matches &&
+            reconciliation.discrepancies.map(d => (
+              <Text key={d.field} style={[styles.bannerSub, { color: colors.muted }]}>
+                {d.field}: printed {formatCurrency(d.reported)} vs computed{" "}
+                {formatCurrency(d.detected)}
+              </Text>
+            ))}
+        </View>
+      </View>
+
+      {globalAnomalies.length > 0 && (
+        <View style={{ gap: 8 }}>
+          <Text style={[styles.sectionLabel, { color: colors.text }]}>Things to look at</Text>
+          {globalAnomalies.map(a => (
+            <AnomalyCard key={a.ruleId} anomaly={a} colors={colors} />
+          ))}
+        </View>
+      )}
+
+      {parsed.warnings.length > 0 && (
+        <View style={[styles.warnCard, { borderColor: colors.border, backgroundColor: colors.card }]}>
+          {parsed.warnings.map((w, i) => (
+            <Text key={i} style={[styles.warnText, { color: colors.muted }]}>
+              • {w}
+            </Text>
+          ))}
+        </View>
+      )}
+
+      <SectionBlock
+        title="Entitlements"
+        icon="plus-circle"
+        total={computedTotals.entitlements}
+        items={annotated.entitlements}
+        colors={colors}
+        onShareLine={onShareLine}
+      />
+      <SectionBlock
+        title="Deductions"
+        icon="minus-circle"
+        total={computedTotals.deductions}
+        items={annotated.deductions}
+        colors={colors}
+        onShareLine={onShareLine}
+      />
+      <SectionBlock
+        title="Allotments"
+        icon="repeat"
+        total={computedTotals.allotments}
+        items={annotated.allotments}
+        colors={colors}
+        onShareLine={onShareLine}
+      />
+    </View>
+  );
+}
+
+function SectionBlock({
+  title,
+  icon,
+  total,
+  items,
+  colors,
+  onShareLine,
+}: {
+  title: string;
+  icon: keyof typeof Feather.glyphMap;
+  total: number;
+  items: AnnotatedLineItem[];
+  colors: ReturnType<typeof useColors>;
+  onShareLine: (item: AnnotatedLineItem) => void;
+}) {
+  return (
+    <View style={[styles.sectionCard, { borderColor: colors.border, backgroundColor: colors.card }]}>
+      <View style={styles.sectionHeader}>
+        <Feather name={icon} size={16} color={colors.text} />
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>{title}</Text>
+        <Text style={[styles.sectionAmount, { color: colors.text }]}>
+          {formatCurrency(total)}
         </Text>
       </View>
+      {items.length === 0 ? (
+        <Text style={[styles.emptyText, { color: colors.muted }]}>None detected</Text>
+      ) : (
+        items.map((item, idx) => (
+          <LineItem
+            key={`${item.code}-${idx}`}
+            item={item}
+            colors={colors}
+            onShare={() => onShareLine(item)}
+          />
+        ))
+      )}
+    </View>
+  );
+}
 
-      <View style={[styles.summaryCard, { backgroundColor: colors.primary + "10", borderColor: colors.primary + "30", borderRadius: colors.radius }]}>
-        <View style={styles.summaryRow}>
-          <View style={styles.summaryItem}>
-            <Text style={[styles.summaryLabel, { color: colors.mutedForeground }]}>Entitlements</Text>
-            <Text style={[styles.summaryAmount, { color: colors.primary }]}>{formatAmount(totalEntitlements)}</Text>
-          </View>
-          <View style={styles.summaryItem}>
-            <Text style={[styles.summaryLabel, { color: colors.mutedForeground }]}>Deductions</Text>
-            <Text style={[styles.summaryAmount, { color: colors.destructive }]}>{formatAmount(totalDeductions)}</Text>
-          </View>
+function LineItem({
+  item,
+  colors,
+  onShare,
+}: {
+  item: AnnotatedLineItem;
+  colors: ReturnType<typeof useColors>;
+  onShare: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const flagged = item.anomalies.length > 0;
+  return (
+    <View
+      style={[
+        styles.lineItem,
+        {
+          borderTopColor: colors.border,
+          backgroundColor: flagged ? "#f59e0b11" : "transparent",
+        },
+      ]}
+    >
+      <TouchableOpacity onPress={() => setOpen(o => !o)} style={styles.lineItemHeader}>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.itemCode, { color: colors.text }]}>{item.code}</Text>
+          <Text style={[styles.itemName, { color: colors.muted }]}>{item.name}</Text>
         </View>
-        <View style={styles.summaryRow}>
-          <View style={styles.summaryItem}>
-            <Text style={[styles.summaryLabel, { color: colors.mutedForeground }]}>Allotments</Text>
-            <Text style={[styles.summaryAmount, { color: colors.destructive }]}>{formatAmount(totalAllotments)}</Text>
-          </View>
-          <View style={styles.summaryItem}>
-            <Text style={[styles.summaryLabel, { color: colors.mutedForeground }]}>Net Pay</Text>
-            <Text style={[styles.summaryAmount, { color: colors.foreground }]}>{formatAmount(netPay)}</Text>
-          </View>
+        <Text style={[styles.itemAmount, { color: colors.text }]}>
+          {formatCurrency(item.amount)}
+        </Text>
+      </TouchableOpacity>
+      {open && (
+        <View style={{ marginTop: 8, gap: 8 }}>
+          <Text style={[styles.itemDesc, { color: colors.text }]}>{item.description}</Text>
+          {item.anomalies.map(a => (
+            <AnomalyCard key={a.ruleId} anomaly={a} colors={colors} />
+          ))}
+          <TouchableOpacity
+            onPress={onShare}
+            style={[styles.shareBtn, { borderColor: colors.border }]}
+          >
+            <Feather name="share-2" size={12} color={colors.text} />
+            <Text style={[styles.secondaryBtnText, { color: colors.text }]}>
+              Share this line
+            </Text>
+          </TouchableOpacity>
         </View>
+      )}
+    </View>
+  );
+}
+
+function AnomalyCard({
+  anomaly,
+  colors,
+}: {
+  anomaly: DetectedAnomaly;
+  colors: ReturnType<typeof useColors>;
+}) {
+  const tone =
+    anomaly.severity.level === "alert"
+      ? "#dc2626"
+      : anomaly.severity.level === "warn"
+        ? "#f59e0b"
+        : "#3b82f6";
+  return (
+    <View
+      style={[
+        styles.anomalyCard,
+        { borderColor: tone, backgroundColor: tone + "11" },
+      ]}
+    >
+      <Feather name="alert-circle" size={14} color={tone} />
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.anomalyMsg, { color: colors.text }]}>
+          {anomaly.severity.label}: {anomaly.message}
+        </Text>
+        {anomaly.suggestion && (
+          <Text style={[styles.anomalySuggest, { color: colors.muted }]}>
+            → {anomaly.suggestion}
+          </Text>
+        )}
       </View>
-
-      {sections.map((section) => {
-        const isExpanded = expanded === section.title;
-        const sectionTotal = section.items.reduce((s, i) => s + i.amount, 0);
-
-        return (
-          <View key={section.title} style={styles.section}>
-            <TouchableOpacity
-              style={[styles.sectionHeader, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
-              onPress={() => setExpanded(isExpanded ? null : section.title)}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.sectionIcon, { backgroundColor: colors.primary + "12" }]}>
-                <Feather name={section.icon} size={18} color={colors.primary} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.sectionTitle, { color: colors.foreground }]}>{section.title}</Text>
-                <Text style={[styles.sectionDesc, { color: colors.mutedForeground }]}>{section.description}</Text>
-              </View>
-              {!section.isLeave && (
-                <Text style={[styles.sectionAmount, { color: sectionTotal >= 0 ? colors.primary : colors.destructive }]}>
-                  {formatAmount(sectionTotal)}
-                </Text>
-              )}
-              <Feather
-                name={isExpanded ? "chevron-up" : "chevron-down"}
-                size={18}
-                color={colors.mutedForeground}
-              />
-            </TouchableOpacity>
-
-            {isExpanded && (
-              <View style={[styles.sectionContent, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
-                {section.items.map((item, idx) => (
-                  <View
-                    key={item.code}
-                    style={[
-                      styles.lineItem,
-                      { borderBottomColor: colors.border, borderBottomWidth: idx < section.items.length - 1 ? 1 : 0 },
-                    ]}
-                  >
-                    <View style={styles.lineItemHeader}>
-                      <View style={styles.lineItemLeft}>
-                        <View style={[styles.codeBadge, { backgroundColor: colors.secondary }]}>
-                          <Text style={[styles.codeText, { color: colors.mutedForeground }]}>{item.code}</Text>
-                        </View>
-                        <Text style={[styles.itemName, { color: colors.foreground }]}>{item.name}</Text>
-                      </View>
-                      <View style={styles.lineItemRight}>
-                        <Text style={[styles.itemAmount, { color: item.amount < 0 ? colors.destructive : colors.foreground }]}>
-                          {section.isLeave ? `${formatAmount(item.amount, true)} days` : formatAmount(item.amount)}
-                        </Text>
-                        {!section.isLeave && (
-                          <Text style={[styles.taxBadge, { color: item.taxable ? colors.destructive : colors.primary }]}>
-                            {item.taxable ? "Taxable" : "Tax-free"}
-                          </Text>
-                        )}
-                      </View>
-                    </View>
-                    <Text style={[styles.itemDesc, { color: colors.mutedForeground }]}>{item.description}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
-          </View>
-        );
-      })}
-
-      <View style={[styles.tipsCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
-        <Text style={[styles.tipsTitle, { color: colors.foreground }]}>Understanding Your LES</Text>
-        {[
-          "Your LES is produced on the 1st and 15th of each month on myPay.",
-          "Review every LES for accuracy -- errors can cost you thousands.",
-          "Tax-free allowances (BAH, BAS) are a significant benefit not on your W-2.",
-          `Amounts shown are examples for ${payGrade}. Your actual amounts may vary.`,
-        ].map((tip, i) => (
-          <View key={i} style={styles.tipItem}>
-            <Feather name="check-circle" size={12} color={colors.primary} style={{ marginTop: 2 }} />
-            <Text style={[styles.tipText, { color: colors.mutedForeground }]}>{tip}</Text>
-          </View>
-        ))}
-      </View>
-    </ScrollView>
+    </View>
   );
 }
 
 export default function LESDecoderScreen() {
-  return (
-    <ProFeatureGate featureName="LES Decoder">
-      <LesDecoderContent />
-    </ProFeatureGate>
-  );
+  return <LesDecoderContent />;
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingBottom: 14, borderBottomWidth: 1, gap: 12 },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    gap: 12,
+  },
   backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   headerCenter: { flex: 1 },
-  eyebrow: { fontSize: 9, fontFamily: "Inter_500Medium", letterSpacing: 2.5, textTransform: "uppercase", marginBottom: 2 },
+  eyebrow: {
+    fontSize: 9,
+    fontFamily: "Inter_500Medium",
+    letterSpacing: 2.5,
+    textTransform: "uppercase",
+    marginBottom: 2,
+  },
   title: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
   spacer: { width: 40 },
-  infoCard: { flexDirection: "row", marginHorizontal: 16, marginTop: 16, padding: 14, gap: 12, alignItems: "flex-start", borderWidth: 1 },
+  infoCard: {
+    flexDirection: "row",
+    marginHorizontal: 16,
+    marginTop: 16,
+    padding: 14,
+    gap: 12,
+    alignItems: "flex-start",
+    borderWidth: 1,
+    borderRadius: 8,
+  },
   infoText: { flex: 1, fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 20 },
-  summaryCard: { marginHorizontal: 16, marginTop: 12, padding: 16, gap: 12, borderWidth: 1 },
-  summaryRow: { flexDirection: "row", gap: 12 },
-  summaryItem: { flex: 1, alignItems: "center", gap: 2 },
-  summaryLabel: { fontSize: 10, fontFamily: "Inter_500Medium", textTransform: "uppercase", letterSpacing: 1 },
-  summaryAmount: { fontSize: 16, fontFamily: "Inter_700Bold" },
-  section: { paddingHorizontal: 16, paddingTop: 8, gap: 4 },
-  sectionHeader: { flexDirection: "row", alignItems: "center", padding: 14, gap: 10, borderWidth: 1 },
-  sectionIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  sectionTitle: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  sectionDesc: { fontSize: 11, fontFamily: "Inter_400Regular" },
-  sectionAmount: { fontSize: 14, fontFamily: "Inter_700Bold", marginRight: 4 },
-  sectionContent: { marginTop: 4, overflow: "hidden", borderWidth: 1 },
-  lineItem: { padding: 14, gap: 6 },
-  lineItemHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-  lineItemLeft: { flexDirection: "row", alignItems: "center", gap: 6, flex: 1 },
-  codeBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
-  codeText: { fontSize: 10, fontFamily: "Inter_600SemiBold" },
-  itemName: { fontSize: 13, fontFamily: "Inter_600SemiBold", flexShrink: 1 },
-  lineItemRight: { alignItems: "flex-end", gap: 2, marginLeft: 8 },
+  pasteCard: {
+    marginHorizontal: 16,
+    marginTop: 12,
+    padding: 14,
+    borderWidth: 1,
+    borderRadius: 8,
+    gap: 10,
+  },
+  textArea: {
+    minHeight: 160,
+    maxHeight: 280,
+    fontFamily: Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" }),
+    fontSize: 12,
+    textAlignVertical: "top",
+  },
+  actionsRow: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
+  secondaryBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderRadius: 6,
+  },
+  toggle: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderRadius: 6,
+  },
+  secondaryBtnText: { fontSize: 12, fontFamily: "Inter_500Medium" },
+  primaryBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 12,
+    borderRadius: 8,
+  },
+  primaryBtnText: { color: "#fff", fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  errorCard: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+    marginHorizontal: 16,
+    marginTop: 12,
+    padding: 12,
+    borderWidth: 1,
+    borderRadius: 8,
+  },
+  errorText: { flex: 1, fontSize: 12, fontFamily: "Inter_500Medium" },
+  banner: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    padding: 12,
+    borderWidth: 1,
+    borderRadius: 8,
+  },
+  bannerTitle: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  bannerSub: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 2 },
+  sectionLabel: { fontSize: 11, fontFamily: "Inter_500Medium", letterSpacing: 1, textTransform: "uppercase" },
+  warnCard: { borderWidth: 1, borderRadius: 8, padding: 10 },
+  warnText: { fontSize: 11, fontFamily: "Inter_400Regular", lineHeight: 16 },
+  sectionCard: { borderWidth: 1, borderRadius: 8, padding: 10 },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingBottom: 8,
+  },
+  sectionTitle: { flex: 1, fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  sectionAmount: { fontSize: 13, fontFamily: "Inter_700Bold" },
+  emptyText: { fontSize: 12, fontFamily: "Inter_400Regular", paddingVertical: 6 },
+  lineItem: { paddingVertical: 10, borderTopWidth: 1, paddingHorizontal: 6 },
+  lineItemHeader: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  itemCode: { fontSize: 12, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+  itemName: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 2 },
   itemAmount: { fontSize: 13, fontFamily: "Inter_700Bold" },
-  taxBadge: { fontSize: 9, fontFamily: "Inter_500Medium" },
   itemDesc: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
-  tipsCard: { marginHorizontal: 16, marginTop: 16, padding: 16, borderWidth: 1, gap: 8 },
-  tipsTitle: { fontSize: 15, fontFamily: "Inter_600SemiBold", marginBottom: 4 },
-  tipItem: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
-  tipText: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  anomalyCard: {
+    flexDirection: "row",
+    gap: 8,
+    padding: 8,
+    borderWidth: 1,
+    borderRadius: 6,
+    alignItems: "flex-start",
+  },
+  anomalyMsg: { fontSize: 12, fontFamily: "Inter_500Medium", lineHeight: 16 },
+  anomalySuggest: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 2, lineHeight: 14 },
+  shareBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderRadius: 6,
+    alignSelf: "flex-start",
+  },
 });

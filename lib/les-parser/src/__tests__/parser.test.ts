@@ -1,0 +1,138 @@
+import { describe, expect, it } from "vitest";
+import { annotateLes, parseLesText } from "../index";
+import {
+  FIXTURE_E4_NO_BAH_WITH_DEPS,
+  FIXTURE_E5_BASIC,
+  FIXTURE_E7_PREDATORY_ALMT,
+  FIXTURE_FREEFORM_PASTE,
+  FIXTURE_O3_DEPLOYED_CZTE,
+  FIXTURE_O5_LEAVE_OVERAGE,
+} from "./fixtures";
+
+const PREDATORY = ["ACE CASH EXPRESS", "TITLEMAX", "SPEEDY CASH"];
+
+describe("parseLesText - E-5 basic LES", () => {
+  const parsed = parseLesText(FIXTURE_E5_BASIC);
+
+  it("captures meta", () => {
+    expect(parsed.meta.payGrade).toBe("E-5");
+    expect(parsed.meta.branchOfService).toBe("ARMY");
+    expect(parsed.meta.yearsOfService).toBe(6);
+  });
+
+  it("parses entitlements", () => {
+    const codes = parsed.entitlements.map(e => e.code);
+    expect(codes).toContain("BASE PAY");
+    expect(codes).toContain("BAH");
+    expect(codes).toContain("BAS");
+    expect(parsed.entitlements.find(e => e.code === "BASE PAY")?.amount).toBeCloseTo(3057.30);
+  });
+
+  it("parses deductions and allotments", () => {
+    const dedCodes = parsed.deductions.map(d => d.code);
+    expect(dedCodes).toContain("FITW");
+    expect(dedCodes).toContain("SGLI");
+    expect(parsed.allotments.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("captures totals", () => {
+    expect(parsed.totals.entitlements).toBeCloseTo(4922.86);
+    expect(parsed.totals.deductions).toBeCloseTo(871.33);
+    expect(parsed.totals.allotments).toBeCloseTo(520.0);
+    expect(parsed.totals.netPay).toBeCloseTo(3531.53);
+  });
+
+  it("captures leave block", () => {
+    expect(parsed.leave.bfBal).toBe(15);
+    expect(parsed.leave.crBal).toBe(17.5);
+    expect(parsed.leave.etsBal).toBe(45);
+  });
+});
+
+describe("annotateLes - E-5 basic LES", () => {
+  it("reconciles totals successfully", () => {
+    const parsed = parseLesText(FIXTURE_E5_BASIC);
+    const annotated = annotateLes(parsed, { hasDependents: true });
+    expect(annotated.reconciliation.matches).toBe(true);
+    expect(annotated.computedTotals.netPay).toBeCloseTo(3531.53, 1);
+  });
+});
+
+describe("annotateLes - O-3 deployed CZTE", () => {
+  const parsed = parseLesText(FIXTURE_O3_DEPLOYED_CZTE);
+  const annotated = annotateLes(parsed, { hasDependents: true });
+
+  it("recognizes HFP/IDP", () => {
+    const idp = annotated.annotated.entitlements.find(e => e.code === "HFP/IDP");
+    expect(idp).toBeDefined();
+    expect(idp!.taxable).toBe(false);
+  });
+
+  it("recognizes FSA and surfaces FYI", () => {
+    const fsa = annotated.annotated.entitlements.find(e => e.code === "FSA");
+    expect(fsa).toBeDefined();
+    expect(fsa!.anomalies.some(a => a.ruleId === "fsa-without-deployment")).toBe(true);
+  });
+});
+
+describe("annotateLes - E-7 with predatory allotment", () => {
+  const parsed = parseLesText(FIXTURE_E7_PREDATORY_ALMT);
+  const annotated = annotateLes(parsed, { hasDependents: true, predatoryLenders: PREDATORY });
+
+  it("flags predatory allotment", () => {
+    const ace = annotated.annotated.allotments.find(a => /ACE/.test(a.rawLabel));
+    expect(ace).toBeDefined();
+    expect(ace!.anomalies.some(a => a.ruleId === "predatory-allotment")).toBe(true);
+  });
+
+  it("flags SGLI premium above 25", () => {
+    const sgli = annotated.annotated.deductions.find(d => d.code === "SGLI");
+    expect(sgli!.anomalies.some(a => a.ruleId === "sgli-over-25")).toBe(true);
+  });
+
+  it("flags zero TSP", () => {
+    const tsp = annotated.annotated.deductions.find(d => d.code === "TSP");
+    expect(tsp!.anomalies.some(a => a.ruleId === "tsp-zero-contribution")).toBe(true);
+  });
+
+  it("flags advance pay and dfas debt", () => {
+    const adv = annotated.annotated.deductions.find(d => d.code === "ADV PAY");
+    expect(adv!.anomalies.some(a => a.ruleId === "advance-pay-deduction")).toBe(true);
+    const debt = annotated.annotated.deductions.find(d => d.code === "DEBT");
+    expect(debt!.anomalies.some(a => a.ruleId === "dfas-debt")).toBe(true);
+  });
+});
+
+describe("annotateLes - E-4 missing BAH with deps", () => {
+  const parsed = parseLesText(FIXTURE_E4_NO_BAH_WITH_DEPS);
+  const annotated = annotateLes(parsed, { hasDependents: true });
+
+  it("emits global missing-bah anomaly", () => {
+    expect(annotated.globalAnomalies.some(a => a.ruleId === "missing-bah")).toBe(true);
+  });
+});
+
+describe("annotateLes - O-5 leave overage", () => {
+  const parsed = parseLesText(FIXTURE_O5_LEAVE_OVERAGE);
+  const annotated = annotateLes(parsed);
+
+  it("emits use-or-lose anomaly", () => {
+    expect(annotated.globalAnomalies.some(a => a.ruleId === "leave-use-or-lose")).toBe(true);
+  });
+});
+
+describe("parseLesText - free-form paste", () => {
+  it("handles freeform paste without column layout", () => {
+    const parsed = parseLesText(FIXTURE_FREEFORM_PASTE);
+    expect(parsed.entitlements.find(e => /BASE/.test(e.code))).toBeDefined();
+    expect(parsed.deductions.find(d => /TSP/.test(d.code))).toBeDefined();
+    expect(parsed.warnings.length).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("parseLesText - empty", () => {
+  it("returns warnings on empty input", () => {
+    const parsed = parseLesText("");
+    expect(parsed.warnings.length).toBeGreaterThan(0);
+  });
+});
