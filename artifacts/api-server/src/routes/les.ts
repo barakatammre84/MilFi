@@ -73,7 +73,9 @@ router.post("/les/parse-text", async (req: Request, res: Response): Promise<void
       res.status(400).json({ error: "text is required" });
       return;
     }
-    if (text.length > MAX_TEXT_BYTES) {
+    // Use Buffer.byteLength for true UTF-8 byte size — consistent with the
+    // event-payload validator and resilient to multi-byte characters.
+    if (Buffer.byteLength(text, "utf8") > MAX_TEXT_BYTES) {
       res.status(413).json({ error: "LES text too large" });
       return;
     }

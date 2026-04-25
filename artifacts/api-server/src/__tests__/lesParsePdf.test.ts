@@ -149,7 +149,7 @@ describe("/api/les/parse-pdf route-level smoke", () => {
     }
   });
 
-  it("rejects unparseable bytes with 500 (route's catch path)", async () => {
+  it("rejects unparseable bytes with 422 and 'paste instead' guidance", async () => {
     const { url, close } = await startTestServer();
     try {
       const res = await fetch(`${url}/api/les/parse-pdf`, {
@@ -157,12 +157,11 @@ describe("/api/les/parse-pdf route-level smoke", () => {
         headers: { "Content-Type": "application/pdf" },
         body: Buffer.from("definitely not a PDF"),
       });
-      // pdf-parse throws on garbage → handler catches and returns 500.
-      // (A scanned-but-valid PDF would instead reach the empty-text branch
-      // and return 422 with a "scanned" hint; pdf-lib can't easily emit one.)
-      expect([422, 500]).toContain(res.status);
+      // Handler normalizes all extraction failures (invalid PDF, password-protected,
+      // scanned/image-only) to 422 so the user sees the same paste-instead recovery.
+      expect(res.status).toBe(422);
       const body = (await res.json()) as { error?: string };
-      expect(body.error).toBeDefined();
+      expect(body.error).toMatch(/paste/i);
     } finally {
       await close();
     }
