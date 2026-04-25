@@ -118,6 +118,13 @@ async function startTestServer(): Promise<{ url: string; close: () => Promise<vo
       error: () => undefined,
       info: () => undefined,
     };
+    // Stub clerk's getAuth() output to simulate an anonymous request, since
+    // we don't want to mount real clerkMiddleware in unit tests (it requires
+    // CLERK_SECRET_KEY and external network configuration).
+    (req as unknown as { auth: () => { userId: null; sessionClaims: null } }).auth = () => ({
+      userId: null,
+      sessionClaims: null,
+    });
     next();
   });
   app.use(express.json());
@@ -162,6 +169,51 @@ describe("/api/les/parse-pdf route-level smoke", () => {
       expect(res.status).toBe(422);
       const body = (await res.json()) as { error?: string };
       expect(body.error).toMatch(/paste/i);
+    } finally {
+      await close();
+    }
+  });
+});
+
+import { db, analyticsEventsTable } from "@workspace/db";
+import { eq, and, sql } from "drizzle-orm";
+
+describe("/api/les/event anonymous integration", () => {
+  it("inserts a row with userId=null for anonymous users", async () => {
+    const { url, close } = await startTestServer();
+    try {
+      const marker = `t-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const res = await fetch(`${url}/api/les/event`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          eventType: "les_pasted",
+          eventData: { marker, anomalyCount: 0 },
+        }),
+      });
+      const bodyText = await res.text();
+      if (res.status !== 200) {
+        // Surface the server-side error so a CI failure is debuggable.
+        throw new Error(`expected 200, got ${res.status}: ${bodyText}`);
+      }
+      const body = JSON.parse(bodyText) as { success?: boolean };
+      expect(body.success).toBe(true);
+
+      // Verify it actually landed in Postgres with the right shape, filtering
+      // by our unique marker via JSONB so we don't depend on row ordering.
+      const rows = await db
+        .select()
+        .from(analyticsEventsTable)
+        .where(
+          and(
+            eq(analyticsEventsTable.eventType, "les_pasted"),
+            eq(analyticsEventsTable.pageContext, "les_decoder"),
+            sql`${analyticsEventsTable.eventData}->>'marker' = ${marker}`,
+          ),
+        );
+      expect(rows.length).toBe(1);
+      expect(rows[0].userId).toBeNull();
+      expect((rows[0].eventData as { marker: string }).marker).toBe(marker);
     } finally {
       await close();
     }
