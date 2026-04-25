@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseLesText, annotateLes } from "@workspace/les-parser";
+import { parseLesText, annotateLes, SAMPLE_LES_E5_ARMY } from "@workspace/les-parser";
 
 type PdfParseFn = (buf: Buffer) => Promise<{ text: string }>;
 
@@ -177,6 +177,88 @@ describe("/api/les/parse-pdf route-level smoke", () => {
 
 import { db, analyticsEventsTable } from "@workspace/db";
 import { eq, and, sql } from "drizzle-orm";
+
+// Pins the /api/les/parse-text contract used by the web "Try with sample LES"
+// button: clean reconciliation, expected line items, $4,247.18 net pay.
+describe("/api/les/parse-text route — Try with sample LES demo", () => {
+  it("decodes the shipped E-5 sample into a clean, reconciled result", async () => {
+    const { url, close } = await startTestServer();
+    try {
+      const res = await fetch(`${url}/api/les/parse-text`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: SAMPLE_LES_E5_ARMY.text,
+          hasDependents: SAMPLE_LES_E5_ARMY.hasDependents,
+          payGrade: "E-5",
+        }),
+      });
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as {
+        annotated: {
+          entitlements: { code: string; amount: number }[];
+          deductions: { code: string; amount: number }[];
+          allotments: { code: string; amount: number }[];
+        };
+        computedTotals: { entitlements: number; deductions: number; allotments: number; netPay: number };
+        reconciliation: { matches: boolean; discrepancies: unknown[] };
+        anomalyCount: number;
+      };
+
+      expect(body.reconciliation.matches).toBe(true);
+      expect(body.reconciliation.discrepancies).toHaveLength(0);
+      expect(body.computedTotals.netPay).toBeCloseTo(4247.18, 1);
+      expect(body.computedTotals.entitlements).toBeCloseTo(5256.46, 1);
+      expect(body.computedTotals.deductions).toBeCloseTo(709.28, 1);
+      expect(body.computedTotals.allotments).toBeCloseTo(300.0, 1);
+      expect(body.anomalyCount).toBe(0);
+
+      const entByCode = Object.fromEntries(
+        body.annotated.entitlements.map((i) => [i.code, i.amount]),
+      );
+      expect(entByCode["BASE PAY"]).toBeCloseTo(3390.9, 2);
+      expect(entByCode["BAH"]).toBeCloseTo(1413.0, 2);
+      expect(entByCode["BAS"]).toBeCloseTo(452.56, 2);
+
+      const dedByCode = Object.fromEntries(
+        body.annotated.deductions.map((i) => [i.code, i.amount]),
+      );
+      expect(dedByCode["FITW"]).toBeCloseTo(254.32, 2);
+      expect(dedByCode["FICA-SS"]).toBeCloseTo(210.24, 2);
+      expect(dedByCode["FICA-MED"]).toBeCloseTo(49.17, 2);
+      expect(dedByCode["SGLI"]).toBeCloseTo(25.0, 2);
+      expect(dedByCode["TSP"]).toBeCloseTo(169.55, 2);
+
+      const almtByCode = Object.fromEntries(
+        body.annotated.allotments.map((i) => [i.code, i.amount]),
+      );
+      expect(almtByCode["SAVINGS"]).toBeCloseTo(300.0, 2);
+    } finally {
+      await close();
+    }
+  });
+});
+
+describe("/api/les/event — sample / reference click telemetry", () => {
+  it.each(["les_sample_loaded", "les_reference_clicked"] as const)(
+    "accepts the new %s event type",
+    async (eventType) => {
+      const { url, close } = await startTestServer();
+      try {
+        const res = await fetch(`${url}/api/les/event`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ eventType, eventData: { sampleId: "e5-army-fort-liberty" } }),
+        });
+        expect(res.status).toBe(200);
+        const body = (await res.json()) as { success?: boolean };
+        expect(body.success).toBe(true);
+      } finally {
+        await close();
+      }
+    },
+  );
+});
 
 describe("/api/les/event anonymous integration", () => {
   it("inserts a row with userId=null for anonymous users", async () => {

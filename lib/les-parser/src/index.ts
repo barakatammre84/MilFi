@@ -14,6 +14,11 @@ export {
   type AnomalyEvalContext,
 } from "./anomalyRules";
 export { annotateLes } from "./annotate";
+export {
+  SAMPLE_LES_E5_ARMY,
+  SAMPLE_LES_FIXTURES,
+  type SampleLesFixture,
+} from "./sample";
 
 export function buildShareSummary(args: {
   code: string;

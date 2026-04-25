@@ -31,10 +31,13 @@ import {
 import {
   buildShareSummary,
   formatCurrency,
+  SAMPLE_LES_E5_ARMY,
   type AnnotatedLesResult,
   type AnnotatedLineItem,
   type DetectedAnomaly,
 } from "@workspace/les-parser";
+
+const DFAS_SAMPLE_LES_PDF_PATH = `${import.meta.env.BASE_URL}sample-les.pdf`;
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -73,6 +76,43 @@ export function LesDecoderPage() {
   useEffect(() => {
     if (result) setView("result");
   }, [result]);
+
+  const handleLoadSample = useCallback(async () => {
+    setError(null);
+    setLoading(true);
+    setResult(null);
+    void trackEvent("les_sample_loaded", { sampleId: SAMPLE_LES_E5_ARMY.id });
+    // Show the sample text in the textarea so the user can see what's being decoded
+    // and can tweak it themselves once the result loads.
+    setText(SAMPLE_LES_E5_ARMY.text);
+    setInputMode("paste");
+    setHasDependentsTouched(true);
+    setHasDependents(SAMPLE_LES_E5_ARMY.hasDependents);
+    try {
+      const res = await fetch(`${basePath}/api/les/parse-text`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: SAMPLE_LES_E5_ARMY.text,
+          hasDependents: SAMPLE_LES_E5_ARMY.hasDependents,
+          payGrade: "E-5",
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data?.error ?? "Failed to load sample LES");
+      }
+      const data = (await res.json()) as AnnotatedLesResult;
+      setResult(data);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to load sample LES";
+      setError(message);
+      void trackEvent("les_parse_failed", { source: "sample", message });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   const handleParseText = useCallback(async () => {
     setError(null);
@@ -159,6 +199,31 @@ export function LesDecoderPage() {
           <p className="text-muted-foreground">
             Paste or upload your Leave & Earnings Statement. We'll decode every line, reconcile your totals, and flag anything that looks off — including predatory allotments, missing BAH, and zero TSP contributions.
           </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button
+              variant="secondary"
+              onClick={() => void handleLoadSample()}
+              disabled={loading}
+              data-testid="button-try-sample"
+            >
+              <Sparkles className="h-4 w-4 mr-2" />
+              Try with sample LES
+            </Button>
+            <a
+              href={DFAS_SAMPLE_LES_PDF_PATH}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => void trackEvent("les_reference_clicked", { ref: "dfas_sample_pdf" })}
+              data-testid="link-what-is-les"
+              className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+            >
+              <Info className="h-4 w-4" />
+              What is an LES? (DFAS sample PDF)
+            </a>
+            <span className="text-xs text-muted-foreground">
+              No upload required — see how the decoder works on a realistic E-5 LES.
+            </span>
+          </div>
         </div>
 
         <Tabs value={view} onValueChange={v => setView(v as "input" | "result")}>

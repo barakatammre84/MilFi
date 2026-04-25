@@ -13,6 +13,8 @@ import { getAuth } from "@clerk/express";
 const ALLOWED_EVENT_TYPES = new Set([
   "les_pasted",
   "les_uploaded",
+  "les_sample_loaded",
+  "les_reference_clicked",
   "les_parse_failed",
   "les_anomaly_flagged",
   "les_share_clicked",

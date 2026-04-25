@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { annotateLes, parseLesText } from "../index";
+import { annotateLes, parseLesText, SAMPLE_LES_E5_ARMY, SAMPLE_LES_FIXTURES } from "../index";
 import {
   FIXTURE_E4_NO_BAH_WITH_DEPS,
   FIXTURE_E5_BASIC,
@@ -127,6 +127,33 @@ describe("parseLesText - free-form paste", () => {
     expect(parsed.entitlements.find(e => /BASE/.test(e.code))).toBeDefined();
     expect(parsed.deductions.find(d => /TSP/.test(d.code))).toBeDefined();
     expect(parsed.warnings.length).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("SAMPLE_LES fixtures - shipped demo data", () => {
+  it("exports at least one sample fixture", () => {
+    expect(SAMPLE_LES_FIXTURES.length).toBeGreaterThan(0);
+    expect(SAMPLE_LES_FIXTURES[0]).toBe(SAMPLE_LES_E5_ARMY);
+  });
+
+  it("E-5 sample reconciles cleanly and surfaces no anomalies", () => {
+    const parsed = parseLesText(SAMPLE_LES_E5_ARMY.text);
+    const annotated = annotateLes(parsed, {
+      hasDependents: SAMPLE_LES_E5_ARMY.hasDependents,
+      payGrade: "E-5",
+    });
+    expect(parsed.meta.payGrade).toBe("E-5");
+    expect(parsed.entitlements.map((e) => e.code)).toEqual(
+      expect.arrayContaining(["BASE PAY", "BAH", "BAS"]),
+    );
+    expect(parsed.deductions.map((d) => d.code)).toEqual(
+      expect.arrayContaining(["FITW", "FICA-SS", "FICA-MED", "SGLI", "TSP"]),
+    );
+    expect(annotated.reconciliation.matches).toBe(true);
+    expect(annotated.computedTotals.netPay).toBeCloseTo(4247.18, 1);
+    // Demo LES is intentionally clean — no anomalies should fire.
+    expect(annotated.anomalyCount).toBe(0);
+    expect(annotated.globalAnomalies).toHaveLength(0);
   });
 });
 
