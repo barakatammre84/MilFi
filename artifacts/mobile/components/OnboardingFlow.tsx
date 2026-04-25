@@ -28,7 +28,7 @@ import {
   stepsForRole,
   summaryCopy,
   type UserRole,
-} from "@/constants/userRoles";
+} from "@workspace/shared";
 import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
 

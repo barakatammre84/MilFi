@@ -9,7 +9,7 @@ import {
   profileSectionCopy,
   stepsForRole,
   summaryCopy,
-} from "../userRoles";
+} from "../userRoles.js";
 
 const ROLE_VALUES = ROLE_OPTIONS.map((r) => r.value) as readonly UserRole[];
 

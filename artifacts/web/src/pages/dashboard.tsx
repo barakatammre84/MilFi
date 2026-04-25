@@ -28,6 +28,7 @@ import {
   useListPayGrades,
   getListSavedCalculationsQueryKey,
 } from "@workspace/api-client-react";
+import { asUserRole, isSpouseRole, type UserRole } from "@workspace/shared";
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
@@ -91,7 +92,7 @@ export function DashboardPage() {
     return <RoleSelector />;
   }
 
-  const isSpouse = profile?.userRole === "spouse" || profile?.userRole === "solo_spouse";
+  const isSpouse = isSpouseRole(asUserRole(profile?.userRole));
   const hasMilitaryProfile = !!profile?.payGrade && !!profile?.branch;
 
   if (!isSpouse && !hasMilitaryProfile) {
@@ -324,7 +325,7 @@ export function DashboardPage() {
                 </CardContent>
               </Card>
             </Link>
-            {(profile?.userRole === "spouse" || profile?.userRole === "solo_spouse") && (
+            {isSpouseRole(asUserRole(profile?.userRole)) && (
               <Link href="/dashboard/spouse">
                 <Card className="border-border/50 hover:border-primary/40 transition-colors cursor-pointer h-full">
                   <CardContent className="p-5">
@@ -615,7 +616,7 @@ function RoleSelector() {
   const upsertProfile = useUpsertUserProfile();
   const [, setLocation] = useLocation();
 
-  const handleSelect = (role: "service_member" | "spouse") => {
+  const handleSelect = (role: Extract<UserRole, "service_member" | "spouse">) => {
     upsertProfile.mutate(
       { data: { userRole: role } },
       {
@@ -683,7 +684,7 @@ function SharePrompt({ profile }: { profile: { userRole?: string; sharePromptDis
   const { toast } = useToast();
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-  const isSpouse = profile?.userRole === "spouse" || profile?.userRole === "solo_spouse";
+  const isSpouse = isSpouseRole(asUserRole(profile?.userRole));
   if (!isSpouse || profile?.sharePromptDismissed || dismissed) return null;
 
   const handleDismiss = async () => {

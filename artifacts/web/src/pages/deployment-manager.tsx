@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { useGetUserProfile } from "@workspace/api-client-react";
+import { asUserRole, isServiceMemberRole } from "@workspace/shared";
 import {
   Shield, Calendar, DollarSign, Target, AlertTriangle,
   ExternalLink, CheckSquare, Square, ChevronRight,
@@ -42,7 +43,7 @@ export function DeploymentManagerPage() {
   const [deploymentData, setDeploymentData] = useState<DeploymentData | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const isSM = profile?.userRole === "service_member" || profile?.userRole === "dual_military";
+  const isSM = isServiceMemberRole(asUserRole(profile?.userRole));
 
   useEffect(() => {
     fetchDeployment();

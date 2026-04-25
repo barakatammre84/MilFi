@@ -85,6 +85,7 @@
   "dependencies": {
     "@clerk/react": "^6.2.1",
     "@workspace/les-parser": "workspace:*",
+    "@workspace/shared": "workspace:*",
     "react-hot-toast": "^2.6.0",
     "react-number-format": "^5.4.5",
     "react-plaid-link": "^4.1.1",

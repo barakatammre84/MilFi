@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useGetUserProfile } from "@workspace/api-client-react";
+import { asUserRole, isServiceMemberRole, isSpouseRole } from "@workspace/shared";
 import {
   Users, DollarSign, TrendingDown, Home, Copy, MessageSquare,
   AlertCircle, CheckCircle2, Shield, Star, Crown, BadgeCheck,
@@ -167,7 +168,7 @@ export function HouseholdDashboardPage() {
               See your full household financial picture — combined income, DTI comparison, and VA loan impact.
             </p>
 
-            {profile?.userRole === "service_member" || profile?.userRole === "dual_military" ? (
+            {isServiceMemberRole(asUserRole(profile?.userRole)) ? (
               <Button onClick={handleCreateInvite} disabled={inviting} className="font-semibold gap-2">
                 <Users className="w-4 h-4" />
                 {inviting ? "Creating invite..." : "Invite Your Spouse"}
@@ -195,8 +196,8 @@ export function HouseholdDashboardPage() {
     );
   }
 
-  const smMember = householdData.members.find(m => m.userRole === "service_member" || m.userRole === "dual_military");
-  const spouseMember = householdData.members.find(m => m.userRole === "spouse" || m.userRole === "solo_spouse");
+  const smMember = householdData.members.find(m => isServiceMemberRole(asUserRole(m.userRole)));
+  const spouseMember = householdData.members.find(m => isSpouseRole(asUserRole(m.userRole)));
 
   return (
     <div className="container mx-auto px-4 py-10 md:py-16 max-w-5xl">

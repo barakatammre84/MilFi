@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 
-import type { UserRole } from "@/constants/userRoles";
+import type { UserRole } from "@workspace/shared";
 
 export type { UserRole };
 

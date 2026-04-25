@@ -16,7 +16,7 @@ import { CustomizeDashboardModal, type DashboardCardConfig } from "@/components/
 import { LoadingScreen, ErrorState } from "@/components/LoadingScreen";
 import { SectionHeader } from "@/components/SectionHeader";
 import { BUDGET_CATEGORIES, getBasePay, getBAS, getBAH } from "@/constants/militaryData";
-import { isMilitaryRole } from "@/constants/userRoles";
+import { isMilitaryRole } from "@workspace/shared";
 import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
 
