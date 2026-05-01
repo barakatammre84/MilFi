@@ -101,6 +101,16 @@ vi.mock("@/context/BudgetContext", () => ({
   }),
 }));
 
+const upsertMutateAsyncMock = vi.fn(
+  async (_args: { data: Record<string, unknown> }) => ({}),
+);
+vi.mock("@workspace/api-client-react", () => ({
+  useUpsertUserProfile: () => ({
+    mutateAsync: upsertMutateAsyncMock,
+    isPending: false,
+  }),
+}));
+
 vi.mock("@/components/PickerSelect", () => {
   const ReactLib = require("react") as typeof import("react");
   const PickerSelect = ({ label, value }: { label: string; value: string }) =>
@@ -339,6 +349,50 @@ describe("OnboardingFlow — family (non-military) flow", () => {
     expect(finalText).toContain("Open MilFi");
     expect(finalText).not.toContain(onboardingRankCopy("family").title);
     expect(finalText).not.toContain(locationCopy("family").title);
+  });
+});
+
+describe("OnboardingFlow — server profile upsert on finish", () => {
+  it("sends payGrade, yearsOfService, and zipCode for a military role", async () => {
+    const renderer = renderFlow();
+    advance(renderer, "Get Started");
+    selectRole(renderer, "service_member");
+    advance(renderer, "Continue"); // role -> rank
+    advance(renderer, "Continue"); // rank -> location
+    advance(renderer, "Continue"); // location -> summary
+    await act(async () => {
+      const finish = findPrimaryButton(renderer, "Open Dashboard");
+      const onPress = finish.props.onPress as (() => Promise<void>) | undefined;
+      if (onPress) await onPress();
+    });
+
+    expect(upsertMutateAsyncMock).toHaveBeenCalledTimes(1);
+    const arg = upsertMutateAsyncMock.mock.calls[0]?.[0] as
+      | { data: Record<string, unknown> }
+      | undefined;
+    expect(arg?.data.userRole).toBe("service_member");
+    expect(arg?.data.payGrade).toBe("E-4");
+    expect(arg?.data.yearsOfService).toBe(0);
+    expect(typeof arg?.data.zipCode).toBe("string");
+    expect((arg?.data.zipCode as string).length).toBeGreaterThan(0);
+  });
+
+  it("sends only userRole for a non-military role", async () => {
+    const renderer = renderFlow();
+    advance(renderer, "Get Started");
+    selectRole(renderer, "family");
+    advance(renderer, "Continue"); // role -> family-summary
+    await act(async () => {
+      const finish = findPrimaryButton(renderer, "Open MilFi");
+      const onPress = finish.props.onPress as (() => Promise<void>) | undefined;
+      if (onPress) await onPress();
+    });
+
+    expect(upsertMutateAsyncMock).toHaveBeenCalledTimes(1);
+    const arg = upsertMutateAsyncMock.mock.calls[0]?.[0] as
+      | { data: Record<string, unknown> }
+      | undefined;
+    expect(arg?.data).toEqual({ userRole: "family" });
   });
 });
 

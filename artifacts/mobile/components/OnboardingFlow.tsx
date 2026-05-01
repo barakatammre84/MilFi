@@ -21,6 +21,11 @@ import {
   getBasePay,
 } from "@/constants/militaryData";
 import {
+  type UpsertUserProfileRequest,
+  type UpsertUserProfileRequestUserRole,
+  useUpsertUserProfile,
+} from "@workspace/api-client-react";
+import {
   ROLE_OPTIONS,
   isMilitaryRole,
   locationCopy,
@@ -64,6 +69,7 @@ export function OnboardingFlow({ visible, onClose }: OnboardingFlowProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { updateProfile, completeOnboarding } = useBudget();
+  const upsertProfile = useUpsertUserProfile();
 
   const [step, setStep] = useState(0);
   const [role, setRole] = useState<UserRole>("service_member");
@@ -126,6 +132,28 @@ export function OnboardingFlow({ visible, onClose }: OnboardingFlowProps) {
         role,
       });
     }
+
+    // Mirror the web onboarding payload so returning users skip onboarding
+    // on any device. Web sends `userRole` always, plus `payGrade`,
+    // `yearsOfService`, and `zipCode` when the role is a military one.
+    const payload: UpsertUserProfileRequest = {
+      userRole: role as UpsertUserProfileRequestUserRole,
+    };
+    if (isMilitaryRole(role)) {
+      if (rank) payload.payGrade = rank;
+      const yrs = parseInt(years, 10);
+      if (Number.isFinite(yrs)) payload.yearsOfService = yrs;
+      if (location) payload.zipCode = location;
+    }
+
+    try {
+      await upsertProfile.mutateAsync({ data: payload });
+    } catch {
+      // Best-effort: keep local onboarding state even if the server call
+      // fails (e.g. offline or unauthenticated). The next signed-in launch
+      // will retry via the standard profile update path.
+    }
+
     await completeOnboarding();
     onClose();
   };

@@ -8,6 +8,11 @@ import {
 import { ClerkLoaded, ClerkProvider, useAuth } from "@clerk/clerk-expo";
 import { tokenCache } from "@/lib/clerkTokenCache";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  getGetUserProfileQueryKey,
+  setAuthTokenGetter,
+  useGetUserProfile,
+} from "@workspace/api-client-react";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect } from "react";
@@ -21,8 +26,11 @@ import { OnboardingFlow } from "@/components/OnboardingFlow";
 import { BudgetProvider, useBudget } from "@/context/BudgetContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { setPlaidAuthTokenGetter } from "@/lib/api";
+import { configureApiClient } from "@/lib/apiClientSetup";
 
 SplashScreen.preventAutoHideAsync();
+
+configureApiClient();
 
 const queryClient = new QueryClient();
 
@@ -32,11 +40,42 @@ function AuthTokenBridge() {
   const { getToken } = useAuth();
 
   useEffect(() => {
-    setPlaidAuthTokenGetter(() => getToken());
+    const getter = () => getToken();
+    setPlaidAuthTokenGetter(getter);
+    setAuthTokenGetter(getter);
     return () => {
       setPlaidAuthTokenGetter(null);
+      setAuthTokenGetter(null);
     };
   }, [getToken]);
+
+  return null;
+}
+
+/**
+ * For signed-in users, ask the server whether they already have a saved
+ * profile. If so, mark local onboarding as complete so the modal doesn't show.
+ *
+ * Only mounts inside `<ClerkProvider>` so it can safely call `useAuth()`.
+ */
+function ServerProfileBridge() {
+  const { isSignedIn } = useAuth();
+  const { hasOnboarded, completeOnboarding, isLoading } = useBudget();
+  const enabled = isSignedIn === true && !isLoading && !hasOnboarded;
+  const { data: profile } = useGetUserProfile({
+    query: {
+      enabled,
+      retry: false,
+      staleTime: 60_000,
+      queryKey: getGetUserProfileQueryKey(),
+    },
+  });
+
+  useEffect(() => {
+    if (profile && !hasOnboarded) {
+      completeOnboarding();
+    }
+  }, [profile, hasOnboarded, completeOnboarding]);
 
   return null;
 }
@@ -84,6 +123,7 @@ function AppContent({ withClerk }: { withClerk?: boolean }) {
             <KeyboardProvider>
               <OfflineBanner />
               {withClerk && <AuthTokenBridge />}
+              {withClerk && <ServerProfileBridge />}
               <RootLayoutNav />
               <OnboardingGate />
             </KeyboardProvider>
