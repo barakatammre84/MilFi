@@ -123,16 +123,24 @@ export const upsertUserProfileBodyYearsOfServiceMin = 0;
 export const upsertUserProfileBodyYearsOfServiceMax = 40;
 
 export const UpsertUserProfileBody = zod.object({
-  branch: zod.string(),
-  payGrade: zod.string(),
+  branch: zod.string().optional(),
+  payGrade: zod.string().optional(),
   yearsOfService: zod
     .number()
     .min(upsertUserProfileBodyYearsOfServiceMin)
-    .max(upsertUserProfileBodyYearsOfServiceMax),
-  dependencyStatus: zod.enum(["single", "married", "with_children"]),
-  zipCode: zod.string(),
+    .max(upsertUserProfileBodyYearsOfServiceMax)
+    .optional(),
+  dependencyStatus: zod.enum(["single", "married", "with_children"]).optional(),
+  zipCode: zod.string().optional(),
   userRole: zod
-    .enum(["service_member", "spouse", "solo_spouse", "dual_military"])
+    .enum([
+      "service_member",
+      "spouse",
+      "solo_spouse",
+      "dual_military",
+      "veteran",
+      "family",
+    ])
     .optional(),
 });
 

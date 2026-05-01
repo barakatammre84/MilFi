@@ -122,18 +122,20 @@ export const UpsertUserProfileRequestUserRole = {
   spouse: "spouse",
   solo_spouse: "solo_spouse",
   dual_military: "dual_military",
+  veteran: "veteran",
+  family: "family",
 } as const;
 
 export interface UpsertUserProfileRequest {
-  branch: string;
-  payGrade: string;
+  branch?: string;
+  payGrade?: string;
   /**
    * @minimum 0
    * @maximum 40
    */
-  yearsOfService: number;
-  dependencyStatus: UpsertUserProfileRequestDependencyStatus;
-  zipCode: string;
+  yearsOfService?: number;
+  dependencyStatus?: UpsertUserProfileRequestDependencyStatus;
+  zipCode?: string;
   userRole?: UpsertUserProfileRequestUserRole;
 }
 

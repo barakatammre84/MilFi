@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import {
   ROLE_OPTIONS,
@@ -16,7 +17,16 @@ import {
 import { RoleAwareOnboardingFlow } from "../role-aware-onboarding-flow";
 
 function renderFlow() {
-  return render(<RoleAwareOnboardingFlow />);
+  // The flow loads station data via react-query. Tests don't hit the network,
+  // so a fresh client with retries off is enough to satisfy the provider.
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <RoleAwareOnboardingFlow />
+    </QueryClientProvider>,
+  );
 }
 
 async function selectRole(user: ReturnType<typeof userEvent.setup>, role: UserRole) {

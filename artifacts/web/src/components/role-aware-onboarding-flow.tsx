@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,10 +23,10 @@ import {
   stepsForRole,
   summaryCopy,
 } from "@workspace/shared";
+import { useListStations } from "@workspace/api-client-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -54,14 +54,6 @@ const SAMPLE_RANKS: ReadonlyArray<{ code: string; title: string }> = [
   { code: "O-4", title: "Major" },
 ];
 
-const SAMPLE_LOCATIONS: ReadonlyArray<string> = [
-  "Fort Bragg, NC",
-  "Joint Base Lewis-McChord, WA",
-  "Fort Hood, TX",
-  "Camp Pendleton, CA",
-  "Naval Station Norfolk, VA",
-];
-
 const YEARS_OPTIONS: ReadonlyArray<{ label: string; value: string }> = [
   { label: "Under 2 years", value: "0" },
   { label: "2+ years", value: "2" },
@@ -76,6 +68,7 @@ export interface RoleAwareOnboardingProfile {
   role: UserRole;
   rank: string;
   yearsOfService: number;
+  /** Selected duty-station ZIP code (empty for non-military roles). */
   location: string;
   hasDependents: boolean;
 }
@@ -83,18 +76,28 @@ export interface RoleAwareOnboardingProfile {
 export interface RoleAwareOnboardingFlowProps {
   onComplete?: (profile: RoleAwareOnboardingProfile) => void;
   onSkip?: () => void;
+  isSubmitting?: boolean;
 }
 
 export function RoleAwareOnboardingFlow({
   onComplete,
   onSkip,
+  isSubmitting = false,
 }: RoleAwareOnboardingFlowProps) {
+  const { data: stations } = useListStations();
   const [stepIndex, setStepIndex] = useState(0);
   const [role, setRole] = useState<UserRole>("service_member");
   const [rank, setRank] = useState("E-4");
   const [years, setYears] = useState("0");
-  const [location, setLocation] = useState(SAMPLE_LOCATIONS[0]);
+  const [location, setLocation] = useState("");
   const [hasDep, setHasDep] = useState(false);
+
+  // Once stations load, default to the first one so the dropdown isn't empty.
+  useEffect(() => {
+    if (!location && stations && stations.length > 0) {
+      setLocation(stations[0]!.zipCode);
+    }
+  }, [location, stations]);
 
   const steps = useMemo(() => stepsForRole(role), [role]);
   const totalSteps = steps.length;
@@ -102,13 +105,15 @@ export function RoleAwareOnboardingFlow({
   const isLastStep = stepIndex === totalSteps - 1;
 
   const military = isMilitaryRole(role);
-  const primaryLabel = isLastStep
-    ? military
-      ? "Open Dashboard"
-      : "Open MilFi"
-    : stepIndex === 0
-      ? "Get Started"
-      : "Continue";
+  const primaryLabel = isSubmitting
+    ? "Saving..."
+    : isLastStep
+      ? military
+        ? "Open Dashboard"
+        : "Open MilFi"
+      : stepIndex === 0
+        ? "Get Started"
+        : "Continue";
 
   const handleNext = () => {
     if (stepIndex < totalSteps - 1) {
@@ -235,6 +240,7 @@ export function RoleAwareOnboardingFlow({
           role={role}
           location={location}
           hasDep={hasDep}
+          stations={stations ?? []}
           onLocation={setLocation}
           onDep={setHasDep}
           stepNumber={militaryStepNumber}
@@ -253,6 +259,7 @@ export function RoleAwareOnboardingFlow({
           onClick={isLastStep ? handleFinish : handleNext}
           className="w-full font-semibold gap-2"
           size="lg"
+          disabled={isSubmitting}
           data-testid="onboarding-primary"
         >
           {primaryLabel}
@@ -457,10 +464,18 @@ function RankStep({
   );
 }
 
+type LocationStation = {
+  name: string;
+  zipCode: string;
+  city: string;
+  state: string;
+};
+
 function LocationStep({
   role,
   location,
   hasDep,
+  stations,
   onLocation,
   onDep,
   stepNumber,
@@ -468,6 +483,7 @@ function LocationStep({
   role: UserRole;
   location: string;
   hasDep: boolean;
+  stations: ReadonlyArray<LocationStation>;
   onLocation: (l: string) => void;
   onDep: (d: boolean) => void;
   stepNumber: number;
@@ -491,9 +507,9 @@ function LocationStep({
                 <SelectValue placeholder="Select duty station" />
               </SelectTrigger>
               <SelectContent>
-                {SAMPLE_LOCATIONS.map((loc) => (
-                  <SelectItem key={loc} value={loc}>
-                    {loc}
+                {stations.map((s) => (
+                  <SelectItem key={s.zipCode} value={s.zipCode}>
+                    {s.name} - {s.city}, {s.state}
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -9,14 +9,14 @@ import type { UpsertUserProfileRequestDependencyStatus } from "./upsertUserProfi
 import type { UpsertUserProfileRequestUserRole } from "./upsertUserProfileRequestUserRole";
 
 export interface UpsertUserProfileRequest {
-  branch: string;
-  payGrade: string;
+  branch?: string;
+  payGrade?: string;
   /**
    * @minimum 0
    * @maximum 40
    */
-  yearsOfService: number;
-  dependencyStatus: UpsertUserProfileRequestDependencyStatus;
-  zipCode: string;
+  yearsOfService?: number;
+  dependencyStatus?: UpsertUserProfileRequestDependencyStatus;
+  zipCode?: string;
   userRole?: UpsertUserProfileRequestUserRole;
 }

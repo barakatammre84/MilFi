@@ -14,4 +14,6 @@ export const UpsertUserProfileRequestUserRole = {
   spouse: "spouse",
   solo_spouse: "solo_spouse",
   dual_military: "dual_military",
+  veteran: "veteran",
+  family: "family",
 } as const;

@@ -634,13 +634,7 @@ components:
           type: string
         userRole:
           type: string
-          enum: [service_member, spouse, solo_spouse, dual_military]
-      required:
-        - branch
-        - payGrade
-        - yearsOfService
-        - dependencyStatus
-        - zipCode
+          enum: [service_member, spouse, solo_spouse, dual_military, veteran, family]
 
     SavedCalculation:
       type: object
