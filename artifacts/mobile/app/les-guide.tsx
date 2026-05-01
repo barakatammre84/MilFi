@@ -6,7 +6,9 @@ import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Modal,
   Platform,
+  Pressable,
   ScrollView,
   Share,
   StyleSheet,
@@ -19,10 +21,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   buildShareSummary,
   formatCurrency,
-  SAMPLE_LES_E5_ARMY,
+  SAMPLE_LES_FIXTURES,
   type AnnotatedLesResult,
   type AnnotatedLineItem,
   type DetectedAnomaly,
+  type SampleLesFixture,
 } from "@workspace/les-parser";
 
 import { useBudget } from "@/context/BudgetContext";
@@ -64,6 +67,7 @@ function LesDecoderContent() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AnnotatedLesResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [samplePickerOpen, setSamplePickerOpen] = useState(false);
 
   const onDecode = useCallback(async () => {
     if (!text.trim()) return;
@@ -95,21 +99,22 @@ function LesDecoderContent() {
     }
   }, [text, hasDependents]);
 
-  const onLoadSample = useCallback(async () => {
+  const onLoadSample = useCallback(async (sample: SampleLesFixture) => {
+    setSamplePickerOpen(false);
     setError(null);
     setLoading(true);
     setResult(null);
-    void trackEvent("les_sample_loaded", { sampleId: SAMPLE_LES_E5_ARMY.id });
-    setText(SAMPLE_LES_E5_ARMY.text);
-    setHasDependents(SAMPLE_LES_E5_ARMY.hasDependents);
+    void trackEvent("les_sample_loaded", { sampleId: sample.id });
+    setText(sample.text);
+    setHasDependents(sample.hasDependents);
     try {
       const res = await fetch(`${API_BASE}/les/parse-text`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          text: SAMPLE_LES_E5_ARMY.text,
-          hasDependents: SAMPLE_LES_E5_ARMY.hasDependents,
-          payGrade: "E-5",
+          text: sample.text,
+          hasDependents: sample.hasDependents,
+          payGrade: sample.payGrade,
         }),
       });
       if (!res.ok) {
@@ -124,7 +129,7 @@ function LesDecoderContent() {
     } catch (err) {
       const message = err instanceof Error ? err.message : "Failed to load sample LES";
       setError(message);
-      void trackEvent("les_parse_failed", { source: "sample", message });
+      void trackEvent("les_parse_failed", { source: "sample", message, sampleId: sample.id });
     } finally {
       setLoading(false);
     }
@@ -201,10 +206,10 @@ function LesDecoderContent() {
 
         <View style={styles.sampleCtaWrap}>
           <TouchableOpacity
-            onPress={onLoadSample}
+            onPress={() => setSamplePickerOpen(true)}
             disabled={loading}
             testID="button-try-sample"
-            accessibilityLabel="Try with sample LES"
+            accessibilityLabel="Try a sample LES"
             style={[
               styles.sampleBtn,
               {
@@ -216,11 +221,12 @@ function LesDecoderContent() {
           >
             <Feather name="zap" size={14} color={colors.primary} />
             <Text style={[styles.sampleBtnText, { color: colors.primary }]}>
-              Try with sample LES
+              Try a sample LES
             </Text>
+            <Feather name="chevron-down" size={14} color={colors.primary} />
           </TouchableOpacity>
           <Text style={[styles.sampleHint, { color: colors.muted }]}>
-            No upload required — see how the decoder works on a realistic E-5 LES.
+            No upload required — pick a profile to see how the decoder reacts.
           </Text>
         </View>
 
@@ -323,7 +329,93 @@ function LesDecoderContent() {
 
         {!result && !loading && <StaticGuide colors={colors} />}
       </ScrollView>
+
+      <SamplePickerModal
+        visible={samplePickerOpen}
+        onClose={() => setSamplePickerOpen(false)}
+        onSelect={onLoadSample}
+        colors={colors}
+        insets={insets}
+      />
     </View>
+  );
+}
+
+function SamplePickerModal({
+  visible,
+  onClose,
+  onSelect,
+  colors,
+  insets,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  onSelect: (sample: SampleLesFixture) => void;
+  colors: ReturnType<typeof useColors>;
+  insets: { bottom: number };
+}) {
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <Pressable style={styles.modalBackdrop} onPress={onClose}>
+        <Pressable
+          onPress={e => e.stopPropagation()}
+          style={[
+            styles.modalSheet,
+            {
+              backgroundColor: colors.background,
+              borderColor: colors.border,
+              paddingBottom: Math.max(insets.bottom, 16) + 8,
+            },
+          ]}
+        >
+          <View style={styles.modalHandle} />
+          <View style={styles.modalHeader}>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>
+              Pick a sample LES
+            </Text>
+            <TouchableOpacity
+              onPress={onClose}
+              accessibilityLabel="Close sample picker"
+              hitSlop={8}
+            >
+              <Feather name="x" size={20} color={colors.muted} />
+            </TouchableOpacity>
+          </View>
+          <Text style={[styles.modalSub, { color: colors.muted }]}>
+            Each profile reveals a different thing the decoder catches.
+          </Text>
+          <ScrollView
+            style={{ maxHeight: 480 }}
+            contentContainerStyle={{ gap: 8, paddingTop: 12 }}
+          >
+            {SAMPLE_LES_FIXTURES.map(sample => (
+              <TouchableOpacity
+                key={sample.id}
+                onPress={() => onSelect(sample)}
+                testID={`menu-item-sample-${sample.id}`}
+                accessibilityLabel={`Load sample: ${sample.label}`}
+                style={[
+                  styles.sampleOption,
+                  { borderColor: colors.border, backgroundColor: colors.card },
+                ]}
+              >
+                <Text style={[styles.sampleOptionLabel, { color: colors.text }]}>
+                  {sample.label}
+                </Text>
+                <Text style={[styles.sampleOptionDesc, { color: colors.muted }]}>
+                  {sample.description}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </Pressable>
+      </Pressable>
+    </Modal>
   );
 }
 
@@ -966,4 +1058,42 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     alignSelf: "flex-start",
   },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "flex-end",
+  },
+  modalSheet: {
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+  },
+  modalHandle: {
+    alignSelf: "center",
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: "#9ca3af55",
+    marginBottom: 10,
+  },
+  modalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  modalTitle: { fontSize: 16, fontFamily: "Inter_700Bold" },
+  modalSub: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 4 },
+  sampleOption: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    gap: 4,
+  },
+  sampleOptionLabel: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  sampleOptionDesc: { fontSize: 11, fontFamily: "Inter_400Regular", lineHeight: 15 },
 });
