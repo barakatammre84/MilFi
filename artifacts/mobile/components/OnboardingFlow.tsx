@@ -2,6 +2,8 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useMemo, useState } from "react";
 import {
+  ActivityIndicator,
+  Alert,
   Modal,
   Platform,
   ScrollView,
@@ -112,9 +114,6 @@ export function OnboardingFlow({ visible, onClose }: OnboardingFlowProps) {
   };
 
   const handleFinish = async () => {
-    if (Platform.OS !== "web") {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    }
     if (isMilitaryRole(role)) {
       await updateProfile({
         rank,
@@ -148,10 +147,23 @@ export function OnboardingFlow({ visible, onClose }: OnboardingFlowProps) {
 
     try {
       await upsertProfile.mutateAsync({ data: payload });
-    } catch {
-      // Best-effort: keep local onboarding state even if the server call
-      // fails (e.g. offline or unauthenticated). The next signed-in launch
-      // will retry via the standard profile update path.
+    } catch (error) {
+      // Surface the failure so the user knows their profile didn't save
+      // and can retry. Mirrors the destructive toast shown on web.
+      if (Platform.OS !== "web") {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      }
+      const message =
+        error instanceof Error && error.message
+          ? error.message
+          : "Could not save your profile. Please check your connection and try again.";
+      Alert.alert("Couldn't save your profile", message, [{ text: "OK" }]);
+      // Leave the modal open so the user can press the button again.
+      return;
+    }
+
+    if (Platform.OS !== "web") {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
 
     await completeOnboarding();
@@ -164,10 +176,13 @@ export function OnboardingFlow({ visible, onClose }: OnboardingFlowProps) {
   };
 
   const isLastStep = step === totalSteps - 1;
+  const isSubmitting = upsertProfile.isPending;
   const primaryLabel = isLastStep
-    ? isMilitaryRole(role)
-      ? "Open Dashboard"
-      : "Open MilFi"
+    ? isSubmitting
+      ? "Saving…"
+      : isMilitaryRole(role)
+        ? "Open Dashboard"
+        : "Open MilFi"
     : step === 0
       ? "Get Started"
       : "Continue";
@@ -284,17 +299,26 @@ export function OnboardingFlow({ visible, onClose }: OnboardingFlowProps) {
           <TouchableOpacity
             style={[
               styles.primaryBtn,
-              { backgroundColor: colors.gold, borderRadius: colors.radius },
+              {
+                backgroundColor: colors.gold,
+                borderRadius: colors.radius,
+                opacity: isSubmitting ? 0.7 : 1,
+              },
             ]}
             onPress={isLastStep ? handleFinish : handleNext}
             activeOpacity={0.85}
+            disabled={isSubmitting}
           >
             <Text
               style={[styles.primaryBtnText, { color: colors.background }]}
             >
               {primaryLabel}
             </Text>
-            <Feather name="arrow-right" size={16} color={colors.background} />
+            {isSubmitting ? (
+              <ActivityIndicator size="small" color={colors.background} />
+            ) : (
+              <Feather name="arrow-right" size={16} color={colors.background} />
+            )}
           </TouchableOpacity>
         </View>
       </View>
