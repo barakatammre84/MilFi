@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   annotateLes,
   parseLesText,
+  SAMPLE_LES_E4_NO_BAH,
   SAMPLE_LES_E5_ARMY,
   SAMPLE_LES_E7_PREDATORY_ALLOTMENT,
   SAMPLE_LES_FIXTURES,
   SAMPLE_LES_O3_DEPLOYED_CZTE,
+  SAMPLE_LES_O5_LEAVE_OVERAGE,
 } from "../index";
 import {
   FIXTURE_E4_NO_BAH_WITH_DEPS,
@@ -138,8 +140,8 @@ describe("parseLesText - free-form paste", () => {
 });
 
 describe("SAMPLE_LES fixtures - shipped demo data", () => {
-  it("ships at least three demo fixtures with stable ids", () => {
-    expect(SAMPLE_LES_FIXTURES.length).toBeGreaterThanOrEqual(3);
+  it("ships at least five demo fixtures with stable ids", () => {
+    expect(SAMPLE_LES_FIXTURES.length).toBeGreaterThanOrEqual(5);
     expect(SAMPLE_LES_FIXTURES[0]).toBe(SAMPLE_LES_E5_ARMY);
     const ids = SAMPLE_LES_FIXTURES.map((f) => f.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -148,6 +150,8 @@ describe("SAMPLE_LES fixtures - shipped demo data", () => {
         SAMPLE_LES_E5_ARMY.id,
         SAMPLE_LES_O3_DEPLOYED_CZTE.id,
         SAMPLE_LES_E7_PREDATORY_ALLOTMENT.id,
+        SAMPLE_LES_E4_NO_BAH.id,
+        SAMPLE_LES_O5_LEAVE_OVERAGE.id,
       ]),
     );
   });
@@ -220,6 +224,38 @@ describe("SAMPLE_LES fixtures - shipped demo data", () => {
 
     const debt = annotated.annotated.deductions.find((d) => d.code === "DEBT");
     expect(debt?.anomalies.some((a) => a.ruleId === "dfas-debt")).toBe(true);
+  });
+
+  it("E-4 missing-BAH sample reconciles and trips the global missing-bah anomaly", () => {
+    const parsed = parseLesText(SAMPLE_LES_E4_NO_BAH.text);
+    const annotated = annotateLes(parsed, {
+      hasDependents: SAMPLE_LES_E4_NO_BAH.hasDependents,
+      payGrade: SAMPLE_LES_E4_NO_BAH.payGrade,
+    });
+    expect(parsed.meta.payGrade).toBe("E-4");
+    // The headline scenario: dependents are claimed but no BAH line is present.
+    expect(SAMPLE_LES_E4_NO_BAH.hasDependents).toBe(true);
+    expect(parsed.entitlements.some((e) => /\bBAH/i.test(e.code))).toBe(false);
+    expect(annotated.reconciliation.matches).toBe(true);
+    expect(annotated.computedTotals.netPay).toBeCloseTo(2425.02, 1);
+    expect(annotated.globalAnomalies.some((a) => a.ruleId === "missing-bah")).toBe(true);
+  });
+
+  it("O-5 leave-overage sample reconciles and trips the leave-use-or-lose anomaly", () => {
+    const parsed = parseLesText(SAMPLE_LES_O5_LEAVE_OVERAGE.text);
+    const annotated = annotateLes(parsed, {
+      hasDependents: SAMPLE_LES_O5_LEAVE_OVERAGE.hasDependents,
+      payGrade: SAMPLE_LES_O5_LEAVE_OVERAGE.payGrade,
+    });
+    expect(parsed.meta.payGrade).toBe("O-5");
+    expect(parsed.entitlements.map((e) => e.code)).toEqual(
+      expect.arrayContaining(["BASE PAY", "BAH", "BAS"]),
+    );
+    expect(annotated.reconciliation.matches).toBe(true);
+    expect(annotated.computedTotals.netPay).toBeCloseTo(7267.49, 1);
+    // CR BAL is above the 60-day cap, fires the headline use-or-lose warning.
+    expect(parsed.leave.crBal).toBeGreaterThan(60);
+    expect(annotated.globalAnomalies.some((a) => a.ruleId === "leave-use-or-lose")).toBe(true);
   });
 });
 

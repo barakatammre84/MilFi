@@ -92,9 +92,62 @@ BF BAL  22.5   ERND 2.5   USED 0.0   CR BAL 25.0   ETS BAL 38.0
 `,
 };
 
+export const SAMPLE_LES_E4_NO_BAH: SampleLesFixture = {
+  id: "e4-missing-bah",
+  label: "E-4 · Missing BAH (with dependents)",
+  description:
+    "Specialist (E-4), 4 years of service, USMC at Camp Lejeune, married with two children claimed in DEERS — but the LES is missing the BAH line entirely. One of the most expensive single-line LES errors a junior enlisted member can have.",
+  hasDependents: true,
+  payGrade: "E-4",
+  text: `NAME: SAMPLE MARINE D      GRADE: E-4     YRS SVC: 04     BRANCH OF SVC: USMC
+PERIOD: 04/30/2026
+
+ENTITLEMENTS              DEDUCTIONS               ALLOTMENTS
+BASE PAY    2893.50       FITW         280.00      DISCRETIONARY  250.00
+BAS          452.56       FICA-SS      179.40
+                          FICA-MED      41.96
+                          SGLI          25.00
+                          TSP          144.68
+
+SUMMARY
++TOT ENT 3346.06  -TOT DED 671.04  -TOT ALMT 250.00  =NET PAY 2425.02
+
+LEAVE
+BF BAL  18.0   ERND 2.5   USED 0.0   CR BAL 20.5   ETS BAL 50.0
+`,
+};
+
+export const SAMPLE_LES_O5_LEAVE_OVERAGE: SampleLesFixture = {
+  id: "o5-leave-use-or-lose",
+  label: "O-5 · Use-or-lose leave (FY end)",
+  description:
+    "Lieutenant Colonel (O-5), 18 years, family at Joint Base Andrews, approaching the end of the fiscal year with a leave balance above the 60-day cap. Anything not taken by Sep 30 is forfeited unless covered by Special Leave Accrual.",
+  hasDependents: true,
+  payGrade: "O-5",
+  text: `NAME: SAMPLE OFFICER E     GRADE: O-5     YRS SVC: 18     BRANCH OF SVC: USAF
+PERIOD: 09/30/2026
+
+ENTITLEMENTS              DEDUCTIONS               ALLOTMENTS
+BASE PAY   10596.00       FITW        1500.00      MORTGAGE     2200.00
+BAH         1956.00       FICA-SS      656.95
+BAS          311.68       FICA-MED     153.64
+                          SGLI          25.00
+                          TSGLI          1.00
+                          TSP         1059.60
+
+SUMMARY
++TOT ENT 12863.68  -TOT DED 3396.19  -TOT ALMT 2200.00  =NET PAY 7267.49
+
+LEAVE
+BF BAL  65.0   ERND 2.5   USED 0.0   CR BAL 67.5   ETS BAL 80.0   USELOSE 7.5
+`,
+};
+
 /** All sample fixtures shipped with the parser. */
 export const SAMPLE_LES_FIXTURES: SampleLesFixture[] = [
   SAMPLE_LES_E5_ARMY,
   SAMPLE_LES_O3_DEPLOYED_CZTE,
   SAMPLE_LES_E7_PREDATORY_ALLOTMENT,
+  SAMPLE_LES_E4_NO_BAH,
+  SAMPLE_LES_O5_LEAVE_OVERAGE,
 ];
