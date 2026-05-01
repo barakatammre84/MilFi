@@ -1,5 +1,8 @@
-// Sample LES fixtures for the "Try with sample LES" demo. Numbers reconcile
-// against 2024 pay tables in artifacts/api-server/src/lib/militaryData.ts.
+// Sample LES fixtures for the "Try with sample LES" demo. All numbers reconcile
+// against the 2024 pay tables in artifacts/api-server/src/lib/militaryData.ts:
+//  - BASE PAY matches the BASE_PAY_TABLE for that grade × years-of-service.
+//  - BAS uses BAS_RATES (enlisted 452.56 / officer 311.68).
+//  - BAH matches a real station ZIP rate from BAH_RATES at the documented YOS.
 
 export interface SampleLesFixture {
   id: string;
@@ -7,14 +10,16 @@ export interface SampleLesFixture {
   description: string;
   text: string;
   hasDependents: boolean;
+  payGrade: string;
 }
 
 export const SAMPLE_LES_E5_ARMY: SampleLesFixture = {
   id: "e5-army-fort-liberty",
-  label: "E-5 · 6 years · Fort Liberty",
+  label: "E-5 · Fort Liberty (clean LES)",
   description:
-    "Sergeant (E-5), 6 years of service, married, stationed at Fort Liberty, NC. Contributing 5% to TSP with standard $500K SGLI coverage.",
+    "Sergeant (E-5), 6 years of service, married, stationed at Fort Liberty, NC. Contributing 5% to TSP with standard $500K SGLI coverage. Reconciles cleanly with no anomalies.",
   hasDependents: true,
+  payGrade: "E-5",
   text: `NAME: SAMPLE SOLDIER A     GRADE: E-5     YRS SVC: 06     BRANCH OF SVC: ARMY
 PERIOD: 04/30/2026
 
@@ -34,5 +39,62 @@ BF BAL  18.0   ERND 2.5   USED 0.0   CR BAL 20.5   ETS BAL 50.5
 `,
 };
 
+export const SAMPLE_LES_O3_DEPLOYED_CZTE: SampleLesFixture = {
+  id: "o3-deployed-czte",
+  label: "O-3 · Deployed CZTE (combat zone)",
+  description:
+    "Captain (O-3), 8 years, family at Joint Base Elmendorf-Richardson (Anchorage), forward-deployed in a designated combat zone. Base pay tax-free under CZTE; receives Hostile Fire / Imminent Danger Pay and Family Separation Allowance.",
+  hasDependents: true,
+  payGrade: "O-3",
+  text: `NAME: SAMPLE OFFICER B     GRADE: O-3     YRS SVC: 08     BRANCH OF SVC: USAF
+PERIOD: 04/30/2026
+
+ENTITLEMENTS              DEDUCTIONS               ALLOTMENTS
+BASE PAY    7121.10       FITW           0.00      MORTGAGE     1850.00
+BAH         2655.00       FICA-SS      441.51
+BAS          311.68       FICA-MED     103.26
+HFP/IDP      225.00       SGLI          25.00
+FSA          250.00       TSGLI          1.00
+                          TSP          712.11
+
+SUMMARY
++TOT ENT 10562.78  -TOT DED 1282.88  -TOT ALMT 1850.00  =NET PAY 7429.90
+
+LEAVE
+BF BAL  32.0   ERND 2.5   USED 0.0   CR BAL 34.5   ETS BAL 60.0
+`,
+};
+
+export const SAMPLE_LES_E7_PREDATORY_ALLOTMENT: SampleLesFixture = {
+  id: "e7-predatory-allotment",
+  label: "E-7 · Predatory allotment (red flags)",
+  description:
+    "Master Sergeant (E-7), 14 years, MacDill AFB, married. Carries an ACE Cash Express allotment, zero TSP contribution, an open advance-pay repayment, and a DFAS debt — every red flag the decoder catches in one LES.",
+  hasDependents: true,
+  payGrade: "E-7",
+  text: `NAME: SAMPLE NCO C         GRADE: E-7     YRS SVC: 14     BRANCH OF SVC: USAF
+PERIOD: 04/30/2026
+
+ENTITLEMENTS              DEDUCTIONS               ALLOTMENTS
+BASE PAY    5095.80       FITW         611.50      ACE CASH EXPRESS  450.00
+BAH         1944.00       FICA-SS      315.94      DISCRETIONARY     200.00
+BAS          452.56       FICA-MED      73.89
+                          SGLI          29.00
+                          TSP            0.00
+                          ADV PAY      350.00
+                          DEBT          85.00
+
+SUMMARY
++TOT ENT 7492.36  -TOT DED 1465.33  -TOT ALMT 650.00  =NET PAY 5377.03
+
+LEAVE
+BF BAL  22.5   ERND 2.5   USED 0.0   CR BAL 25.0   ETS BAL 38.0
+`,
+};
+
 /** All sample fixtures shipped with the parser. */
-export const SAMPLE_LES_FIXTURES: SampleLesFixture[] = [SAMPLE_LES_E5_ARMY];
+export const SAMPLE_LES_FIXTURES: SampleLesFixture[] = [
+  SAMPLE_LES_E5_ARMY,
+  SAMPLE_LES_O3_DEPLOYED_CZTE,
+  SAMPLE_LES_E7_PREDATORY_ALLOTMENT,
+];

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { annotateLes, parseLesText, SAMPLE_LES_E5_ARMY, SAMPLE_LES_FIXTURES } from "../index";
+import {
+  annotateLes,
+  parseLesText,
+  SAMPLE_LES_E5_ARMY,
+  SAMPLE_LES_E7_PREDATORY_ALLOTMENT,
+  SAMPLE_LES_FIXTURES,
+  SAMPLE_LES_O3_DEPLOYED_CZTE,
+} from "../index";
 import {
   FIXTURE_E4_NO_BAH_WITH_DEPS,
   FIXTURE_E5_BASIC,
@@ -131,16 +138,25 @@ describe("parseLesText - free-form paste", () => {
 });
 
 describe("SAMPLE_LES fixtures - shipped demo data", () => {
-  it("exports at least one sample fixture", () => {
-    expect(SAMPLE_LES_FIXTURES.length).toBeGreaterThan(0);
+  it("ships at least three demo fixtures with stable ids", () => {
+    expect(SAMPLE_LES_FIXTURES.length).toBeGreaterThanOrEqual(3);
     expect(SAMPLE_LES_FIXTURES[0]).toBe(SAMPLE_LES_E5_ARMY);
+    const ids = SAMPLE_LES_FIXTURES.map((f) => f.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        SAMPLE_LES_E5_ARMY.id,
+        SAMPLE_LES_O3_DEPLOYED_CZTE.id,
+        SAMPLE_LES_E7_PREDATORY_ALLOTMENT.id,
+      ]),
+    );
   });
 
   it("E-5 sample reconciles cleanly and surfaces no anomalies", () => {
     const parsed = parseLesText(SAMPLE_LES_E5_ARMY.text);
     const annotated = annotateLes(parsed, {
       hasDependents: SAMPLE_LES_E5_ARMY.hasDependents,
-      payGrade: "E-5",
+      payGrade: SAMPLE_LES_E5_ARMY.payGrade,
     });
     expect(parsed.meta.payGrade).toBe("E-5");
     expect(parsed.entitlements.map((e) => e.code)).toEqual(
@@ -154,6 +170,56 @@ describe("SAMPLE_LES fixtures - shipped demo data", () => {
     // Demo LES is intentionally clean — no anomalies should fire.
     expect(annotated.anomalyCount).toBe(0);
     expect(annotated.globalAnomalies).toHaveLength(0);
+  });
+
+  it("O-3 deployed CZTE sample reconciles and surfaces special-pays FYI", () => {
+    const parsed = parseLesText(SAMPLE_LES_O3_DEPLOYED_CZTE.text);
+    const annotated = annotateLes(parsed, {
+      hasDependents: SAMPLE_LES_O3_DEPLOYED_CZTE.hasDependents,
+      payGrade: SAMPLE_LES_O3_DEPLOYED_CZTE.payGrade,
+    });
+    expect(parsed.meta.payGrade).toBe("O-3");
+    expect(parsed.entitlements.map((e) => e.code)).toEqual(
+      expect.arrayContaining(["BASE PAY", "BAH", "BAS", "HFP/IDP", "FSA"]),
+    );
+    expect(annotated.reconciliation.matches).toBe(true);
+    expect(annotated.computedTotals.netPay).toBeCloseTo(7429.9, 1);
+    // CZTE means FITW is zero on this LES.
+    const fitw = annotated.annotated.deductions.find((d) => d.code === "FITW");
+    expect(fitw?.amount).toBe(0);
+    // FSA fires the "confirm 30+ day separation" FYI — the headline scenario for this sample.
+    const fsa = annotated.annotated.entitlements.find((e) => e.code === "FSA");
+    expect(fsa?.anomalies.some((a) => a.ruleId === "fsa-without-deployment")).toBe(true);
+    // HFP/IDP is recognized as tax-free under CZTE.
+    const hfp = annotated.annotated.entitlements.find((e) => e.code === "HFP/IDP");
+    expect(hfp?.taxable).toBe(false);
+  });
+
+  it("E-7 predatory-allotment sample reconciles and trips every red-flag rule", () => {
+    const parsed = parseLesText(SAMPLE_LES_E7_PREDATORY_ALLOTMENT.text);
+    const annotated = annotateLes(parsed, {
+      hasDependents: SAMPLE_LES_E7_PREDATORY_ALLOTMENT.hasDependents,
+      payGrade: SAMPLE_LES_E7_PREDATORY_ALLOTMENT.payGrade,
+      predatoryLenders: ["ACE CASH EXPRESS", "TITLEMAX"],
+    });
+    expect(parsed.meta.payGrade).toBe("E-7");
+    expect(annotated.reconciliation.matches).toBe(true);
+    expect(annotated.computedTotals.netPay).toBeCloseTo(5377.03, 1);
+
+    const ace = annotated.annotated.allotments.find((a) => /ACE/.test(a.rawLabel));
+    expect(ace?.anomalies.some((a) => a.ruleId === "predatory-allotment")).toBe(true);
+
+    const sgli = annotated.annotated.deductions.find((d) => d.code === "SGLI");
+    expect(sgli?.anomalies.some((a) => a.ruleId === "sgli-over-25")).toBe(true);
+
+    const tsp = annotated.annotated.deductions.find((d) => d.code === "TSP");
+    expect(tsp?.anomalies.some((a) => a.ruleId === "tsp-zero-contribution")).toBe(true);
+
+    const adv = annotated.annotated.deductions.find((d) => d.code === "ADV PAY");
+    expect(adv?.anomalies.some((a) => a.ruleId === "advance-pay-deduction")).toBe(true);
+
+    const debt = annotated.annotated.deductions.find((d) => d.code === "DEBT");
+    expect(debt?.anomalies.some((a) => a.ruleId === "dfas-debt")).toBe(true);
   });
 });
 

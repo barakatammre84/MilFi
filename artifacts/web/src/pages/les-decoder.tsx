@@ -31,11 +31,18 @@ import {
 import {
   buildShareSummary,
   formatCurrency,
-  SAMPLE_LES_E5_ARMY,
+  SAMPLE_LES_FIXTURES,
   type AnnotatedLesResult,
   type AnnotatedLineItem,
   type DetectedAnomaly,
+  type SampleLesFixture,
 } from "@workspace/les-parser";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const DFAS_SAMPLE_LES_PDF_PATH = `${import.meta.env.BASE_URL}sample-les.pdf`;
 
@@ -77,26 +84,26 @@ export function LesDecoderPage() {
     if (result) setView("result");
   }, [result]);
 
-  const handleLoadSample = useCallback(async () => {
+  const handleLoadSample = useCallback(async (sample: SampleLesFixture) => {
     setError(null);
     setLoading(true);
     setResult(null);
-    void trackEvent("les_sample_loaded", { sampleId: SAMPLE_LES_E5_ARMY.id });
+    void trackEvent("les_sample_loaded", { sampleId: sample.id });
     // Show the sample text in the textarea so the user can see what's being decoded
     // and can tweak it themselves once the result loads.
-    setText(SAMPLE_LES_E5_ARMY.text);
+    setText(sample.text);
     setInputMode("paste");
     setHasDependentsTouched(true);
-    setHasDependents(SAMPLE_LES_E5_ARMY.hasDependents);
+    setHasDependents(sample.hasDependents);
     try {
       const res = await fetch(`${basePath}/api/les/parse-text`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          text: SAMPLE_LES_E5_ARMY.text,
-          hasDependents: SAMPLE_LES_E5_ARMY.hasDependents,
-          payGrade: "E-5",
+          text: sample.text,
+          hasDependents: sample.hasDependents,
+          payGrade: sample.payGrade,
         }),
       });
       if (!res.ok) {
@@ -108,7 +115,7 @@ export function LesDecoderPage() {
     } catch (err) {
       const message = err instanceof Error ? err.message : "Failed to load sample LES";
       setError(message);
-      void trackEvent("les_parse_failed", { source: "sample", message });
+      void trackEvent("les_parse_failed", { source: "sample", message, sampleId: sample.id });
     } finally {
       setLoading(false);
     }
@@ -200,15 +207,38 @@ export function LesDecoderPage() {
             Paste or upload your Leave & Earnings Statement. We'll decode every line, reconcile your totals, and flag anything that looks off — including predatory allotments, missing BAH, and zero TSP contributions.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button
-              variant="secondary"
-              onClick={() => void handleLoadSample()}
-              disabled={loading}
-              data-testid="button-try-sample"
-            >
-              <Sparkles className="h-4 w-4 mr-2" />
-              Try with sample LES
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="secondary"
+                  disabled={loading}
+                  data-testid="button-try-sample"
+                >
+                  <Sparkles className="h-4 w-4 mr-2" />
+                  Try a sample LES
+                  <ChevronDown className="h-4 w-4 ml-2" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                className="max-w-sm"
+                data-testid="menu-sample-les"
+              >
+                {SAMPLE_LES_FIXTURES.map((sample) => (
+                  <DropdownMenuItem
+                    key={sample.id}
+                    onSelect={() => void handleLoadSample(sample)}
+                    className="flex flex-col items-start gap-1 py-2"
+                    data-testid={`menu-item-sample-${sample.id}`}
+                  >
+                    <span className="font-medium">{sample.label}</span>
+                    <span className="text-xs text-muted-foreground whitespace-normal">
+                      {sample.description}
+                    </span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
             <a
               href={DFAS_SAMPLE_LES_PDF_PATH}
               target="_blank"
@@ -221,7 +251,7 @@ export function LesDecoderPage() {
               What is an LES? (DFAS sample PDF)
             </a>
             <span className="text-xs text-muted-foreground">
-              No upload required — see how the decoder works on a realistic E-5 LES.
+              No upload required — pick a profile to see how the decoder reacts.
             </span>
           </div>
         </div>

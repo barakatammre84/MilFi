@@ -16,6 +16,8 @@ export {
 export { annotateLes } from "./annotate";
 export {
   SAMPLE_LES_E5_ARMY,
+  SAMPLE_LES_O3_DEPLOYED_CZTE,
+  SAMPLE_LES_E7_PREDATORY_ALLOTMENT,
   SAMPLE_LES_FIXTURES,
   type SampleLesFixture,
 } from "./sample";

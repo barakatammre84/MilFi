@@ -31,7 +31,7 @@ function buildSampleResponse() {
   return annotated;
 }
 
-describe("LesDecoderPage — Try with sample LES", () => {
+describe("LesDecoderPage — Try a sample LES", () => {
   beforeEach(() => {
     vi.stubGlobal(
       "fetch",
@@ -63,7 +63,10 @@ describe("LesDecoderPage — Try with sample LES", () => {
     const sampleBtn = await screen.findByTestId("button-try-sample");
     expect(sampleBtn).toBeInTheDocument();
 
+    // Open the picker, then choose the E-5 demo profile.
     await user.click(sampleBtn);
+    const e5Item = await screen.findByTestId(`menu-item-sample-${SAMPLE_LES_E5_ARMY.id}`);
+    await user.click(e5Item);
 
     const resultView = await screen.findByTestId("result-view", {}, { timeout: 5000 });
     expect(resultView).toBeInTheDocument();
