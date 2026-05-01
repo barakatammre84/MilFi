@@ -15,6 +15,22 @@ import {
 } from "@/components/role-aware-onboarding-flow";
 import { useToast } from "@/hooks/use-toast";
 
+// Session flag set when the user has seen the role-aware onboarding flow at
+// least once in the current Clerk session. The dashboard reads this so that
+// users who skip onboarding without persisting a profile aren't pushed
+// straight back into the flow on every visit.
+export const ONBOARDING_VISITED_SESSION_KEY = "milfi_onboarding_visited";
+
+function markOnboardingVisited() {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(ONBOARDING_VISITED_SESSION_KEY, "1");
+  } catch {
+    // sessionStorage can throw in private mode; the dashboard will fall back
+    // to its empty state regardless.
+  }
+}
+
 export function OnboardingPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -59,6 +75,10 @@ export function OnboardingPage() {
           queryClient.invalidateQueries({
             queryKey: getGetDashboardSummaryQueryKey(),
           });
+          // Belt-and-suspenders: even if the profile refetch is briefly stale
+          // when the dashboard remounts, the session flag prevents the
+          // dashboard from bouncing the user back into onboarding.
+          markOnboardingVisited();
           setLocation("/dashboard");
         },
         onError: (error: unknown) => {
@@ -77,6 +97,9 @@ export function OnboardingPage() {
   };
 
   const handleSkip = () => {
+    // Skip doesn't persist anything, so we rely on the session flag to keep
+    // the dashboard from immediately redirecting the user back here.
+    markOnboardingVisited();
     setLocation("/dashboard");
   };
 

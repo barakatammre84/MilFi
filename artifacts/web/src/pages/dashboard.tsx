@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, Redirect, useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -12,7 +12,7 @@ import { useUser } from "@clerk/react";
 import {
   DollarSign, Shield, FileText, TrendingUp, Rocket, Star,
   Trash2, Lock, User, Calculator, MapPin, Crown, Settings,
-  Users, Briefcase, Home, ClipboardList,
+  Users, Briefcase, ClipboardList, Sparkles,
 } from "lucide-react";
 import { ConnectedAccounts } from "@/components/connected-accounts";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,7 +28,8 @@ import {
   useListPayGrades,
   getListSavedCalculationsQueryKey,
 } from "@workspace/api-client-react";
-import { asUserRole, isSpouseRole, type UserRole } from "@workspace/shared";
+import { asUserRole, isSpouseRole } from "@workspace/shared";
+import { ONBOARDING_VISITED_SESSION_KEY } from "./onboarding";
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
@@ -89,7 +90,19 @@ export function DashboardPage() {
   }
 
   if (!hasProfile) {
-    return <RoleSelector />;
+    // First sign-in: nudge new users into the full role-aware onboarding
+    // flow (welcome -> role -> rank -> location -> summary). The flag is
+    // set when the onboarding page completes or is skipped so we don't
+    // fight the user if they choose to skip.
+    const hasVisitedOnboarding =
+      typeof window !== "undefined" &&
+      window.sessionStorage.getItem(ONBOARDING_VISITED_SESSION_KEY) === "1";
+
+    if (!hasVisitedOnboarding) {
+      return <Redirect to="/dashboard/onboarding" />;
+    }
+
+    return <SetUpProfilePrompt />;
   }
 
   const isSpouse = isSpouseRole(asUserRole(profile?.userRole));
@@ -610,71 +623,33 @@ function ProfileSetupForm() {
   );
 }
 
-function RoleSelector() {
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const upsertProfile = useUpsertUserProfile();
-  const [, setLocation] = useLocation();
-
-  const handleSelect = (role: Extract<UserRole, "service_member" | "spouse">) => {
-    upsertProfile.mutate(
-      { data: { userRole: role } },
-      {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getGetUserProfileQueryKey() });
-          if (role === "spouse") {
-            setLocation("/dashboard/spouse-onboarding");
-          }
-        },
-        onError: (error: unknown) => {
-          const message = error instanceof Error ? error.message : "Could not set your role. Please check your connection and try again.";
-          toast({ title: "Role Selection Failed", description: message, variant: "destructive" });
-        },
-      }
-    );
-  };
-
+function SetUpProfilePrompt() {
   return (
     <div className="container mx-auto px-4 py-16 max-w-2xl">
-      <div className="text-center mb-10">
+      <div className="text-center mb-8">
         <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
-          <Star className="w-8 h-8 text-primary fill-primary" />
+          <Sparkles className="w-8 h-8 text-primary" />
         </div>
-        <h1 className="text-3xl font-bold">Welcome to MilFi</h1>
-        <p className="mt-2 text-muted-foreground text-lg">Tell us about yourself to get started.</p>
+        <h1 className="text-3xl font-bold" data-testid="text-set-up-profile-title">
+          Let's finish setting up MilFi
+        </h1>
+        <p className="mt-2 text-muted-foreground text-lg">
+          Tell us a little about yourself so we can tailor your dashboard.
+        </p>
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-6">
-        <button onClick={() => handleSelect("service_member")} disabled={upsertProfile.isPending} className="text-left" aria-label="Continue as Service Member">
-          <Card className="border-border/50 hover:border-primary/40 transition-all h-full cursor-pointer group">
-            <CardContent className="p-8 text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-[#c9a84c]/10 flex items-center justify-center">
-                <Shield className="w-8 h-8 text-[#c9a84c]" />
-              </div>
-              <h2 className="text-xl font-bold mb-2">I'm a Service Member</h2>
-              <p className="text-sm text-muted-foreground">Active duty, Guard, Reserve, or Veteran</p>
-              <Button className="w-full mt-6 font-semibold group-hover:bg-primary/90">Continue as Service Member</Button>
-            </CardContent>
-          </Card>
-        </button>
-
-        <button onClick={() => handleSelect("spouse")} disabled={upsertProfile.isPending} className="text-left" aria-label="Continue as Military Spouse">
-          <Card className="border-border/50 hover:border-primary/40 transition-all h-full cursor-pointer group">
-            <CardContent className="p-8 text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-[#c9a84c]/10 flex items-center justify-center">
-                <Home className="w-8 h-8 text-[#c9a84c]" />
-              </div>
-              <h2 className="text-xl font-bold mb-2">I'm a Military Spouse</h2>
-              <p className="text-sm text-muted-foreground">I manage finances for a military household</p>
-              <Button className="w-full mt-6 font-semibold group-hover:bg-primary/90">Continue as Military Spouse</Button>
-            </CardContent>
-          </Card>
-        </button>
-      </div>
-
-      <p className="text-xs text-center text-muted-foreground mt-6">
-        Not sure? You can change this later in Settings.
-      </p>
+      <Card className="border-border/50">
+        <CardContent className="p-6 text-center space-y-4">
+          <p className="text-sm text-muted-foreground">
+            It only takes a minute — pick your role, rank, and duty station.
+          </p>
+          <Link href="/dashboard/onboarding">
+            <Button className="font-semibold" data-testid="btn-resume-onboarding">
+              Start onboarding
+            </Button>
+          </Link>
+        </CardContent>
+      </Card>
     </div>
   );
 }
