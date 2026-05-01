@@ -143,6 +143,7 @@ export function OnboardingFlow({ visible, onClose }: OnboardingFlowProps) {
       const yrs = parseInt(years, 10);
       if (Number.isFinite(yrs)) payload.yearsOfService = yrs;
       if (location) payload.zipCode = location;
+      payload.dependencyStatus = hasDep ? "with_children" : "single";
     }
 
     try {
