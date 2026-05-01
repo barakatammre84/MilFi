@@ -46,6 +46,7 @@ export function OnboardingPage() {
         data.yearsOfService = selection.yearsOfService;
       }
       if (selection.location) data.zipCode = selection.location;
+      data.dependencyStatus = selection.hasDependents ? "with_children" : "single";
     }
 
     upsertProfile.mutate(
