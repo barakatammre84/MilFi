@@ -232,6 +232,26 @@ export function LesDecoderPage() {
                     data-testid={`menu-item-sample-${sample.id}`}
                   >
                     <span className="font-medium">{sample.label}</span>
+                    {sample.anomalyHighlights.length > 0 && (
+                      <div
+                        className="flex flex-wrap gap-1"
+                        data-testid={`sample-highlights-${sample.id}`}
+                      >
+                        {sample.anomalyHighlights.map((highlight) => (
+                          <Badge
+                            key={highlight}
+                            variant="secondary"
+                            className="text-[10px] font-medium px-1.5 py-0"
+                            data-testid={`sample-highlight-${sample.id}-${highlight
+                              .toLowerCase()
+                              .replace(/[^a-z0-9]+/g, "-")
+                              .replace(/^-|-$/g, "")}`}
+                          >
+                            {highlight}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
                     <span className="text-xs text-muted-foreground whitespace-normal">
                       {sample.description}
                     </span>

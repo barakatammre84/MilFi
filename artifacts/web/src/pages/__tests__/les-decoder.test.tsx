@@ -2,7 +2,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import { SAMPLE_LES_E5_ARMY, parseLesText, annotateLes } from "@workspace/les-parser";
+import {
+  SAMPLE_LES_E5_ARMY,
+  SAMPLE_LES_FIXTURES,
+  parseLesText,
+  annotateLes,
+} from "@workspace/les-parser";
 
 vi.mock("@workspace/api-client-react", () => ({
   useGetUserProfile: () => ({ data: null }),
@@ -97,6 +102,22 @@ describe("LesDecoderPage — Try a sample LES", () => {
     expect(parseBody.text).toBe(SAMPLE_LES_E5_ARMY.text);
     expect(parseBody.hasDependents).toBe(true);
     expect(parseBody.payGrade).toBe("E-5");
+  });
+
+  it("shows anomaly highlight badges on every sample in the picker before selection", async () => {
+    const user = userEvent.setup();
+    render(<LesDecoderPage />);
+
+    const sampleBtn = await screen.findByTestId("button-try-sample");
+    await user.click(sampleBtn);
+
+    for (const fixture of SAMPLE_LES_FIXTURES) {
+      const item = await screen.findByTestId(`menu-item-sample-${fixture.id}`);
+      const highlights = within(item).getByTestId(`sample-highlights-${fixture.id}`);
+      for (const highlight of fixture.anomalyHighlights) {
+        expect(within(highlights).getByText(highlight)).toBeInTheDocument();
+      }
+    }
   });
 
   it("renders the DFAS sample PDF reference link in a new tab", async () => {

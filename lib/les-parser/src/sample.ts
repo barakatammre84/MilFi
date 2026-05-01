@@ -11,6 +11,12 @@ export interface SampleLesFixture {
   text: string;
   hasDependents: boolean;
   payGrade: string;
+  /**
+   * Short, human-readable badges summarizing the headline anomalies (or lack
+   * thereof) this fixture is designed to trip. Surfaced in the sample picker
+   * so users can scan what each demo will reveal before they pick it.
+   */
+  anomalyHighlights: string[];
 }
 
 export const SAMPLE_LES_E5_ARMY: SampleLesFixture = {
@@ -20,6 +26,7 @@ export const SAMPLE_LES_E5_ARMY: SampleLesFixture = {
     "Sergeant (E-5), 6 years of service, married, stationed at Fort Liberty, NC. Contributing 5% to TSP with standard $500K SGLI coverage. Reconciles cleanly with no anomalies.",
   hasDependents: true,
   payGrade: "E-5",
+  anomalyHighlights: ["Clean / no anomalies"],
   text: `NAME: SAMPLE SOLDIER A     GRADE: E-5     YRS SVC: 06     BRANCH OF SVC: ARMY
 PERIOD: 04/30/2026
 
@@ -46,6 +53,7 @@ export const SAMPLE_LES_O3_DEPLOYED_CZTE: SampleLesFixture = {
     "Captain (O-3), 8 years, family at Joint Base Elmendorf-Richardson (Anchorage), forward-deployed in a designated combat zone. Base pay tax-free under CZTE; receives Hostile Fire / Imminent Danger Pay and Family Separation Allowance.",
   hasDependents: true,
   payGrade: "O-3",
+  anomalyHighlights: ["CZTE", "HFP / IDP", "FSA"],
   text: `NAME: SAMPLE OFFICER B     GRADE: O-3     YRS SVC: 08     BRANCH OF SVC: USAF
 PERIOD: 04/30/2026
 
@@ -72,6 +80,7 @@ export const SAMPLE_LES_E7_PREDATORY_ALLOTMENT: SampleLesFixture = {
     "Master Sergeant (E-7), 14 years, MacDill AFB, married. Carries an ACE Cash Express allotment, zero TSP contribution, an open advance-pay repayment, and a DFAS debt — every red flag the decoder catches in one LES.",
   hasDependents: true,
   payGrade: "E-7",
+  anomalyHighlights: ["Predatory allotment", "Zero TSP", "DFAS debt"],
   text: `NAME: SAMPLE NCO C         GRADE: E-7     YRS SVC: 14     BRANCH OF SVC: USAF
 PERIOD: 04/30/2026
 
@@ -99,6 +108,7 @@ export const SAMPLE_LES_E4_NO_BAH: SampleLesFixture = {
     "Specialist (E-4), 4 years of service, USMC at Camp Lejeune, married with two children claimed in DEERS — but the LES is missing the BAH line entirely. One of the most expensive single-line LES errors a junior enlisted member can have.",
   hasDependents: true,
   payGrade: "E-4",
+  anomalyHighlights: ["Missing BAH"],
   text: `NAME: SAMPLE MARINE D      GRADE: E-4     YRS SVC: 04     BRANCH OF SVC: USMC
 PERIOD: 04/30/2026
 
@@ -124,6 +134,7 @@ export const SAMPLE_LES_O5_LEAVE_OVERAGE: SampleLesFixture = {
     "Lieutenant Colonel (O-5), 18 years, family at Joint Base Andrews, approaching the end of the fiscal year with a leave balance above the 60-day cap. Anything not taken by Sep 30 is forfeited unless covered by Special Leave Accrual.",
   hasDependents: true,
   payGrade: "O-5",
+  anomalyHighlights: ["Use-or-lose leave"],
   text: `NAME: SAMPLE OFFICER E     GRADE: O-5     YRS SVC: 18     BRANCH OF SVC: USAF
 PERIOD: 09/30/2026
 

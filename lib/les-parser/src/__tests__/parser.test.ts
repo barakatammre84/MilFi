@@ -241,6 +241,69 @@ describe("SAMPLE_LES fixtures - shipped demo data", () => {
     expect(annotated.globalAnomalies.some((a) => a.ruleId === "missing-bah")).toBe(true);
   });
 
+  it("every fixture exposes at least one anomalyHighlight badge", () => {
+    for (const fixture of SAMPLE_LES_FIXTURES) {
+      expect(fixture.anomalyHighlights.length).toBeGreaterThan(0);
+      for (const highlight of fixture.anomalyHighlights) {
+        expect(highlight.trim().length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("each fixture's anomalyHighlights match the anomalies it actually trips", () => {
+    // Map every highlight badge to the concrete anomaly rule IDs we expect it
+    // to advertise. Keep this aligned with the badges shown in the picker so
+    // we don't ship a fixture whose label promises something the engine no
+    // longer detects.
+    const HIGHLIGHT_RULE_IDS: Record<string, string[]> = {
+      "Missing BAH": ["missing-bah"],
+      "Use-or-lose leave": ["leave-use-or-lose"],
+      "Predatory allotment": ["predatory-allotment"],
+      "Zero TSP": ["tsp-zero-contribution"],
+      "DFAS debt": ["dfas-debt"],
+      FSA: ["fsa-without-deployment"],
+    };
+
+    for (const fixture of SAMPLE_LES_FIXTURES) {
+      const parsed = parseLesText(fixture.text);
+      const annotated = annotateLes(parsed, {
+        hasDependents: fixture.hasDependents,
+        payGrade: fixture.payGrade,
+        predatoryLenders: PREDATORY,
+      });
+      const trippedRuleIds = new Set<string>([
+        ...annotated.globalAnomalies.map((a) => a.ruleId),
+        ...annotated.annotated.entitlements.flatMap((i) => i.anomalies.map((a) => a.ruleId)),
+        ...annotated.annotated.deductions.flatMap((i) => i.anomalies.map((a) => a.ruleId)),
+        ...annotated.annotated.allotments.flatMap((i) => i.anomalies.map((a) => a.ruleId)),
+      ]);
+
+      // The clean fixture should advertise no anomaly badges and trip none.
+      if (fixture.anomalyHighlights.includes("Clean / no anomalies")) {
+        expect(fixture.anomalyHighlights).toEqual(["Clean / no anomalies"]);
+        expect(annotated.anomalyCount).toBe(0);
+        continue;
+      }
+
+      // Every other fixture should actually trip at least one anomaly rule
+      // (otherwise the badges are lying to the user).
+      expect(annotated.anomalyCount).toBeGreaterThan(0);
+
+      for (const highlight of fixture.anomalyHighlights) {
+        // Highlights with a known rule mapping must trip at least one of
+        // those rules. Highlights without a mapping (e.g. "CZTE", "HFP / IDP")
+        // are explanatory tags rather than anomaly promises and are skipped.
+        const expectedRuleIds = HIGHLIGHT_RULE_IDS[highlight];
+        if (!expectedRuleIds) continue;
+        const tripped = expectedRuleIds.some((id) => trippedRuleIds.has(id));
+        expect(
+          tripped,
+          `Fixture "${fixture.id}" advertises "${highlight}" but did not trip any of ${expectedRuleIds.join(", ")}`,
+        ).toBe(true);
+      }
+    }
+  });
+
   it("O-5 leave-overage sample reconciles and trips the leave-use-or-lose anomaly", () => {
     const parsed = parseLesText(SAMPLE_LES_O5_LEAVE_OVERAGE.text);
     const annotated = annotateLes(parsed, {
