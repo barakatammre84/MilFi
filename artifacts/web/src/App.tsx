@@ -24,6 +24,7 @@ import { HouseholdDashboardPage } from "./pages/household-dashboard";
 import { DeploymentManagerPage } from "./pages/deployment-manager";
 import { SpouseToolsPage } from "./pages/spouse-tools";
 import { SpouseOnboardingPage } from "./pages/spouse-onboarding";
+import { OnboardingPage } from "./pages/onboarding";
 import { AllotmentAuditorPage } from "./pages/allotment-auditor";
 import { DtiCalculatorPage } from "./pages/dti-calculator";
 import { PrivacyPage } from "./pages/privacy";
@@ -140,6 +141,7 @@ function ClerkProviderWithRoutes() {
               <Route path="/dashboard/deployment-manager" component={DeploymentManagerPage} />
               <Route path="/dashboard/spouse" component={SpouseToolsPage} />
               <Route path="/dashboard/spouse-onboarding" component={SpouseOnboardingPage} />
+              <Route path="/dashboard/onboarding" component={OnboardingPage} />
               <Route path="/dashboard/allotments">{() => (<><Show when="signed-in"><AllotmentAuditorPage /></Show><Show when="signed-out"><Redirect to="/" /></Show></>)}</Route>
               <Route path="/dashboard/dti" component={DtiCalculatorPage} />
               <Route path="/dashboard" component={ProtectedDashboard} />
