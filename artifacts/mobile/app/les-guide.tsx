@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   buildShareSummary,
   formatCurrency,
+  SAMPLE_LES_E5_ARMY,
   type AnnotatedLesResult,
   type AnnotatedLineItem,
   type DetectedAnomaly,
@@ -94,6 +95,41 @@ function LesDecoderContent() {
     }
   }, [text, hasDependents]);
 
+  const onLoadSample = useCallback(async () => {
+    setError(null);
+    setLoading(true);
+    setResult(null);
+    void trackEvent("les_sample_loaded", { sampleId: SAMPLE_LES_E5_ARMY.id });
+    setText(SAMPLE_LES_E5_ARMY.text);
+    setHasDependents(SAMPLE_LES_E5_ARMY.hasDependents);
+    try {
+      const res = await fetch(`${API_BASE}/les/parse-text`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: SAMPLE_LES_E5_ARMY.text,
+          hasDependents: SAMPLE_LES_E5_ARMY.hasDependents,
+          payGrade: "E-5",
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error((data as { error?: string }).error ?? "Failed to load sample LES");
+      }
+      const data = (await res.json()) as AnnotatedLesResult;
+      setResult(data);
+      if (data.anomalyCount > 0) {
+        void trackEvent("les_anomaly_flagged", { count: data.anomalyCount });
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to load sample LES";
+      setError(message);
+      void trackEvent("les_parse_failed", { source: "sample", message });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   const onPasteFromClipboard = useCallback(async () => {
     try {
       const content = await Clipboard.getStringAsync();
@@ -160,6 +196,31 @@ function LesDecoderContent() {
           <Feather name="info" size={18} color={colors.primary} />
           <Text style={[styles.infoText, { color: colors.text }]}>
             Paste your LES text below. We'll decode every line, reconcile your totals, and flag predatory allotments, missing BAH, and zero TSP.
+          </Text>
+        </View>
+
+        <View style={styles.sampleCtaWrap}>
+          <TouchableOpacity
+            onPress={onLoadSample}
+            disabled={loading}
+            testID="button-try-sample"
+            accessibilityLabel="Try with sample LES"
+            style={[
+              styles.sampleBtn,
+              {
+                borderColor: colors.primary,
+                backgroundColor: colors.primary + "11",
+                opacity: loading ? 0.6 : 1,
+              },
+            ]}
+          >
+            <Feather name="zap" size={14} color={colors.primary} />
+            <Text style={[styles.sampleBtnText, { color: colors.primary }]}>
+              Try with sample LES
+            </Text>
+          </TouchableOpacity>
+          <Text style={[styles.sampleHint, { color: colors.muted }]}>
+            No upload required — see how the decoder works on a realistic E-5 LES.
           </Text>
         </View>
 
@@ -735,6 +796,30 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   infoText: { flex: 1, fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 20 },
+  sampleCtaWrap: {
+    marginHorizontal: 16,
+    marginTop: 12,
+    gap: 6,
+  },
+  sampleBtn: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  sampleBtnText: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+  },
+  sampleHint: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    lineHeight: 16,
+  },
   pasteCard: {
     marginHorizontal: 16,
     marginTop: 12,
