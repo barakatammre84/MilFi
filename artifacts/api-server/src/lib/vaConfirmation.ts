@@ -98,3 +98,12 @@ export class DailyAttempts {
     else c.n += 1;
   }
 }
+
+/** Clerk user ids allowed to review uploads, comma separated. */
+export function isReviewer(clerkId: string, env = process.env.ADMIN_CLERK_IDS): boolean {
+  return (env ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .includes(clerkId);
+}

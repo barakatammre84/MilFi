@@ -11,6 +11,7 @@ export type VerificationStatusStatus =
 
 export const VerificationStatusStatus = {
   verified: "verified",
+  pending: "pending",
   not_confirmed: "not_confirmed",
   unverified: "unverified",
   unavailable: "unavailable",

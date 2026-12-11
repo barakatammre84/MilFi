@@ -43,6 +43,7 @@ interface Item {
 
 const ITEMS: Record<MilitarySection, Item[]> = {
   service: [
+    { icon: "check-circle", title: "Get verified", body: "Upload your orders or an LES plus a photo ID. Free, checked by a person.", route: "/verify-documents" },
     { icon: "file-text", title: "Read your LES", body: "Every line of your pay stub, in plain words.", route: "/les-guide" },
     { icon: "home", title: "Housing allowance (BAH)", body: "Look up BAH by ZIP code and rank.", route: "/bah-lookup" },
     { icon: "truck", title: "Plan a move (PCS)", body: "Estimate what a move pays and what it costs.", route: "/pcs-calculator" },
@@ -241,7 +242,9 @@ export default function MilitaryScreen() {
             ? "Military kids under 18 use the app without linking a bank. A verified parent can invite you from the household screen."
             : section === "veteran"
               ? "This section is free. Verifying with the VA is optional and also free."
-              : "This section is free. You picked your connection yourself, so nothing is checked."}
+              : section === "service"
+                ? "This section is free. Getting verified is optional."
+                : "This section is free. A verified service member or veteran can also invite you from the household screen."}
         </Text>
         <TouchableOpacity onPress={() => router.push("/profile")} accessibilityRole="button">
           <Text style={styles.noteLink}>Change my connection</Text>

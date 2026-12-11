@@ -117,8 +117,11 @@ export default function VerifyVeteranScreen() {
             {verify.isPending ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Check with the VA</Text>}
           </TouchableOpacity>
           <Text style={[styles.fine, { color: colors.mutedForeground }]}>
-            Up to 3 tries a day. Active-duty members verify by uploading orders or an LES instead (coming soon).
+            Up to 3 tries a day. Serving now? Upload your orders or an LES instead.
           </Text>
+          <TouchableOpacity onPress={() => router.push("/verify-documents")} accessibilityRole="button">
+            <Text style={[styles.fine, { color: BLUE, fontFamily: FONT.bold }]}>Verify with a document instead</Text>
+          </TouchableOpacity>
         </GlassCard>
       )}
     </ScrollView>

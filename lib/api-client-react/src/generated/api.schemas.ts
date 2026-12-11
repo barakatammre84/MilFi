@@ -5,6 +5,72 @@
  * MilFi Military Finance API
  * OpenAPI spec version: 0.1.0
  */
+export type VerificationFileMime =
+  (typeof VerificationFileMime)[keyof typeof VerificationFileMime];
+
+export const VerificationFileMime = {
+  "image/jpeg": "image/jpeg",
+  "image/png": "image/png",
+  "application/pdf": "application/pdf",
+} as const;
+
+export interface VerificationFile {
+  mime: VerificationFileMime;
+  /**
+   * @minLength 1
+   * @maxLength 7000000
+   */
+  base64: string;
+}
+
+export type VerificationDocumentsRequestKind =
+  (typeof VerificationDocumentsRequestKind)[keyof typeof VerificationDocumentsRequestKind];
+
+export const VerificationDocumentsRequestKind = {
+  orders_or_les: "orders_or_les",
+  dd214: "dd214",
+} as const;
+
+export interface VerificationDocumentsRequest {
+  kind: VerificationDocumentsRequestKind;
+  document: VerificationFile;
+  photoId: VerificationFile;
+}
+
+export type VerificationReviewItemStatus =
+  (typeof VerificationReviewItemStatus)[keyof typeof VerificationReviewItemStatus];
+
+export const VerificationReviewItemStatus = {
+  pending: "pending",
+  approved: "approved",
+  denied: "denied",
+  expired: "expired",
+} as const;
+
+export interface VerificationReviewItem {
+  id: number;
+  kind: string;
+  status: VerificationReviewItemStatus;
+  userRole?: string | null;
+  createdAt: string;
+  document?: VerificationFile | null;
+  photoId?: VerificationFile | null;
+}
+
+export type VerificationDecisionRequestDecision =
+  (typeof VerificationDecisionRequestDecision)[keyof typeof VerificationDecisionRequestDecision];
+
+export const VerificationDecisionRequestDecision = {
+  approve: "approve",
+  deny: "deny",
+} as const;
+
+export interface VerificationDecisionRequest {
+  decision: VerificationDecisionRequestDecision;
+  /** @maxLength 300 */
+  note?: string;
+}
+
 export interface VeteranCheckRequest {
   /**
    * @minLength 1
@@ -35,6 +101,7 @@ export type VerificationStatusStatus =
 
 export const VerificationStatusStatus = {
   verified: "verified",
+  pending: "pending",
   not_confirmed: "not_confirmed",
   unverified: "unverified",
   unavailable: "unavailable",

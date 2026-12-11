@@ -30,8 +30,8 @@ router.post("/household/invite", requireAuth, async (req, res): Promise<void> =>
     return;
   }
 
-  if (profile.userRole !== "service_member" && profile.userRole !== "dual_military") {
-    res.status(403).json({ error: "Only service members can create household invites" });
+  if (!["service_member", "dual_military", "veteran"].includes(profile.userRole)) {
+    res.status(403).json({ error: "Only service members and veterans can create household invites" });
     return;
   }
 
@@ -60,7 +60,7 @@ router.post("/household/invite", requireAuth, async (req, res): Promise<void> =>
     inviterUserId: profile.id,
     inviteEmail: inviteEmail || null,
     inviteToken: token,
-    role: "spouse",
+    role: req.body?.role === "military_child" ? "military_child" : "spouse",
     status: "pending",
     expiresAt,
   });
@@ -158,9 +158,20 @@ router.post("/household/join", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
+  // A verified service member or veteran vouches for the family they invite.
+  const [inviter] = await db
+    .select({ militaryVerifiedAt: userProfilesTable.militaryVerifiedAt })
+    .from(userProfilesTable)
+    .where(eq(userProfilesTable.id, invite.inviterUserId));
+  const vouched = !!inviter?.militaryVerifiedAt && !profile.militaryVerifiedAt;
+
   await db
     .update(userProfilesTable)
-    .set({ householdId: invite.householdId, userRole: "spouse" })
+    .set({
+      householdId: invite.householdId,
+      userRole: invite.role === "military_child" ? "military_child" : "spouse",
+      ...(vouched ? { militaryVerifiedAt: new Date(), militaryVerifiedVia: "invite" } : {}),
+    })
     .where(eq(userProfilesTable.id, profile.id));
 
   await db

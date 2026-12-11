@@ -9,3 +9,4 @@ export * from "./plaidLiabilities";
 export * from "./userAllotments";
 export * from "./dtiSnapshots";
 export * from "./lenderClicks";
+export * from "./militaryVerifications";

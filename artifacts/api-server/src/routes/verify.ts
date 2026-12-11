@@ -1,9 +1,19 @@
 import { Router, type IRouter } from "express";
-import { eq } from "drizzle-orm";
-import { db, userProfilesTable } from "@workspace/db";
-import { GetVerificationStatusResponse, VerifyVeteranBody, VerifyVeteranResponse } from "@workspace/api-zod";
+import { and, desc, eq, lt } from "drizzle-orm";
+import { db, militaryVerificationsTable, userProfilesTable } from "@workspace/db";
+import {
+  DecideVerificationReviewBody,
+  DecideVerificationReviewParams,
+  DecideVerificationReviewResponse,
+  GetVerificationStatusResponse,
+  ListVerificationReviewsResponse,
+  SubmitVerificationDocumentsBody,
+  SubmitVerificationDocumentsResponse,
+  VerifyVeteranBody,
+  VerifyVeteranResponse,
+} from "@workspace/api-zod";
 import { requireAuth, type AuthenticatedRequest } from "../middlewares/requireAuth";
-import { checkVeteranStatus, DailyAttempts, vaConfigFromEnv } from "../lib/vaConfirmation";
+import { checkVeteranStatus, DailyAttempts, isReviewer, vaConfigFromEnv } from "../lib/vaConfirmation";
 
 const router: IRouter = Router();
 const attempts = new DailyAttempts(3);
@@ -22,10 +32,26 @@ function statusOf(profile: { militaryVerifiedAt: Date | null; militaryVerifiedVi
   return { status: "unverified" as const, via: null, verifiedAt: null };
 }
 
+async function hasPendingUpload(userId: number): Promise<boolean> {
+  const [row] = await db
+    .select({ id: militaryVerificationsTable.id })
+    .from(militaryVerificationsTable)
+    .where(and(eq(militaryVerificationsTable.userId, userId), eq(militaryVerificationsTable.status, "pending")));
+  return !!row;
+}
+
 router.get("/verify/status", requireAuth, async (req, res): Promise<void> => {
   const clerkId = (req as AuthenticatedRequest).userId;
   const [profile] = await db.select().from(userProfilesTable).where(eq(userProfilesTable.clerkId, clerkId));
-  res.json(GetVerificationStatusResponse.parse({ ...statusOf(profile), attemptsLeftToday: attempts.left(clerkId, today()) }));
+  const base = statusOf(profile);
+  const pending = base.status === "unverified" && profile ? await hasPendingUpload(profile.id) : false;
+  res.json(
+    GetVerificationStatusResponse.parse({
+      ...base,
+      status: pending ? "pending" : base.status,
+      attemptsLeftToday: attempts.left(clerkId, today()),
+    }),
+  );
 });
 
 router.post("/verify/veteran", requireAuth, async (req, res): Promise<void> => {
@@ -79,6 +105,127 @@ router.post("/verify/veteran", requireAuth, async (req, res): Promise<void> => {
       attemptsLeftToday: left,
     }),
   );
+});
+
+/* ---------- Document upload, reviewed by hand ---------- */
+
+
+const FILE_TTL_DAYS = 30;
+
+/** Deletes files nobody reviewed within 30 days. */
+async function expireOldUploads(): Promise<void> {
+  const cutoff = new Date(Date.now() - FILE_TTL_DAYS * 24 * 60 * 60 * 1000);
+  await db
+    .update(militaryVerificationsTable)
+    .set({ status: "expired", documentBase64: null, photoIdBase64: null })
+    .where(and(eq(militaryVerificationsTable.status, "pending"), lt(militaryVerificationsTable.createdAt, cutoff)));
+}
+
+router.post("/verify/documents", requireAuth, async (req, res): Promise<void> => {
+  const clerkId = (req as AuthenticatedRequest).userId;
+  const parsed = SubmitVerificationDocumentsBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Add a photo or PDF of your document and of your photo ID (each under 5 MB)." });
+    return;
+  }
+  const [profile] = await db.select().from(userProfilesTable).where(eq(userProfilesTable.clerkId, clerkId));
+  if (!profile) {
+    res.status(400).json({ error: "Set up your profile first." });
+    return;
+  }
+  if (profile.militaryVerifiedAt) {
+    res.json(SubmitVerificationDocumentsResponse.parse(statusOf(profile)));
+    return;
+  }
+  if (await hasPendingUpload(profile.id)) {
+    res.json(SubmitVerificationDocumentsResponse.parse({ status: "pending", via: null, verifiedAt: null }));
+    return;
+  }
+
+  const { kind, document, photoId } = parsed.data;
+  await db.insert(militaryVerificationsTable).values({
+    userId: profile.id,
+    kind,
+    documentMime: document.mime,
+    documentBase64: document.base64,
+    photoIdMime: photoId.mime,
+    photoIdBase64: photoId.base64,
+  });
+  req.log.info({ verify: "document", kind }, "Verification upload");
+  res.json(SubmitVerificationDocumentsResponse.parse({ status: "pending", via: null, verifiedAt: null }));
+});
+
+type Row = typeof militaryVerificationsTable.$inferSelect & { userRole?: string | null };
+
+function toItem(r: Row) {
+  return {
+    id: r.id,
+    kind: r.kind,
+    status: r.status,
+    userRole: r.userRole ?? null,
+    createdAt: r.createdAt,
+    document: r.documentBase64 && r.documentMime ? { mime: r.documentMime, base64: r.documentBase64 } : null,
+    photoId: r.photoIdBase64 && r.photoIdMime ? { mime: r.photoIdMime, base64: r.photoIdBase64 } : null,
+  };
+}
+
+router.get("/verify/review", requireAuth, async (req, res): Promise<void> => {
+  const clerkId = (req as AuthenticatedRequest).userId;
+  if (!isReviewer(clerkId)) {
+    res.status(403).json({ error: "Not allowed" });
+    return;
+  }
+  await expireOldUploads();
+  const rows = await db
+    .select({ v: militaryVerificationsTable, userRole: userProfilesTable.userRole })
+    .from(militaryVerificationsTable)
+    .leftJoin(userProfilesTable, eq(userProfilesTable.id, militaryVerificationsTable.userId))
+    .where(eq(militaryVerificationsTable.status, "pending"))
+    .orderBy(desc(militaryVerificationsTable.createdAt))
+    .limit(25);
+  res.json(ListVerificationReviewsResponse.parse(rows.map((r) => toItem({ ...r.v, userRole: r.userRole }))));
+});
+
+router.post("/verify/review/:id", requireAuth, async (req, res): Promise<void> => {
+  const clerkId = (req as AuthenticatedRequest).userId;
+  if (!isReviewer(clerkId)) {
+    res.status(403).json({ error: "Not allowed" });
+    return;
+  }
+  const params = DecideVerificationReviewParams.safeParse(req.params);
+  const body = DecideVerificationReviewBody.safeParse(req.body);
+  if (!params.success || !body.success) {
+    res.status(400).json({ error: "Invalid request" });
+    return;
+  }
+
+  const approved = body.data.decision === "approve";
+  // Files are deleted either way.
+  const [row] = await db
+    .update(militaryVerificationsTable)
+    .set({
+      status: approved ? "approved" : "denied",
+      reviewNote: body.data.note ?? null,
+      reviewedBy: clerkId,
+      reviewedAt: new Date(),
+      documentBase64: null,
+      photoIdBase64: null,
+    })
+    .where(and(eq(militaryVerificationsTable.id, params.data.id), eq(militaryVerificationsTable.status, "pending")))
+    .returning();
+
+  if (!row) {
+    res.status(404).json({ error: "Not found or already decided" });
+    return;
+  }
+  if (approved) {
+    await db
+      .update(userProfilesTable)
+      .set({ militaryVerifiedAt: new Date(), militaryVerifiedVia: "document" })
+      .where(eq(userProfilesTable.id, row.userId));
+  }
+  req.log.info({ verify: "review", decision: body.data.decision }, "Verification reviewed");
+  res.json(DecideVerificationReviewResponse.parse(toItem(row)));
 });
 
 export default router;

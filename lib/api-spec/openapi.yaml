@@ -373,6 +373,90 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /verify/documents:
+    post:
+      operationId: submitVerificationDocuments
+      tags: [verify]
+      summary: Upload orders, an LES or a DD-214 plus a photo ID for a person to review
+      description: Files are deleted as soon as they are reviewed, or after 30 days. Never send a photo of a military ID card.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerificationDocumentsRequest"
+      responses:
+        "200":
+          description: Submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationStatus"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /verify/review:
+    get:
+      operationId: listVerificationReviews
+      tags: [verify]
+      summary: Admin only. Uploads waiting for review, with their files.
+      responses:
+        "200":
+          description: Pending uploads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VerificationReviewItem"
+        "403":
+          description: Not an admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /verify/review/{id}:
+    post:
+      operationId: decideVerificationReview
+      tags: [verify]
+      summary: Admin only. Approve or deny an upload; its files are deleted either way.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerificationDecisionRequest"
+      responses:
+        "200":
+          description: Decided
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationReviewItem"
+        "403":
+          description: Not an admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found or already decided
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /dti/calculate:
     post:
       operationId: calculateDti
@@ -468,6 +552,63 @@ paths:
 
 components:
   schemas:
+    VerificationFile:
+      type: object
+      required: [mime, base64]
+      properties:
+        mime:
+          type: string
+          enum: [image/jpeg, image/png, application/pdf]
+        base64:
+          type: string
+          minLength: 1
+          maxLength: 7000000
+    VerificationDocumentsRequest:
+      type: object
+      required: [kind, document, photoId]
+      properties:
+        kind:
+          type: string
+          enum: [orders_or_les, dd214]
+        document:
+          $ref: "#/components/schemas/VerificationFile"
+        photoId:
+          $ref: "#/components/schemas/VerificationFile"
+    VerificationReviewItem:
+      type: object
+      required: [id, kind, status, createdAt]
+      properties:
+        id:
+          type: integer
+        kind:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, denied, expired]
+        userRole:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        document:
+          allOf:
+            - $ref: "#/components/schemas/VerificationFile"
+          nullable: true
+        photoId:
+          allOf:
+            - $ref: "#/components/schemas/VerificationFile"
+          nullable: true
+    VerificationDecisionRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [approve, deny]
+        note:
+          type: string
+          maxLength: 300
     VeteranCheckRequest:
       type: object
       required: [firstName, lastName, birthDate, ssn]
@@ -497,7 +638,7 @@ components:
       properties:
         status:
           type: string
-          enum: [verified, not_confirmed, unverified, unavailable]
+          enum: [verified, pending, not_confirmed, unverified, unavailable]
         via:
           type: string
           nullable: true

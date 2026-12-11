@@ -12,6 +12,8 @@ import {
 import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { getListVerificationReviewsQueryKey, useListVerificationReviews } from "@workspace/api-client-react";
+
 import { useBudget } from "@/context/BudgetContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useColors } from "@/hooks/useColors";
@@ -62,6 +64,10 @@ export default function MoreScreen() {
   const { resolvedScheme } = useTheme();
 
   const activeSubs = subscriptions.filter((s) => s.isActive).length;
+  // Only the owner gets a list back; everyone else gets "not allowed" and sees nothing.
+  const reviews = useListVerificationReviews({
+    query: { queryKey: getListVerificationReviewsQueryKey(), retry: false, staleTime: 60_000 },
+  });
   const webTopPad = Platform.OS === "web" ? 67 : 0;
 
   return (
@@ -87,6 +93,15 @@ export default function MoreScreen() {
           onPress={() => router.push("/military")}
           accentColor="#BF0A30"
         />
+        {reviews.data ? (
+          <MenuItem
+            icon="inbox"
+            label="Review uploads (owner)"
+            description="Approve or deny military status uploads"
+            onPress={() => router.push("/verify-review")}
+            badge={reviews.data.length}
+          />
+        ) : null}
       </View>
 
       <View style={styles.section}>

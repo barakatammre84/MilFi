@@ -290,7 +290,13 @@ export const DeleteAllotmentParams = zod.object({
  * @summary Get the signed-in person's military verification status
  */
 export const GetVerificationStatusResponse = zod.object({
-  status: zod.enum(["verified", "not_confirmed", "unverified", "unavailable"]),
+  status: zod.enum([
+    "verified",
+    "pending",
+    "not_confirmed",
+    "unverified",
+    "unavailable",
+  ]),
   via: zod
     .union([
       zod.literal("va_check"),
@@ -335,7 +341,13 @@ export const VerifyVeteranBody = zod.object({
 });
 
 export const VerifyVeteranResponse = zod.object({
-  status: zod.enum(["verified", "not_confirmed", "unverified", "unavailable"]),
+  status: zod.enum([
+    "verified",
+    "pending",
+    "not_confirmed",
+    "unverified",
+    "unavailable",
+  ]),
   via: zod
     .union([
       zod.literal("va_check"),
@@ -346,6 +358,132 @@ export const VerifyVeteranResponse = zod.object({
     .nullish(),
   verifiedAt: zod.coerce.date().nullish(),
   attemptsLeftToday: zod.number().optional(),
+});
+
+/**
+ * Files are deleted as soon as they are reviewed, or after 30 days. Never send a photo of a military ID card.
+ * @summary Upload orders, an LES or a DD-214 plus a photo ID for a person to review
+ */
+export const submitVerificationDocumentsBodyDocumentBase64Max = 7000000;
+
+export const submitVerificationDocumentsBodyPhotoIdBase64Max = 7000000;
+
+export const SubmitVerificationDocumentsBody = zod.object({
+  kind: zod.enum(["orders_or_les", "dd214"]),
+  document: zod.object({
+    mime: zod.enum(["image/jpeg", "image/png", "application/pdf"]),
+    base64: zod
+      .string()
+      .min(1)
+      .max(submitVerificationDocumentsBodyDocumentBase64Max),
+  }),
+  photoId: zod.object({
+    mime: zod.enum(["image/jpeg", "image/png", "application/pdf"]),
+    base64: zod
+      .string()
+      .min(1)
+      .max(submitVerificationDocumentsBodyPhotoIdBase64Max),
+  }),
+});
+
+export const SubmitVerificationDocumentsResponse = zod.object({
+  status: zod.enum([
+    "verified",
+    "pending",
+    "not_confirmed",
+    "unverified",
+    "unavailable",
+  ]),
+  via: zod
+    .union([
+      zod.literal("va_check"),
+      zod.literal("document"),
+      zod.literal("invite"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  verifiedAt: zod.coerce.date().nullish(),
+  attemptsLeftToday: zod.number().optional(),
+});
+
+/**
+ * @summary Admin only. Uploads waiting for review, with their files.
+ */
+export const listVerificationReviewsResponseDocumentOneBase64Max = 7000000;
+
+export const listVerificationReviewsResponsePhotoIdOneBase64Max = 7000000;
+
+export const ListVerificationReviewsResponseItem = zod.object({
+  id: zod.number(),
+  kind: zod.string(),
+  status: zod.enum(["pending", "approved", "denied", "expired"]),
+  userRole: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  document: zod
+    .object({
+      mime: zod.enum(["image/jpeg", "image/png", "application/pdf"]),
+      base64: zod
+        .string()
+        .min(1)
+        .max(listVerificationReviewsResponseDocumentOneBase64Max),
+    })
+    .nullish(),
+  photoId: zod
+    .object({
+      mime: zod.enum(["image/jpeg", "image/png", "application/pdf"]),
+      base64: zod
+        .string()
+        .min(1)
+        .max(listVerificationReviewsResponsePhotoIdOneBase64Max),
+    })
+    .nullish(),
+});
+export const ListVerificationReviewsResponse = zod.array(
+  ListVerificationReviewsResponseItem,
+);
+
+/**
+ * @summary Admin only. Approve or deny an upload; its files are deleted either way.
+ */
+export const DecideVerificationReviewParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const decideVerificationReviewBodyNoteMax = 300;
+
+export const DecideVerificationReviewBody = zod.object({
+  decision: zod.enum(["approve", "deny"]),
+  note: zod.string().max(decideVerificationReviewBodyNoteMax).optional(),
+});
+
+export const decideVerificationReviewResponseDocumentOneBase64Max = 7000000;
+
+export const decideVerificationReviewResponsePhotoIdOneBase64Max = 7000000;
+
+export const DecideVerificationReviewResponse = zod.object({
+  id: zod.number(),
+  kind: zod.string(),
+  status: zod.enum(["pending", "approved", "denied", "expired"]),
+  userRole: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  document: zod
+    .object({
+      mime: zod.enum(["image/jpeg", "image/png", "application/pdf"]),
+      base64: zod
+        .string()
+        .min(1)
+        .max(decideVerificationReviewResponseDocumentOneBase64Max),
+    })
+    .nullish(),
+  photoId: zod
+    .object({
+      mime: zod.enum(["image/jpeg", "image/png", "application/pdf"]),
+      base64: zod
+        .string()
+        .min(1)
+        .max(decideVerificationReviewResponsePhotoIdOneBase64Max),
+    })
+    .nullish(),
 });
 
 /**

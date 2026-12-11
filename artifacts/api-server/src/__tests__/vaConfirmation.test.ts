@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { checkVeteranStatus, DailyAttempts, readVeteranStatus } from "../lib/vaConfirmation";
+import { checkVeteranStatus, DailyAttempts, isReviewer, readVeteranStatus } from "../lib/vaConfirmation";
 
 const person = { firstName: " Pat ", lastName: "Doe", birthDate: "1980-05-02", ssn: "123-45-6789" };
 
@@ -50,5 +50,14 @@ describe("DailyAttempts", () => {
     expect(a.left("u", "2026-12-11")).toBe(0);
     expect(a.left("u", "2026-12-12")).toBe(3);
     expect(a.left("other", "2026-12-11")).toBe(3);
+  });
+});
+
+describe("isReviewer", () => {
+  it("only allows listed Clerk ids", () => {
+    expect(isReviewer("user_a", "user_a, user_b")).toBe(true);
+    expect(isReviewer("user_c", "user_a,user_b")).toBe(false);
+    expect(isReviewer("user_a", undefined)).toBe(false);
+    expect(isReviewer("", "")).toBe(false);
   });
 });
