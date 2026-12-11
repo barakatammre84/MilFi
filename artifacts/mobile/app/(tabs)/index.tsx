@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CustomizeDashboardModal, type DashboardCardConfig } from "@/components/CustomizeDashboardModal";
 import { LoadingScreen, ErrorState } from "@/components/LoadingScreen";
+import { SafeToSpendCard } from "@/components/SafeToSpendCard";
 import { SectionHeader } from "@/components/SectionHeader";
 import { BUDGET_CATEGORIES, getBasePay, getBAS, getBAH } from "@/constants/militaryData";
 import { isMilitaryRole } from "@workspace/shared";
@@ -277,6 +278,8 @@ export default function DashboardScreen() {
           <Feather name="user" size={16} color={colors.background} />
         </TouchableOpacity>
       </View>
+
+      <SafeToSpendCard onConnectBank={() => router.push("/connected-accounts")} />
 
       {cardPrefs.accounts && (
         <View style={styles.accountsSection}>
