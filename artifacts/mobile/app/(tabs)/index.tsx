@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CustomizeDashboardModal, type DashboardCardConfig } from "@/components/CustomizeDashboardModal";
 import { LoadingScreen, ErrorState } from "@/components/LoadingScreen";
+import { GlassBackground } from "@/components/Glass";
 import { SafeToSpendCard } from "@/components/SafeToSpendCard";
 import { loadMoneySetup } from "@/lib/moneySetupStore";
 import type { MoneySetup } from "@workspace/shared";
@@ -260,8 +261,10 @@ export default function DashboardScreen() {
   }
 
   return (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <GlassBackground />
     <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
+      style={[styles.container, { backgroundColor: "transparent" }]}
       contentContainerStyle={{
         paddingBottom: Platform.OS === "web" ? 34 : insets.bottom + 100,
         paddingTop: webTopPad,
@@ -528,6 +531,7 @@ export default function DashboardScreen() {
         onToggle={handleToggleCard}
       />
     </ScrollView>
+    </View>
   );
 }
 

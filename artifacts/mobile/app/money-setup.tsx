@@ -12,6 +12,7 @@ import {
   type MoneySetupForm,
   type PayKind,
 } from "@workspace/shared";
+import { DEEP, GlassBackground, GlassCard } from "@/components/Glass";
 import { localToday } from "@/components/SafeToSpendCard";
 import { useColors } from "@/hooks/useColors";
 import { clearMoneySetup, loadMoneySetup, saveMoneySetup } from "@/lib/moneySetupStore";
@@ -98,14 +99,16 @@ export default function MoneySetupScreen() {
     router.back();
   };
 
-  const input = [styles.input, { color: colors.foreground, borderColor: colors.input, backgroundColor: colors.card }];
-  const label = [styles.label, { color: colors.foreground }];
+  const input = [styles.input, { color: DEEP, borderColor: "rgba(11,31,68,0.12)", backgroundColor: "rgba(255,255,255,0.7)" }];
+  const label = [styles.label, { color: DEEP }];
   const help = [styles.help, { color: colors.mutedForeground }];
   const err = (msg?: string) => (msg ? <Text style={[styles.error, { color: colors.destructive }]}>{msg}</Text> : null);
 
   return (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <GlassBackground />
     <ScrollView
-      style={{ flex: 1, backgroundColor: colors.background }}
+      style={{ flex: 1, backgroundColor: "transparent" }}
       contentContainerStyle={{ paddingBottom: insets.bottom + 40, paddingTop: Platform.OS === "web" ? 16 : insets.top + 8 }}
       keyboardShouldPersistTaps="handled"
     >
@@ -113,7 +116,7 @@ export default function MoneySetupScreen() {
         <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" style={styles.back}>
           <Feather name="arrow-left" size={22} color={colors.foreground} />
         </TouchableOpacity>
-        <Text style={[styles.title, { color: colors.foreground }]}>Your numbers</Text>
+        <Text style={[styles.title, { color: DEEP }]}>Your numbers</Text>
       </View>
       <Text style={[help, { paddingHorizontal: 16 }]}>
         Saved on this phone only. Takes about a minute. You can change it any time.
@@ -142,7 +145,7 @@ export default function MoneySetupScreen() {
               <TouchableOpacity
                 key={o.value}
                 onPress={() => set({ payKind: o.value })}
-                style={[styles.chip, { borderColor: on ? colors.primary : colors.input, backgroundColor: on ? colors.primary : colors.card }]}
+                style={[styles.chip, { borderColor: on ? DEEP : "rgba(11,31,68,0.12)", backgroundColor: on ? DEEP : "rgba(255,255,255,0.7)" }]}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: on }}
               >
@@ -164,7 +167,7 @@ export default function MoneySetupScreen() {
                   <TouchableOpacity
                     key={d}
                     onPress={() => set({ lastPayday: d })}
-                    style={[styles.chip, { marginRight: 6, borderColor: on ? colors.primary : colors.input, backgroundColor: on ? colors.primary : colors.card }]}
+                    style={[styles.chip, { marginRight: 6, borderColor: on ? DEEP : "rgba(11,31,68,0.12)", backgroundColor: on ? DEEP : "rgba(255,255,255,0.7)" }]}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: on }}
                   >
@@ -265,7 +268,7 @@ export default function MoneySetupScreen() {
         </View>
       </View>
 
-      <View style={[styles.preview, { backgroundColor: colors.surface, borderRadius: colors.radius }]}>
+      <GlassCard style={styles.preview} radius={24}>
         {preview ? (
           <>
             <Text style={help}>Safe to spend until {dayLabel(preview.nextPayday)}</Text>
@@ -276,10 +279,10 @@ export default function MoneySetupScreen() {
         ) : (
           <Text style={help}>Fill in your balance and payday to see your number.</Text>
         )}
-      </View>
+      </GlassCard>
 
       <TouchableOpacity
-        style={[styles.save, { backgroundColor: colors.primary, borderRadius: colors.radius }]}
+        style={[styles.save, { backgroundColor: DEEP, borderRadius: 16 }]}
         onPress={onSave}
         accessibilityRole="button"
       >
@@ -291,6 +294,7 @@ export default function MoneySetupScreen() {
         </TouchableOpacity>
       ) : null}
     </ScrollView>
+    </View>
   );
 }
 
@@ -303,7 +307,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 14, fontFamily: "Inter_600SemiBold", marginBottom: 6 },
   help: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 17 },
   error: { fontSize: 12, marginTop: 6 },
-  input: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
+  input: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
   billRow: { flexDirection: "row", gap: 6, alignItems: "center", marginTop: 8 },
