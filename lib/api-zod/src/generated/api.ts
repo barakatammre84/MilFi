@@ -287,6 +287,68 @@ export const DeleteAllotmentParams = zod.object({
 });
 
 /**
+ * @summary Get the signed-in person's military verification status
+ */
+export const GetVerificationStatusResponse = zod.object({
+  status: zod.enum(["verified", "not_confirmed", "unverified", "unavailable"]),
+  via: zod
+    .union([
+      zod.literal("va_check"),
+      zod.literal("document"),
+      zod.literal("invite"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  verifiedAt: zod.coerce.date().nullish(),
+  attemptsLeftToday: zod.number().optional(),
+});
+
+/**
+ * The Social Security number is sent straight to the VA and is never stored or logged. Only the result and date are saved.
+ * @summary Confirm Veteran status with the VA's free Veteran Confirmation API
+ */
+export const verifyVeteranBodyFirstNameMax = 60;
+
+export const verifyVeteranBodyMiddleNameMax = 60;
+
+export const verifyVeteranBodyLastNameMax = 60;
+
+export const verifyVeteranBodyBirthDateRegExp = new RegExp(
+  "^\\d{4}-\\d{2}-\\d{2}$",
+);
+export const verifyVeteranBodySsnRegExp = new RegExp(
+  "^\\d{3}-?\\d{2}-?\\d{4}$",
+);
+
+export const VerifyVeteranBody = zod.object({
+  firstName: zod.string().min(1).max(verifyVeteranBodyFirstNameMax),
+  middleName: zod.string().max(verifyVeteranBodyMiddleNameMax).optional(),
+  lastName: zod.string().min(1).max(verifyVeteranBodyLastNameMax),
+  birthDate: zod
+    .string()
+    .regex(verifyVeteranBodyBirthDateRegExp)
+    .describe("YYYY-MM-DD"),
+  ssn: zod
+    .string()
+    .regex(verifyVeteranBodySsnRegExp)
+    .describe("9 digits, dashes allowed. Never stored."),
+});
+
+export const VerifyVeteranResponse = zod.object({
+  status: zod.enum(["verified", "not_confirmed", "unverified", "unavailable"]),
+  via: zod
+    .union([
+      zod.literal("va_check"),
+      zod.literal("document"),
+      zod.literal("invite"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  verifiedAt: zod.coerce.date().nullish(),
+  attemptsLeftToday: zod.number().optional(),
+});
+
+/**
  * Calculate debt-to-income ratio and VA residual income with military-specific adjustments
  * @summary Calculate DTI and residual income
  */

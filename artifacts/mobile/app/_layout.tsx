@@ -106,6 +106,7 @@ function RootLayoutNav() {
       <Stack.Screen name="upgrade" options={{ headerShown: false }} />
       <Stack.Screen name="money-setup" options={{ headerShown: false }} />
       <Stack.Screen name="military" options={{ headerShown: false }} />
+      <Stack.Screen name="verify-veteran" options={{ headerShown: false }} />
     </Stack>
   );
 }

@@ -63,7 +63,7 @@ const ITEMS: Record<MilitarySection, Item[]> = {
     { icon: "book", title: "GI Bill basics from the VA", body: "The official rules on using a parent's GI Bill.", url: "https://www.va.gov/education/transfer-post-9-11-gi-bill-benefits/" },
   ],
   veteran: [
-    { icon: "check-circle", title: "Verify with the VA", body: "A free check with the VA. Coming soon.", soon: true },
+    { icon: "check-circle", title: "Verify with the VA", body: "A free check with the VA. Takes about a minute.", route: "/verify-veteran" },
     { icon: "file", title: "Get a copy of your DD-214", body: "Free from the National Archives.", url: "https://www.archives.gov/veterans/military-service-records" },
     { icon: "home", title: "VA home loan", body: "Most eligible veterans can buy with no down payment.", url: "https://www.va.gov/housing-assistance/home-loans/" },
     { icon: "book-open", title: "GI Bill and education", body: "School and training benefits you may still have.", url: "https://www.va.gov/education/" },
@@ -239,7 +239,9 @@ export default function MilitaryScreen() {
         <Text style={[styles.noteText, { color: colors.mutedForeground }]}>
           {section === "kid"
             ? "Military kids under 18 use the app without linking a bank. A verified parent can invite you from the household screen."
-            : "This section is free. You picked your connection yourself, so nothing is checked."}
+            : section === "veteran"
+              ? "This section is free. Verifying with the VA is optional and also free."
+              : "This section is free. You picked your connection yourself, so nothing is checked."}
         </Text>
         <TouchableOpacity onPress={() => router.push("/profile")} accessibilityRole="button">
           <Text style={styles.noteLink}>Change my connection</Text>

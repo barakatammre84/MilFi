@@ -47,3 +47,7 @@ export * from "./upsertUserProfileRequestUserRole";
 export * from "./userAllotment";
 export * from "./userAllotmentType";
 export * from "./userProfile";
+export * from "./verificationStatus";
+export * from "./verificationStatusStatus";
+export * from "./verificationStatusVia";
+export * from "./veteranCheckRequest";

@@ -36,6 +36,8 @@ import type {
   UpsertUserProfileRequest,
   UserAllotment,
   UserProfile,
+  VerificationStatus,
+  VeteranCheckRequest,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -1106,6 +1108,168 @@ export const useDeleteAllotment = <
   TContext
 > => {
   return useMutation(getDeleteAllotmentMutationOptions(options));
+};
+
+/**
+ * @summary Get the signed-in person's military verification status
+ */
+export const getGetVerificationStatusUrl = () => {
+  return `/api/verify/status`;
+};
+
+export const getVerificationStatus = async (
+  options?: RequestInit,
+): Promise<VerificationStatus> => {
+  return customFetch<VerificationStatus>(getGetVerificationStatusUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetVerificationStatusQueryKey = () => {
+  return [`/api/verify/status`] as const;
+};
+
+export const getGetVerificationStatusQueryOptions = <
+  TData = Awaited<ReturnType<typeof getVerificationStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getVerificationStatus>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetVerificationStatusQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getVerificationStatus>>
+  > = ({ signal }) => getVerificationStatus({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getVerificationStatus>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetVerificationStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getVerificationStatus>>
+>;
+export type GetVerificationStatusQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get the signed-in person's military verification status
+ */
+
+export function useGetVerificationStatus<
+  TData = Awaited<ReturnType<typeof getVerificationStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getVerificationStatus>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetVerificationStatusQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * The Social Security number is sent straight to the VA and is never stored or logged. Only the result and date are saved.
+ * @summary Confirm Veteran status with the VA's free Veteran Confirmation API
+ */
+export const getVerifyVeteranUrl = () => {
+  return `/api/verify/veteran`;
+};
+
+export const verifyVeteran = async (
+  veteranCheckRequest: VeteranCheckRequest,
+  options?: RequestInit,
+): Promise<VerificationStatus> => {
+  return customFetch<VerificationStatus>(getVerifyVeteranUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(veteranCheckRequest),
+  });
+};
+
+export const getVerifyVeteranMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof verifyVeteran>>,
+    TError,
+    { data: BodyType<VeteranCheckRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof verifyVeteran>>,
+  TError,
+  { data: BodyType<VeteranCheckRequest> },
+  TContext
+> => {
+  const mutationKey = ["verifyVeteran"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof verifyVeteran>>,
+    { data: BodyType<VeteranCheckRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return verifyVeteran(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type VerifyVeteranMutationResult = NonNullable<
+  Awaited<ReturnType<typeof verifyVeteran>>
+>;
+export type VerifyVeteranMutationBody = BodyType<VeteranCheckRequest>;
+export type VerifyVeteranMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Confirm Veteran status with the VA's free Veteran Confirmation API
+ */
+export const useVerifyVeteran = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof verifyVeteran>>,
+    TError,
+    { data: BodyType<VeteranCheckRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof verifyVeteran>>,
+  TError,
+  { data: BodyType<VeteranCheckRequest> },
+  TContext
+> => {
+  return useMutation(getVerifyVeteranMutationOptions(options));
 };
 
 /**

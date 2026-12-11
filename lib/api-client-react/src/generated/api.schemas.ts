@@ -5,6 +5,58 @@
  * MilFi Military Finance API
  * OpenAPI spec version: 0.1.0
  */
+export interface VeteranCheckRequest {
+  /**
+   * @minLength 1
+   * @maxLength 60
+   */
+  firstName: string;
+  /** @maxLength 60 */
+  middleName?: string;
+  /**
+   * @minLength 1
+   * @maxLength 60
+   */
+  lastName: string;
+  /**
+   * YYYY-MM-DD
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  birthDate: string;
+  /**
+   * 9 digits, dashes allowed. Never stored.
+   * @pattern ^\d{3}-?\d{2}-?\d{4}$
+   */
+  ssn: string;
+}
+
+export type VerificationStatusStatus =
+  (typeof VerificationStatusStatus)[keyof typeof VerificationStatusStatus];
+
+export const VerificationStatusStatus = {
+  verified: "verified",
+  not_confirmed: "not_confirmed",
+  unverified: "unverified",
+  unavailable: "unavailable",
+} as const;
+
+export type VerificationStatusVia =
+  | (typeof VerificationStatusVia)[keyof typeof VerificationStatusVia]
+  | null;
+
+export const VerificationStatusVia = {
+  va_check: "va_check",
+  document: "document",
+  invite: "invite",
+} as const;
+
+export interface VerificationStatus {
+  status: VerificationStatusStatus;
+  via?: VerificationStatusVia;
+  verifiedAt?: string | null;
+  attemptsLeftToday?: number;
+}
+
 export interface HealthStatus {
   status: string;
 }
