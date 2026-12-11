@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PickerSelect } from "@/components/PickerSelect";
@@ -197,7 +198,7 @@ export function OnboardingFlow({ visible, onClose }: OnboardingFlowProps) {
       statusBarTranslucent
       onRequestClose={handleSkip}
     >
-      <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={[styles.container, { backgroundColor: colors.page }]}>
         <View
           style={[
             styles.topBar,
@@ -293,7 +294,7 @@ export function OnboardingFlow({ visible, onClose }: OnboardingFlowProps) {
               paddingBottom:
                 Platform.OS === "web" ? 16 : Math.max(insets.bottom, 16),
               borderTopColor: colors.border,
-              backgroundColor: colors.background,
+              backgroundColor: colors.page,
             },
           ]}
         >
@@ -311,14 +312,14 @@ export function OnboardingFlow({ visible, onClose }: OnboardingFlowProps) {
             disabled={isSubmitting}
           >
             <Text
-              style={[styles.primaryBtnText, { color: colors.background }]}
+              style={[styles.primaryBtnText, { color: colors.onAccent }]}
             >
               {primaryLabel}
             </Text>
             {isSubmitting ? (
-              <ActivityIndicator size="small" color={colors.background} />
+              <ActivityIndicator size="small" color={colors.onAccent} />
             ) : (
-              <Feather name="arrow-right" size={16} color={colors.background} />
+              <Feather name="arrow-right" size={16} color={colors.onAccent} />
             )}
           </TouchableOpacity>
         </View>
@@ -380,7 +381,7 @@ function WelcomeStep({ colors }: { colors: ReturnType<typeof useColors> }) {
             style={[
               styles.featureRow,
               {
-                backgroundColor: colors.card,
+                ...glassSurface, backgroundColor: colors.card,
                 borderColor: colors.border,
                 borderRadius: colors.radius,
               },
@@ -491,7 +492,7 @@ function RoleStep({
                 ]}
               >
                 {selected && (
-                  <Feather name="check" size={12} color={colors.background} />
+                  <Feather name="check" size={12} color={colors.onAccent} />
                 )}
               </View>
             </TouchableOpacity>
@@ -534,7 +535,7 @@ function RankStep({
         style={[
           styles.formCard,
           {
-            backgroundColor: colors.card,
+            ...glassSurface, backgroundColor: colors.card,
             borderColor: colors.border,
             borderRadius: colors.radius,
           },
@@ -589,7 +590,7 @@ function LocationStep({
         style={[
           styles.formCard,
           {
-            backgroundColor: colors.card,
+            ...glassSurface, backgroundColor: colors.card,
             borderColor: colors.border,
             borderRadius: colors.radius,
           },
@@ -693,7 +694,7 @@ function SummaryStep({
         style={[
           styles.formCard,
           {
-            backgroundColor: colors.card,
+            ...glassSurface, backgroundColor: colors.card,
             borderColor: colors.border,
             borderRadius: colors.radius,
             gap: 0,
@@ -784,7 +785,7 @@ function FamilySummaryStep({
             style={[
               styles.featureRow,
               {
-                backgroundColor: colors.card,
+                ...glassSurface, backgroundColor: colors.card,
                 borderColor: colors.border,
                 borderRadius: colors.radius,
               },
@@ -845,7 +846,7 @@ const styles = StyleSheet.create({
   },
   skipText: {
     fontSize: 13,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   dotRow: {
     flex: 1,
@@ -878,36 +879,36 @@ const styles = StyleSheet.create({
   },
   brandBadgeText: {
     fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 1.4,
   },
   heroTitle: {
     fontSize: 32,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: -0.5,
     lineHeight: 38,
   },
   heroSub: {
     fontSize: 15,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     lineHeight: 22,
     marginBottom: 4,
   },
   eyebrow: {
     fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 2.5,
   },
   stepTitle: {
     fontSize: 26,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: -0.3,
     lineHeight: 32,
     marginTop: 2,
   },
   stepBody: {
     fontSize: 14,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     lineHeight: 20,
     marginBottom: 6,
   },
@@ -932,11 +933,11 @@ const styles = StyleSheet.create({
   featureText: { flex: 1, gap: 2 },
   featureTitle: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   featureBody: {
     fontSize: 12,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     lineHeight: 16,
   },
   roleList: {
@@ -960,11 +961,11 @@ const styles = StyleSheet.create({
   roleText: { flex: 1, gap: 2 },
   roleLabel: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   roleSub: {
     fontSize: 12,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     lineHeight: 16,
   },
   radio: {
@@ -989,11 +990,11 @@ const styles = StyleSheet.create({
   },
   depLabel: {
     fontSize: 14,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   depHint: {
     fontSize: 11,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     marginTop: 2,
   },
   toggle: {
@@ -1017,18 +1018,18 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 2,
     textAlign: "center",
   },
   totalAmount: {
     fontSize: 38,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: -1,
   },
   totalSub: {
     fontSize: 12,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
   },
   lineItemRow: {
     flexDirection: "row",
@@ -1046,15 +1047,15 @@ const styles = StyleSheet.create({
   lineItemLabel: {
     flex: 1,
     fontSize: 13,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   lineItemValue: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   disclaimer: {
     fontSize: 11,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     textAlign: "center",
     marginTop: 8,
   },
@@ -1072,7 +1073,7 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 0.5,
   },
 });

@@ -139,3 +139,25 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
 });
+
+/**
+ * The glass card look as a plain style object, for existing screens whose
+ * cards are ordinary Views (spread it before their own colours).
+ */
+export const glassSurface: ViewStyle = {
+  borderColor: "rgba(255,255,255,0.9)",
+  shadowColor: DEEP,
+  shadowOpacity: 0.08,
+  shadowRadius: 18,
+  shadowOffset: { width: 0, height: 8 },
+  elevation: 3,
+  ...(Platform.OS === "web"
+    ? ({
+        backdropFilter: "blur(24px) saturate(180%)",
+        WebkitBackdropFilter: "blur(24px) saturate(180%)",
+        boxShadow:
+          "0 1px 0 rgba(255,255,255,0.95) inset, 0 1px 2px rgba(0,40,104,0.04), 0 8px 20px rgba(0,40,104,0.06), 0 18px 40px rgba(0,40,104,0.06)",
+        backgroundImage: "linear-gradient(160deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 45%)",
+      } as unknown as ViewStyle)
+    : null),
+};

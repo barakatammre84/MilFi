@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useBudget } from "@/context/BudgetContext";
@@ -120,7 +121,7 @@ export default function DTICalculatorScreen() {
 
       <View style={styles.formSection}>
         <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>MONTHLY INCOME</Text>
-        <View style={[styles.inputRow, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+        <View style={[styles.inputRow, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
           <Feather name="dollar-sign" size={16} color={colors.gold} />
           <TextInput
             style={[styles.input, { color: colors.foreground }]}
@@ -159,7 +160,7 @@ export default function DTICalculatorScreen() {
           { label: "Credit cards (min)", value: creditCards, setter: setCreditCards, icon: "credit-card" as const },
           { label: "Other debts", value: otherDebts, setter: setOtherDebts, icon: "more-horizontal" as const },
         ].map((field) => (
-          <View key={field.label} style={[styles.inputRow, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+          <View key={field.label} style={[styles.inputRow, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
             <Feather name={field.icon} size={16} color={colors.primary} />
             <TextInput
               style={[styles.input, { color: colors.foreground }]}
@@ -173,7 +174,7 @@ export default function DTICalculatorScreen() {
         ))}
       </View>
 
-      <View style={[styles.infoCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+      <View style={[styles.infoCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
         <Text style={[styles.infoEyebrow, { color: colors.mutedForeground }]}>DTI GUIDELINES</Text>
         <View style={styles.infoRows}>
           {[
@@ -209,8 +210,8 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   headerCenter: { flex: 1 },
-  eyebrow: { fontSize: 9, fontFamily: "Inter_500Medium", letterSpacing: 2.5 },
-  title: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+  eyebrow: { fontSize: 9, fontFamily: "PlusJakartaSans_500Medium", letterSpacing: 2.5 },
+  title: { fontSize: 22, fontFamily: "PlusJakartaSans_700Bold", letterSpacing: 0.5 },
   spacer: { width: 40 },
   resultCard: {
     marginHorizontal: 16,
@@ -223,12 +224,12 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   resultAccent: { position: "absolute", top: 0, left: 0, right: 0, height: 2, opacity: 0.6 },
-  resultLabel: { fontSize: 9, fontFamily: "Inter_600SemiBold", letterSpacing: 2.5 },
-  resultValue: { fontSize: 44, fontFamily: "Inter_700Bold", letterSpacing: -1 },
+  resultLabel: { fontSize: 9, fontFamily: "PlusJakartaSans_600SemiBold", letterSpacing: 2.5 },
+  resultValue: { fontSize: 44, fontFamily: "PlusJakartaSans_700Bold", letterSpacing: -1 },
   ratingBadge: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 6 },
-  ratingText: { fontSize: 9, fontFamily: "Inter_700Bold", letterSpacing: 2 },
+  ratingText: { fontSize: 9, fontFamily: "PlusJakartaSans_700Bold", letterSpacing: 2 },
   formSection: { paddingHorizontal: 16, paddingTop: 18, gap: 8 },
-  sectionLabel: { fontSize: 9, fontFamily: "Inter_600SemiBold", letterSpacing: 3, marginBottom: 2 },
+  sectionLabel: { fontSize: 9, fontFamily: "PlusJakartaSans_600SemiBold", letterSpacing: 3, marginBottom: 2 },
   debtHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -244,7 +245,7 @@ const styles = StyleSheet.create({
   },
   importBtnText: {
     fontSize: 12,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   inputRow: {
     flexDirection: "row",
@@ -253,13 +254,13 @@ const styles = StyleSheet.create({
     gap: 10,
     borderWidth: 1,
   },
-  input: { flex: 1, fontSize: 15, fontFamily: "Inter_500Medium" },
+  input: { flex: 1, fontSize: 15, fontFamily: "PlusJakartaSans_500Medium" },
   infoCard: { marginHorizontal: 16, marginTop: 20, padding: 16, gap: 12, borderWidth: 1 },
-  infoEyebrow: { fontSize: 9, fontFamily: "Inter_600SemiBold", letterSpacing: 2 },
+  infoEyebrow: { fontSize: 9, fontFamily: "PlusJakartaSans_600SemiBold", letterSpacing: 2 },
   infoRows: { gap: 8 },
   infoRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   infoDot: { width: 8, height: 8, borderRadius: 4 },
-  infoRange: { fontSize: 13, fontFamily: "Inter_600SemiBold", width: 80 },
-  infoStatus: { fontSize: 13, fontFamily: "Inter_400Regular" },
-  infoNote: { fontSize: 11, fontFamily: "Inter_400Regular", lineHeight: 16 },
+  infoRange: { fontSize: 13, fontFamily: "PlusJakartaSans_600SemiBold", width: 80 },
+  infoStatus: { fontSize: 13, fontFamily: "PlusJakartaSans_400Regular" },
+  infoNote: { fontSize: 11, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 16 },
 });

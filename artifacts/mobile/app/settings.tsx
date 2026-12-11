@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useBudget } from "@/context/BudgetContext";
@@ -57,7 +58,7 @@ export default function SettingsScreen() {
 
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>APPEARANCE</Text>
-        <View style={[styles.themeCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+        <View style={[styles.themeCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
           {THEME_OPTIONS.map((opt, i) => {
             const selected = themeMode === opt.value;
             return (
@@ -76,7 +77,7 @@ export default function SettingsScreen() {
                 <Text style={[styles.themeLabel, { color: colors.foreground }]}>{opt.label}</Text>
                 {selected && (
                   <View style={[styles.checkCircle, { backgroundColor: colors.gold }]}>
-                    <Feather name="check" size={12} color={colors.background} />
+                    <Feather name="check" size={12} color={colors.onAccent} />
                   </View>
                 )}
               </TouchableOpacity>
@@ -91,7 +92,7 @@ export default function SettingsScreen() {
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>ACCOUNT</Text>
         <TouchableOpacity
-          style={[styles.menuRow, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
+          style={[styles.menuRow, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
           onPress={() => router.push("/profile")}
           activeOpacity={0.7}
         >
@@ -106,7 +107,7 @@ export default function SettingsScreen() {
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.menuRow, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius, marginTop: 8 }]}
+          style={[styles.menuRow, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius, marginTop: 8 }]}
           onPress={handleReplayOnboarding}
           activeOpacity={0.7}
         >
@@ -123,10 +124,10 @@ export default function SettingsScreen() {
 
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>ABOUT</Text>
-        <View style={[styles.aboutCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+        <View style={[styles.aboutCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
           <View style={[styles.brandRow]}>
             <View style={[styles.brandHex, { backgroundColor: colors.gold }]}>
-              <Text style={[styles.brandHexText, { color: colors.background }]}>MF</Text>
+              <Text style={[styles.brandHexText, { color: colors.onAccent }]}>MF</Text>
             </View>
             <View>
               <Text style={[styles.brandName, { color: colors.foreground }]}>
@@ -167,14 +168,14 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontSize: 9,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     letterSpacing: 2.5,
     textTransform: "uppercase",
     marginBottom: 2,
   },
   title: {
     fontSize: 22,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: 0.5,
   },
   spacer: {
@@ -187,7 +188,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 9,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 3,
     marginBottom: 4,
   },
@@ -211,7 +212,7 @@ const styles = StyleSheet.create({
   themeLabel: {
     flex: 1,
     fontSize: 14,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   checkCircle: {
     width: 22,
@@ -222,7 +223,7 @@ const styles = StyleSheet.create({
   },
   themeHint: {
     fontSize: 11,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     paddingLeft: 4,
   },
   menuRow: {
@@ -245,11 +246,11 @@ const styles = StyleSheet.create({
   },
   menuLabel: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   menuDesc: {
     fontSize: 11,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
   },
   aboutCard: {
     padding: 16,
@@ -270,22 +271,22 @@ const styles = StyleSheet.create({
   },
   brandHexText: {
     fontSize: 11,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: 0.5,
   },
   brandName: {
     fontSize: 18,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: 2,
   },
   versionText: {
     fontSize: 10,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     letterSpacing: 0.5,
   },
   aboutText: {
     fontSize: 12,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     lineHeight: 18,
   },
 });

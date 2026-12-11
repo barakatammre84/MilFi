@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useBudget } from "@/context/BudgetContext";
@@ -29,7 +30,7 @@ function MenuItem({ icon, label, description, onPress, badge, accentColor }: Men
   const iconColor = accentColor || colors.primary;
   return (
     <TouchableOpacity
-      style={[styles.menuItem, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
+      style={[styles.menuItem, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
       onPress={onPress}
       activeOpacity={0.7}
       accessibilityLabel={`${label}, ${description}`}
@@ -45,7 +46,7 @@ function MenuItem({ icon, label, description, onPress, badge, accentColor }: Men
       </View>
       {badge !== undefined && badge > 0 ? (
         <View style={[styles.badge, { backgroundColor: colors.gold }]}>
-          <Text style={[styles.badgeText, { color: colors.background }]}>{badge}</Text>
+          <Text style={[styles.badgeText, { color: colors.onAccent }]}>{badge}</Text>
         </View>
       ) : null}
       <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
@@ -179,14 +180,14 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontSize: 9,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     letterSpacing: 2.5,
     textTransform: "uppercase",
     marginBottom: 4,
   },
   title: {
     fontSize: 22,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: 0.5,
   },
   section: {
@@ -196,7 +197,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 9,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 3,
     marginBottom: 4,
   },
@@ -220,11 +221,11 @@ const styles = StyleSheet.create({
   },
   menuLabel: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   menuDesc: {
     fontSize: 11,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
   },
   badge: {
     minWidth: 20,
@@ -236,6 +237,6 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 10,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
   },
 });

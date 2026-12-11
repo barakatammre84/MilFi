@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
@@ -94,7 +95,7 @@ export default function AllotmentsScreen() {
         <Text style={[styles.totalAmount, { color: colors.gold }]}>${totalAllotments.toFixed(2)}</Text>
       </View>
 
-      <View style={[styles.infoCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+      <View style={[styles.infoCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
         <Feather name="info" size={14} color={colors.primary} />
         <Text style={[styles.infoText, { color: colors.mutedForeground }]}>
           Enter each allotment from your LES. Tap the icon to change the type. MilFi will flag any potential issues.
@@ -104,7 +105,7 @@ export default function AllotmentsScreen() {
       <View style={styles.rowsSection}>
         <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>YOUR ALLOTMENTS ({rows.length}/6)</Text>
         {rows.map((row) => (
-          <View key={row.id} style={[styles.allotRow, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+          <View key={row.id} style={[styles.allotRow, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
             <TouchableOpacity
               style={[styles.typeBtn, { backgroundColor: colors.primary + "14" }]}
               onPress={() => cycleType(row.id)}
@@ -170,8 +171,8 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   headerCenter: { flex: 1 },
-  eyebrow: { fontSize: 9, fontFamily: "Inter_500Medium", letterSpacing: 2.5 },
-  title: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+  eyebrow: { fontSize: 9, fontFamily: "PlusJakartaSans_500Medium", letterSpacing: 2.5 },
+  title: { fontSize: 22, fontFamily: "PlusJakartaSans_700Bold", letterSpacing: 0.5 },
   spacer: { width: 40 },
   totalStrip: {
     marginHorizontal: 16,
@@ -183,8 +184,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  totalLabel: { fontSize: 8, fontFamily: "Inter_600SemiBold", letterSpacing: 2 },
-  totalAmount: { fontSize: 18, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+  totalLabel: { fontSize: 8, fontFamily: "PlusJakartaSans_600SemiBold", letterSpacing: 2 },
+  totalAmount: { fontSize: 18, fontFamily: "PlusJakartaSans_700Bold", letterSpacing: 0.5 },
   infoCard: {
     marginHorizontal: 16,
     marginTop: 12,
@@ -194,9 +195,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: "flex-start",
   },
-  infoText: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  infoText: { flex: 1, fontSize: 12, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 18 },
   rowsSection: { paddingHorizontal: 16, paddingTop: 18, gap: 8 },
-  sectionLabel: { fontSize: 9, fontFamily: "Inter_600SemiBold", letterSpacing: 3, marginBottom: 4 },
+  sectionLabel: { fontSize: 9, fontFamily: "PlusJakartaSans_600SemiBold", letterSpacing: 3, marginBottom: 4 },
   allotRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -206,10 +207,10 @@ const styles = StyleSheet.create({
   },
   typeBtn: { width: 38, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   allotInputs: { flex: 1, gap: 6 },
-  nameInput: { fontSize: 14, fontFamily: "Inter_500Medium", borderBottomWidth: 1, paddingBottom: 4 },
+  nameInput: { fontSize: 14, fontFamily: "PlusJakartaSans_500Medium", borderBottomWidth: 1, paddingBottom: 4 },
   amountRow: { flexDirection: "row", alignItems: "center", gap: 4 },
-  dollarSign: { fontSize: 16, fontFamily: "Inter_700Bold" },
-  amountInput: { flex: 1, fontSize: 16, fontFamily: "Inter_600SemiBold" },
+  dollarSign: { fontSize: 16, fontFamily: "PlusJakartaSans_700Bold" },
+  amountInput: { flex: 1, fontSize: 16, fontFamily: "PlusJakartaSans_600SemiBold" },
   removeBtn: { width: 30, height: 30, alignItems: "center", justifyContent: "center" },
   addRowBtn: {
     flexDirection: "row",
@@ -220,7 +221,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: "dashed",
   },
-  addRowText: { fontSize: 12, fontFamily: "Inter_600SemiBold", letterSpacing: 1 },
+  addRowText: { fontSize: 12, fontFamily: "PlusJakartaSans_600SemiBold", letterSpacing: 1 },
   tipCard: {
     marginHorizontal: 16,
     marginTop: 18,
@@ -230,5 +231,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: "flex-start",
   },
-  tipText: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  tipText: { flex: 1, fontSize: 12, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 18 },
 });

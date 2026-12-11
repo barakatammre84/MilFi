@@ -13,6 +13,7 @@ import {
   View,
 } from "react-native";
 
+import { glassSurface } from "@/components/Glass";
 import { PickerSelect } from "@/components/PickerSelect";
 import { BUDGET_CATEGORIES } from "@/constants/militaryData";
 import { useColors } from "@/hooks/useColors";
@@ -62,7 +63,7 @@ export function AddExpenseModal({ visible, onClose, onAdd }: AddExpenseModalProp
         <View
           style={[
             styles.modal,
-            { backgroundColor: colors.card, borderRadius: colors.radius * 2 },
+            { ...glassSurface, backgroundColor: colors.card, borderRadius: colors.radius * 2 },
           ]}
         >
           <View style={styles.header}>
@@ -83,7 +84,7 @@ export function AddExpenseModal({ visible, onClose, onAdd }: AddExpenseModalProp
                 style={[
                   styles.input,
                   {
-                    backgroundColor: colors.background,
+                    backgroundColor: colors.page,
                     borderColor: colors.border,
                     borderRadius: colors.radius,
                     color: colors.foreground,
@@ -104,7 +105,7 @@ export function AddExpenseModal({ visible, onClose, onAdd }: AddExpenseModalProp
                 style={[
                   styles.input,
                   {
-                    backgroundColor: colors.background,
+                    backgroundColor: colors.page,
                     borderColor: colors.border,
                     borderRadius: colors.radius,
                     color: colors.foreground,
@@ -202,7 +203,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
   },
   form: {
     paddingHorizontal: 20,
@@ -214,13 +215,13 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontSize: 13,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   input: {
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 15,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     borderWidth: 1,
   },
   toggleRow: {
@@ -248,6 +249,6 @@ const styles = StyleSheet.create({
   },
   addBtnText: {
     fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
 });

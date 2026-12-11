@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AddExpenseModal } from "@/components/AddExpenseModal";
@@ -73,7 +74,7 @@ export default function BudgetScreen() {
           accessibilityRole="button"
           accessibilityHint="Opens form to add a new expense"
         >
-          <Feather name="plus" size={18} color={colors.background} />
+          <Feather name="plus" size={18} color={colors.onAccent} />
         </TouchableOpacity>
       </View>
 
@@ -102,7 +103,7 @@ export default function BudgetScreen() {
               style={[
                 styles.tabText,
                 {
-                  color: view === tab ? colors.background : colors.mutedForeground,
+                  color: view === tab ? colors.onAccent : colors.mutedForeground,
                 },
               ]}
             >
@@ -113,7 +114,7 @@ export default function BudgetScreen() {
       </View>
 
       {view === "categories" ? (
-        <View style={[styles.catList, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+        <View style={[styles.catList, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
           {categoryTotals.length === 0 ? (
             <EmptyState
               icon="pie-chart"
@@ -155,7 +156,7 @@ export default function BudgetScreen() {
             const cat = BUDGET_CATEGORIES.find((c) => c.id === item.category);
             return (
               <TouchableOpacity
-                style={[styles.expenseRow, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
+                style={[styles.expenseRow, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
                 onLongPress={() => handleDelete(item.id, item.label)}
                 activeOpacity={0.7}
                 accessibilityLabel={`${item.label}, ${cat?.label || "Other"}, $${item.amount.toFixed(2)}`}
@@ -204,14 +205,14 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontSize: 9,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     letterSpacing: 2.5,
     textTransform: "uppercase",
     marginBottom: 4,
   },
   title: {
     fontSize: 22,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: 0.5,
   },
   addBtn: {
@@ -232,12 +233,12 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: 8,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 2,
   },
   totalAmount: {
     fontSize: 18,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: 0.5,
   },
   tabs: {
@@ -253,7 +254,7 @@ const styles = StyleSheet.create({
   },
   tabText: {
     fontSize: 9,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 1.5,
   },
   catList: {
@@ -286,14 +287,14 @@ const styles = StyleSheet.create({
   },
   expLabel: {
     fontSize: 14,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   expCat: {
     fontSize: 11,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
   },
   expAmount: {
     fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
 });

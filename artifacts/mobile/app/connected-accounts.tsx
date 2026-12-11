@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
@@ -148,11 +149,11 @@ function PlaidLinkButton({ onLinked }: { onLinked: () => void }) {
         activeOpacity={0.7}
       >
         {loading ? (
-          <ActivityIndicator size="small" color={colors.background} />
+          <ActivityIndicator size="small" color={colors.onAccent} />
         ) : (
-          <Feather name="plus" size={16} color={colors.background} />
+          <Feather name="plus" size={16} color={colors.onAccent} />
         )}
-        <Text style={[styles.connectBtnText, { color: colors.background }]}>
+        <Text style={[styles.connectBtnText, { color: colors.onAccent }]}>
           {loading ? "Connecting..." : "Connect Bank"}
         </Text>
       </TouchableOpacity>
@@ -200,7 +201,7 @@ function InstitutionCard({
   const colors = useColors();
   return (
     <View
-      style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
+      style={[styles.card, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
     >
       <View style={styles.cardRow}>
         <View style={[styles.iconWrap, { backgroundColor: colors.primary + "14" }]}>
@@ -240,7 +241,7 @@ function LiabilityCard({ liability }: { liability: PlaidLiability }) {
         : "credit-card";
   return (
     <View
-      style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
+      style={[styles.card, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
     >
       <View style={styles.cardRow}>
         <View style={[styles.iconWrap, { backgroundColor: colors.gold + "18" }]}>
@@ -461,11 +462,11 @@ export default function ConnectedAccountsScreen() {
         </View>
 
         {loadingInstitutions ? (
-          <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+          <View style={[styles.emptyCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
             <ActivityIndicator size="small" color={colors.primary} />
           </View>
         ) : institutions.length === 0 ? (
-          <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+          <View style={[styles.emptyCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
             <Feather name="credit-card" size={28} color={colors.mutedForeground} style={{ opacity: 0.4 }} />
             <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
               No bank accounts connected yet.
@@ -542,11 +543,11 @@ export default function ConnectedAccountsScreen() {
             </View>
 
             {loadingLiabilities ? (
-              <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+              <View style={[styles.emptyCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
                 <ActivityIndicator size="small" color={colors.primary} />
               </View>
             ) : liabilities.length === 0 ? (
-              <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+              <View style={[styles.emptyCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
                 <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
                   No liabilities found. Tap Refresh to load.
                 </Text>
@@ -585,12 +586,12 @@ export default function ConnectedAccountsScreen() {
             </View>
 
             {loadingTransactions ? (
-              <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+              <View style={[styles.emptyCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
                 <ActivityIndicator size="small" color={colors.primary} />
               </View>
             ) : !txData ||
               (txData.dfasDeposits.length === 0 && txData.predatoryPayments.length === 0) ? (
-              <View style={[styles.emptyCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+              <View style={[styles.emptyCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
                 <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
                   {txData
                     ? "No flagged transactions in the last 90 days."
@@ -617,8 +618,8 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   headerCenter: { flex: 1 },
-  eyebrow: { fontSize: 9, fontFamily: "Inter_500Medium", letterSpacing: 2.5 },
-  title: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+  eyebrow: { fontSize: 9, fontFamily: "PlusJakartaSans_500Medium", letterSpacing: 2.5 },
+  title: { fontSize: 22, fontFamily: "PlusJakartaSans_700Bold", letterSpacing: 0.5 },
   spacer: { width: 40 },
   section: { paddingHorizontal: 16, paddingTop: 20, gap: 8 },
   sectionRow: {
@@ -629,7 +630,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 9,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 3,
   },
   connectBtn: {
@@ -641,7 +642,7 @@ const styles = StyleSheet.create({
   },
   connectBtnText: {
     fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   refreshBtn: {
     flexDirection: "row",
@@ -653,7 +654,7 @@ const styles = StyleSheet.create({
   },
   refreshText: {
     fontSize: 12,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   card: {
     borderWidth: 1,
@@ -673,10 +674,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   cardContent: { flex: 1, gap: 2 },
-  cardTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  cardSub: { fontSize: 11, fontFamily: "Inter_400Regular" },
+  cardTitle: { fontSize: 14, fontFamily: "PlusJakartaSans_600SemiBold" },
+  cardSub: { fontSize: 11, fontFamily: "PlusJakartaSans_400Regular" },
   cardRight: { alignItems: "flex-end", gap: 2 },
-  cardAmount: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  cardAmount: { fontSize: 14, fontFamily: "PlusJakartaSans_600SemiBold" },
   disconnectBtn: {
     width: 36,
     height: 36,
@@ -690,8 +691,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderTopWidth: 1,
   },
-  minPayLabel: { fontSize: 12, fontFamily: "Inter_400Regular" },
-  minPayValue: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  minPayLabel: { fontSize: 12, fontFamily: "PlusJakartaSans_400Regular" },
+  minPayValue: { fontSize: 12, fontFamily: "PlusJakartaSans_600SemiBold" },
   scraRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -699,7 +700,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  scraText: { fontSize: 11, fontFamily: "Inter_500Medium" },
+  scraText: { fontSize: 11, fontFamily: "PlusJakartaSans_500Medium" },
   flagCard: {
     borderWidth: 1,
     padding: 14,
@@ -710,7 +711,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  flagTitle: { fontSize: 14, fontFamily: "Inter_700Bold" },
+  flagTitle: { fontSize: 14, fontFamily: "PlusJakartaSans_700Bold" },
   flagRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -718,12 +719,12 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   flagRowLeft: { flex: 1, gap: 2 },
-  flagName: { fontSize: 13, fontFamily: "Inter_500Medium" },
-  flagDate: { fontSize: 11, fontFamily: "Inter_400Regular" },
-  flagAmount: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  flagName: { fontSize: 13, fontFamily: "PlusJakartaSans_500Medium" },
+  flagDate: { fontSize: 11, fontFamily: "PlusJakartaSans_400Regular" },
+  flagAmount: { fontSize: 13, fontFamily: "PlusJakartaSans_600SemiBold" },
   flagNote: {
     fontSize: 11,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     lineHeight: 16,
     paddingHorizontal: 4,
   },
@@ -733,6 +734,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  emptyText: { fontSize: 13, fontFamily: "Inter_500Medium", textAlign: "center" },
-  emptySubtext: { fontSize: 11, fontFamily: "Inter_400Regular", textAlign: "center" },
+  emptyText: { fontSize: 13, fontFamily: "PlusJakartaSans_500Medium", textAlign: "center" },
+  emptySubtext: { fontSize: 11, fontFamily: "PlusJakartaSans_400Regular", textAlign: "center" },
 });

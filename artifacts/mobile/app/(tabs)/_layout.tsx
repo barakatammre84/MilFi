@@ -21,6 +21,7 @@ function ClassicTabLayout() {
         tabBarActiveTintColor: isDark ? colors.gold : "#002868",
         tabBarInactiveTintColor: colors.mutedForeground,
         headerShown: false,
+        sceneStyle: { backgroundColor: "transparent" },
         tabBarLabelStyle: {
           fontSize: 10.5,
           fontFamily: "PlusJakartaSans_600SemiBold",

@@ -12,7 +12,7 @@ import {
   type MoneySetupForm,
   type PayKind,
 } from "@workspace/shared";
-import { BLUE, DEEP, FONT, GlassBackground, GlassCard, RED } from "@/components/Glass";
+import { BLUE, DEEP, FONT, GlassCard, RED } from "@/components/Glass";
 import { localToday } from "@/components/SafeToSpendCard";
 import { useColors } from "@/hooks/useColors";
 import { clearMoneySetup, loadMoneySetup, saveMoneySetup } from "@/lib/moneySetupStore";
@@ -106,7 +106,6 @@ export default function MoneySetupScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-    <GlassBackground />
     <ScrollView
       style={{ flex: 1, backgroundColor: "transparent" }}
       contentContainerStyle={{ paddingBottom: insets.bottom + 40, paddingTop: Platform.OS === "web" ? 16 : insets.top + 8 }}

@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useBudget } from "@/context/BudgetContext";
@@ -92,7 +93,7 @@ export default function UpgradeScreen() {
             {PRO_FEATURES.map((feature) => (
               <View
                 key={feature.title}
-                style={[styles.featureCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
+                style={[styles.featureCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
               >
                 <View style={[styles.featureIcon, { backgroundColor: colors.primary + "14" }]}>
                   <Feather name={feature.icon} size={18} color={colors.primary} />
@@ -143,31 +144,31 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingBottom: 14, borderBottomWidth: 1, gap: 12 },
   backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   headerCenter: { flex: 1 },
-  eyebrow: { fontSize: 9, fontFamily: "Inter_500Medium", letterSpacing: 2.5, textTransform: "uppercase", marginBottom: 2 },
-  title: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+  eyebrow: { fontSize: 9, fontFamily: "PlusJakartaSans_500Medium", letterSpacing: 2.5, textTransform: "uppercase", marginBottom: 2 },
+  title: { fontSize: 22, fontFamily: "PlusJakartaSans_700Bold", letterSpacing: 0.5 },
   spacer: { width: 40 },
   heroCard: { marginHorizontal: 16, marginTop: 16, padding: 24, alignItems: "center", gap: 12 },
   heroBadge: { width: 64, height: 64, borderRadius: 16, alignItems: "center", justifyContent: "center" },
-  heroTitle: { fontSize: 24, fontFamily: "Inter_700Bold" },
-  heroDesc: { fontSize: 14, fontFamily: "Inter_400Regular", lineHeight: 22, textAlign: "center" },
+  heroTitle: { fontSize: 24, fontFamily: "PlusJakartaSans_700Bold" },
+  heroDesc: { fontSize: 14, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 22, textAlign: "center" },
   priceRow: { flexDirection: "row", alignItems: "baseline", gap: 2, marginTop: 4 },
-  price: { fontSize: 32, fontFamily: "Inter_700Bold" },
-  pricePeriod: { fontSize: 14, fontFamily: "Inter_400Regular" },
+  price: { fontSize: 32, fontFamily: "PlusJakartaSans_700Bold" },
+  pricePeriod: { fontSize: 14, fontFamily: "PlusJakartaSans_400Regular" },
   featuresSection: { paddingHorizontal: 16, paddingTop: 24, gap: 8 },
-  featuresLabel: { fontSize: 9, fontFamily: "Inter_600SemiBold", letterSpacing: 3, marginBottom: 4 },
+  featuresLabel: { fontSize: 9, fontFamily: "PlusJakartaSans_600SemiBold", letterSpacing: 3, marginBottom: 4 },
   featureCard: { flexDirection: "row", padding: 14, gap: 12, alignItems: "center", borderWidth: 1 },
   featureIcon: { width: 38, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   featureContent: { flex: 1, gap: 2 },
-  featureTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  featureDesc: { fontSize: 11, fontFamily: "Inter_400Regular" },
+  featureTitle: { fontSize: 14, fontFamily: "PlusJakartaSans_600SemiBold" },
+  featureDesc: { fontSize: 11, fontFamily: "PlusJakartaSans_400Regular" },
   ctaSection: { paddingHorizontal: 16, paddingTop: 24, gap: 12, alignItems: "center" },
   upgradeButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 16, width: "100%" },
-  upgradeButtonText: { fontSize: 16, fontFamily: "Inter_700Bold" },
-  ctaNote: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  upgradeButtonText: { fontSize: 16, fontFamily: "PlusJakartaSans_700Bold" },
+  ctaNote: { fontSize: 12, fontFamily: "PlusJakartaSans_400Regular" },
   devButton: { borderWidth: 1, paddingHorizontal: 16, paddingVertical: 8, marginTop: 8 },
-  devButtonText: { fontSize: 12, fontFamily: "Inter_500Medium" },
+  devButtonText: { fontSize: 12, fontFamily: "PlusJakartaSans_500Medium" },
   proActiveCard: { marginHorizontal: 16, marginTop: 24, padding: 24, alignItems: "center", gap: 12, borderWidth: 1 },
   proActiveBadge: { width: 64, height: 64, borderRadius: 16, alignItems: "center", justifyContent: "center" },
-  proActiveTitle: { fontSize: 22, fontFamily: "Inter_700Bold" },
-  proActiveDesc: { fontSize: 14, fontFamily: "Inter_400Regular", lineHeight: 22, textAlign: "center" },
+  proActiveTitle: { fontSize: 22, fontFamily: "PlusJakartaSans_700Bold" },
+  proActiveDesc: { fontSize: 14, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 22, textAlign: "center" },
 });

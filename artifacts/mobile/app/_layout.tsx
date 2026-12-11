@@ -6,6 +6,7 @@ import {
   useFonts,
 } from "@expo-google-fonts/inter";
 import {
+  PlusJakartaSans_400Regular,
   PlusJakartaSans_500Medium,
   PlusJakartaSans_600SemiBold,
   PlusJakartaSans_700Bold,
@@ -26,6 +27,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { GlassBackground } from "@/components/Glass";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { OnboardingFlow } from "@/components/OnboardingFlow";
@@ -88,7 +90,7 @@ function ServerProfileBridge() {
 
 function RootLayoutNav() {
   return (
-    <Stack screenOptions={{ headerShown: false, headerBackTitle: "Back" }}>
+    <Stack screenOptions={{ headerShown: false, headerBackTitle: "Back", contentStyle: { backgroundColor: "transparent" } }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="profile" options={{ headerShown: false, presentation: "modal" }} />
       <Stack.Screen name="bah-lookup" options={{ headerShown: false }} />
@@ -128,6 +130,7 @@ function AppContent({ withClerk }: { withClerk?: boolean }) {
         <BudgetProvider>
           <GestureHandlerRootView>
             <KeyboardProvider>
+              <GlassBackground />
               <OfflineBanner />
               {withClerk && <AuthTokenBridge />}
               {withClerk && <ServerProfileBridge />}
@@ -147,6 +150,7 @@ export default function RootLayout() {
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
+    PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
     PlusJakartaSans_600SemiBold,
     PlusJakartaSans_700Bold,

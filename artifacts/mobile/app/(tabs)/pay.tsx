@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LoadingScreen, ErrorState } from "@/components/LoadingScreen";
@@ -135,7 +136,7 @@ export default function PayCalculatorScreen() {
         />
       </View>
 
-      <View style={[styles.infoCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+      <View style={[styles.infoCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
         <Text style={[styles.infoEyebrow, { color: colors.mutedForeground }]}>ABOUT MILITARY PAY</Text>
         <Text style={[styles.infoText, { color: colors.mutedForeground }]}>
           Base pay is determined by rank and years of service. BAS (Basic Allowance for Subsistence) helps offset the cost of meals. BAH (Basic Allowance for Housing) varies by location and dependency status. Use the BAH Lookup tool for location-specific rates.
@@ -156,14 +157,14 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontSize: 9,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     letterSpacing: 2.5,
     textTransform: "uppercase",
     marginBottom: 6,
   },
   title: {
     fontSize: 22,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: 0.5,
   },
   controls: {
@@ -179,7 +180,7 @@ const styles = StyleSheet.create({
   },
   depLabel: {
     fontSize: 14,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   toggle: {
     width: 44,
@@ -211,17 +212,17 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: 9,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 2.5,
   },
   totalAmount: {
     fontSize: 38,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: -0.5,
   },
   totalAnnual: {
     fontSize: 12,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     letterSpacing: 0.5,
   },
   breakdown: {
@@ -236,12 +237,12 @@ const styles = StyleSheet.create({
   },
   infoEyebrow: {
     fontSize: 9,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 2,
   },
   infoText: {
     fontSize: 13,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     lineHeight: 20,
   },
 });

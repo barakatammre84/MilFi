@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PayGradeCard } from "@/components/PayGradeCard";
@@ -64,7 +65,7 @@ export default function BAHLookupScreen() {
         <View style={styles.spacer} />
       </View>
 
-      <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+      <View style={[styles.card, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
         <PickerSelect
           label="Duty Station"
           value={location}
@@ -134,7 +135,7 @@ export default function BAHLookupScreen() {
         </View>
       )}
 
-      <View style={[styles.infoCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+      <View style={[styles.infoCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
         <Text style={[styles.infoTitle, { color: colors.foreground }]}>About BAH</Text>
         <Text style={[styles.infoText, { color: colors.mutedForeground }]}>
           Basic Allowance for Housing (BAH) is a U.S. military benefit that offsets housing costs for service members. Rates are based on local civilian housing costs, pay grade, and dependency status. BAH is non-taxable income.
@@ -167,14 +168,14 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontSize: 9,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     letterSpacing: 2.5,
     textTransform: "uppercase",
     marginBottom: 2,
   },
   title: {
     fontSize: 22,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: 0.5,
   },
   spacer: {
@@ -195,7 +196,7 @@ const styles = StyleSheet.create({
   },
   depLabel: {
     fontSize: 14,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   toggle: {
     width: 44,
@@ -220,7 +221,7 @@ const styles = StyleSheet.create({
   },
   noDataText: {
     fontSize: 14,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     textAlign: "center",
   },
   infoCard: {
@@ -231,11 +232,11 @@ const styles = StyleSheet.create({
   },
   infoTitle: {
     fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   infoText: {
     fontSize: 14,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     lineHeight: 22,
   },
 });

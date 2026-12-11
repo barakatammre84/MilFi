@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
@@ -45,7 +46,7 @@ export function CustomizeDashboardModal({ visible, onClose, cards, onToggle }: P
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={[styles.container, { backgroundColor: colors.page }]}>
         <View style={[styles.header, { borderBottomColor: colors.border, paddingTop: Platform.OS === "web" ? 16 : insets.top + 8 }]}>
           <View style={styles.headerSpacer} />
           <Text style={[styles.headerTitle, { color: colors.foreground }]}>Customize Dashboard</Text>
@@ -72,7 +73,7 @@ export function CustomizeDashboardModal({ visible, onClose, cards, onToggle }: P
               {insightCards.map((card) => (
                 <View
                   key={card.id}
-                  style={[styles.cardRow, { backgroundColor: colors.card, borderColor: colors.border }]}
+                  style={[styles.cardRow, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border }]}
                 >
                   <Feather name="menu" size={18} color={colors.mutedForeground} />
                   <Text style={[styles.cardLabel, { color: colors.foreground }]}>{card.label}</Text>
@@ -96,7 +97,7 @@ export function CustomizeDashboardModal({ visible, onClose, cards, onToggle }: P
               {dashboardCards.map((card) => (
                 <View
                   key={card.id}
-                  style={[styles.cardRow, { backgroundColor: colors.card, borderColor: colors.border }]}
+                  style={[styles.cardRow, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border }]}
                 >
                   <Feather name="menu" size={18} color={colors.mutedForeground} />
                   <Text style={[styles.cardLabel, { color: colors.foreground }]}>{card.label}</Text>
@@ -136,7 +137,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 17,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     textAlign: "center",
     flex: 1,
   },
@@ -163,7 +164,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     marginBottom: 4,
   },
   cardRow: {
@@ -178,6 +179,6 @@ const styles = StyleSheet.create({
   cardLabel: {
     flex: 1,
     fontSize: 15,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
 });

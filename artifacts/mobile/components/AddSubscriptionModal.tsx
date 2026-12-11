@@ -13,6 +13,7 @@ import {
   View,
 } from "react-native";
 
+import { glassSurface } from "@/components/Glass";
 import { useColors } from "@/hooks/useColors";
 
 interface AddSubscriptionModalProps {
@@ -82,7 +83,7 @@ export function AddSubscriptionModal({ visible, onClose, onAdd }: AddSubscriptio
         <View
           style={[
             styles.modal,
-            { backgroundColor: colors.card, borderRadius: colors.radius * 2 },
+            { ...glassSurface, backgroundColor: colors.card, borderRadius: colors.radius * 2 },
           ]}
         >
           <View style={styles.header}>
@@ -125,7 +126,7 @@ export function AddSubscriptionModal({ visible, onClose, onAdd }: AddSubscriptio
                 style={[
                   styles.input,
                   {
-                    backgroundColor: colors.background,
+                    backgroundColor: colors.page,
                     borderColor: colors.border,
                     borderRadius: colors.radius,
                     color: colors.foreground,
@@ -146,7 +147,7 @@ export function AddSubscriptionModal({ visible, onClose, onAdd }: AddSubscriptio
                 style={[
                   styles.input,
                   {
-                    backgroundColor: colors.background,
+                    backgroundColor: colors.page,
                     borderColor: colors.border,
                     borderRadius: colors.radius,
                     color: colors.foreground,
@@ -243,7 +244,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
   },
   form: {
     paddingHorizontal: 20,
@@ -254,7 +255,7 @@ const styles = StyleSheet.create({
   },
   suggestLabel: {
     fontSize: 13,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   chips: {
     flexDirection: "row",
@@ -267,7 +268,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: 13,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   field: {
     gap: 6,
@@ -275,13 +276,13 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontSize: 13,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   input: {
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 15,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     borderWidth: 1,
   },
   cycleRow: {
@@ -295,7 +296,7 @@ const styles = StyleSheet.create({
   },
   cycleBtnText: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   addBtn: {
     marginHorizontal: 20,
@@ -305,6 +306,6 @@ const styles = StyleSheet.create({
   },
   addBtnText: {
     fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
 });

@@ -39,13 +39,13 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 3,
     textTransform: "uppercase",
   },
   action: {
     fontSize: 10,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     letterSpacing: 1,
   },
 });
