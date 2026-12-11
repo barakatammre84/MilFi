@@ -266,14 +266,14 @@ export default function DashboardScreen() {
     <ScrollView
       style={[styles.container, { backgroundColor: "transparent" }]}
       contentContainerStyle={{
-        paddingBottom: Platform.OS === "web" ? 34 : insets.bottom + 100,
+        paddingBottom: Platform.OS === "web" ? 120 : insets.bottom + 110,
         paddingTop: webTopPad,
       }}
       showsVerticalScrollIndicator={false}
     >
-      <View style={[styles.topBar, { borderBottomColor: colors.border, paddingTop: Platform.OS === "web" ? 16 : insets.top + 8 }]}>
+      <View style={[styles.topBar, { borderBottomColor: "transparent", paddingTop: Platform.OS === "web" ? 16 : insets.top + 8 }]}>
         <TouchableOpacity
-          style={[styles.settingsBtn, { backgroundColor: colors.surfaceUp }]}
+          style={[styles.settingsBtn, { backgroundColor: "rgba(255,255,255,0.7)" }]}
           onPress={() => router.push("/settings")}
           accessibilityLabel="Settings"
           accessibilityRole="button"

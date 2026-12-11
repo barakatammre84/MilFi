@@ -5,37 +5,55 @@ import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "reac
 
 import { useTheme } from "@/context/ThemeContext";
 
-/** Deep navy used for headings and accents on the glass look. */
-export const DEEP = "#0B1F44";
+/** Brand palette for the glass look: white base, blue and red details, a touch of gold. */
+export const BLUE = "#002868";
+export const RED = "#BF0A30";
+export const GOLD = "#C9A84C";
+/** Text and main buttons. */
+export const DEEP = BLUE;
+
+/** Modern display font (Plus Jakarta Sans), loaded in app/_layout.tsx. */
+export const FONT = {
+  display: "PlusJakartaSans_800ExtraBold",
+  bold: "PlusJakartaSans_700Bold",
+  semibold: "PlusJakartaSans_600SemiBold",
+  medium: "PlusJakartaSans_500Medium",
+} as const;
+
+const web = <T,>(style: T) => (Platform.OS === "web" ? (style as unknown as ViewStyle) : null);
 
 /**
- * Soft white "liquid glass" backdrop: a near-white wash with two slow, deep
- * navy and blue glows behind it, so the frosted cards on top have something
- * to blur. Sits absolutely behind a screen's content.
+ * White "liquid glass" backdrop: clean white with faint blue, red and gold
+ * light pooling behind it. The colour is what the frosted cards blur,
+ * so it needs to be visible but soft.
  */
-const softEdge =
-  Platform.OS === "web" ? ({ filter: "blur(40px)" } as unknown as ViewStyle) : null;
-
 export function GlassBackground() {
   const { resolvedScheme } = useTheme();
   const dark = resolvedScheme === "dark";
+  const soft = web({ filter: "blur(48px)" });
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <LinearGradient
-        colors={dark ? ["#0A1428", "#0F1B33"] : ["#FFFFFF", "#F1F5FC", "#E8EEF9"]}
+        colors={dark ? ["#070F22", "#0E1B36"] : ["#FFFFFF", "#FFFFFF", "#F6F8FC"]}
         style={StyleSheet.absoluteFill}
       />
       <LinearGradient
-        colors={["rgba(30,58,138,0.22)", "rgba(30,58,138,0)"]}
-        start={{ x: 0.5, y: 0.5 }}
-        end={{ x: 0, y: 1 }}
-        style={[styles.glow, styles.glowTop, softEdge]}
+        colors={[dark ? "rgba(0,40,104,0.5)" : "rgba(0,40,104,0.13)", "rgba(0,40,104,0)"]}
+        start={{ x: 0.3, y: 0.3 }}
+        end={{ x: 1, y: 1 }}
+        style={[styles.glow, { width: 460, height: 460, top: -160, right: -200 }, soft]}
       />
       <LinearGradient
-        colors={[dark ? "rgba(11,31,68,0.5)" : "rgba(96,165,250,0.22)", "rgba(96,165,250,0)"]}
-        start={{ x: 0.5, y: 0.5 }}
+        colors={[dark ? "rgba(191,10,48,0.25)" : "rgba(191,10,48,0.08)", "rgba(191,10,48,0)"]}
+        start={{ x: 0.5, y: 0.4 }}
         end={{ x: 1, y: 1 }}
-        style={[styles.glow, styles.glowSide, softEdge]}
+        style={[styles.glow, { width: 460, height: 460, top: 330, left: -250 }, soft]}
+      />
+      <LinearGradient
+        colors={[dark ? "rgba(201,168,76,0.2)" : "rgba(201,168,76,0.12)", "rgba(201,168,76,0)"]}
+        start={{ x: 0.5, y: 0.4 }}
+        end={{ x: 0, y: 1 }}
+        style={[styles.glow, { width: 420, height: 420, top: 820, right: -210 }, soft]}
       />
     </View>
   );
@@ -45,27 +63,39 @@ interface GlassCardProps {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   radius?: number;
+  /** 1 = resting card, 2 = raised hero card with a deeper shadow. */
+  depth?: 1 | 2;
 }
 
 /**
- * Frosted white card. Real blur on iPhone and web; Android (where live blur is
- * slow) gets a bright translucent white with the same edge highlight.
+ * Frosted white glass card with a light "sheen" across the top edge and a
+ * layered shadow underneath. Real blur on iPhone and web; Android (where live
+ * blur is slow) gets bright translucent white with the same sheen and edge.
  */
-export function GlassCard({ children, style, radius = 22 }: GlassCardProps) {
+export function GlassCard({ children, style, radius = 24, depth = 1 }: GlassCardProps) {
   const { resolvedScheme } = useTheme();
   const dark = resolvedScheme === "dark";
-  const fill = dark ? "rgba(20,32,60,0.55)" : Platform.OS === "android" ? "rgba(255,255,255,0.86)" : "rgba(255,255,255,0.58)";
-  const edge = dark ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.95)";
+  const fill = dark
+    ? "rgba(22,34,64,0.55)"
+    : Platform.OS === "android"
+      ? "rgba(255,255,255,0.84)"
+      : "rgba(255,255,255,0.46)";
+  const edge = dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.9)";
 
-  const webGlass =
-    Platform.OS === "web"
-      ? ({ backdropFilter: "blur(22px) saturate(180%)", WebkitBackdropFilter: "blur(22px) saturate(180%)" } as unknown as ViewStyle)
-      : null;
+  const webGlass = web({
+    backdropFilter: "blur(28px) saturate(190%)",
+    WebkitBackdropFilter: "blur(28px) saturate(190%)",
+    boxShadow:
+      depth === 2
+        ? "0 1px 0 rgba(255,255,255,0.9) inset, 0 -1px 0 rgba(0,40,104,0.06) inset, 0 2px 4px rgba(0,40,104,0.05), 0 12px 24px rgba(0,40,104,0.08), 0 32px 64px rgba(0,40,104,0.14)"
+        : "0 1px 0 rgba(255,255,255,0.9) inset, 0 1px 2px rgba(0,40,104,0.04), 0 8px 20px rgba(0,40,104,0.06), 0 18px 40px rgba(0,40,104,0.06)",
+  });
 
   return (
     <View
       style={[
         styles.card,
+        depth === 2 ? styles.depth2 : styles.depth1,
         { borderRadius: radius, borderColor: edge, backgroundColor: Platform.OS === "ios" ? "transparent" : fill },
         webGlass,
         style,
@@ -73,11 +103,19 @@ export function GlassCard({ children, style, radius = 22 }: GlassCardProps) {
     >
       {Platform.OS === "ios" ? (
         <BlurView
-          intensity={40}
+          intensity={depth === 2 ? 60 : 45}
           tint={dark ? "systemThinMaterialDark" : "systemUltraThinMaterialLight"}
           style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "hidden", backgroundColor: fill }]}
         />
       ) : null}
+      {/* Sheen: light catching the top of the glass. */}
+      <LinearGradient
+        pointerEvents="none"
+        colors={dark ? ["rgba(255,255,255,0.10)", "rgba(255,255,255,0)"] : ["rgba(255,255,255,0.85)", "rgba(255,255,255,0)"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0.35, y: 0.6 }}
+        style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
+      />
       {children}
     </View>
   );
@@ -85,14 +123,19 @@ export function GlassCard({ children, style, radius = 22 }: GlassCardProps) {
 
 const styles = StyleSheet.create({
   glow: { position: "absolute", borderRadius: 999 },
-  glowTop: { width: 420, height: 420, top: -180, right: -140 },
-  glowSide: { width: 420, height: 420, top: 380, left: -220 },
-  card: {
-    borderWidth: 1,
-    shadowColor: "#0B1F44",
-    shadowOpacity: 0.08,
-    shadowRadius: 24,
+  card: { borderWidth: 1 },
+  depth1: {
+    shadowColor: DEEP,
+    shadowOpacity: 0.09,
+    shadowRadius: 20,
     shadowOffset: { width: 0, height: 10 },
-    elevation: 2,
+    elevation: 3,
+  },
+  depth2: {
+    shadowColor: DEEP,
+    shadowOpacity: 0.16,
+    shadowRadius: 36,
+    shadowOffset: { width: 0, height: 22 },
+    elevation: 8,
   },
 });

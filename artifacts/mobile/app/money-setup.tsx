@@ -12,7 +12,7 @@ import {
   type MoneySetupForm,
   type PayKind,
 } from "@workspace/shared";
-import { DEEP, GlassBackground, GlassCard } from "@/components/Glass";
+import { BLUE, DEEP, FONT, GlassBackground, GlassCard, RED } from "@/components/Glass";
 import { localToday } from "@/components/SafeToSpendCard";
 import { useColors } from "@/hooks/useColors";
 import { clearMoneySetup, loadMoneySetup, saveMoneySetup } from "@/lib/moneySetupStore";
@@ -99,7 +99,7 @@ export default function MoneySetupScreen() {
     router.back();
   };
 
-  const input = [styles.input, { color: DEEP, borderColor: "rgba(11,31,68,0.12)", backgroundColor: "rgba(255,255,255,0.7)" }];
+  const input = [styles.input, { color: DEEP, borderColor: "rgba(0,40,104,0.12)", backgroundColor: "rgba(255,255,255,0.7)" }];
   const label = [styles.label, { color: DEEP }];
   const help = [styles.help, { color: colors.mutedForeground }];
   const err = (msg?: string) => (msg ? <Text style={[styles.error, { color: colors.destructive }]}>{msg}</Text> : null);
@@ -145,7 +145,7 @@ export default function MoneySetupScreen() {
               <TouchableOpacity
                 key={o.value}
                 onPress={() => set({ payKind: o.value })}
-                style={[styles.chip, { borderColor: on ? DEEP : "rgba(11,31,68,0.12)", backgroundColor: on ? DEEP : "rgba(255,255,255,0.7)" }]}
+                style={[styles.chip, { borderColor: on ? DEEP : "rgba(0,40,104,0.12)", backgroundColor: on ? DEEP : "rgba(255,255,255,0.7)" }]}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: on }}
               >
@@ -167,7 +167,7 @@ export default function MoneySetupScreen() {
                   <TouchableOpacity
                     key={d}
                     onPress={() => set({ lastPayday: d })}
-                    style={[styles.chip, { marginRight: 6, borderColor: on ? DEEP : "rgba(11,31,68,0.12)", backgroundColor: on ? DEEP : "rgba(255,255,255,0.7)" }]}
+                    style={[styles.chip, { marginRight: 6, borderColor: on ? DEEP : "rgba(0,40,104,0.12)", backgroundColor: on ? DEEP : "rgba(255,255,255,0.7)" }]}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: on }}
                   >
@@ -268,11 +268,11 @@ export default function MoneySetupScreen() {
         </View>
       </View>
 
-      <GlassCard style={styles.preview} radius={24}>
+      <GlassCard style={styles.preview} radius={28} depth={2}>
         {preview ? (
           <>
             <Text style={help}>Safe to spend until {dayLabel(preview.nextPayday)}</Text>
-            <Text style={[styles.previewNumber, { color: preview.safeToSpend < 0 ? colors.destructive : colors.success }]}>
+            <Text style={[styles.previewNumber, { color: preview.safeToSpend < 0 ? RED : BLUE }]}>
               {preview.safeToSpend < 0 ? "-" : ""}${Math.abs(Math.round(preview.safeToSpend)).toLocaleString("en-US")}
             </Text>
           </>
@@ -301,21 +301,21 @@ export default function MoneySetupScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 8, paddingBottom: 6 },
   back: { padding: 8 },
-  title: { fontSize: 22, fontFamily: "Inter_700Bold", marginLeft: 4 },
+  title: { fontSize: 26, letterSpacing: -0.5, fontFamily: FONT.display, marginLeft: 4 },
   section: { paddingHorizontal: 16, marginTop: 20 },
   twoCol: { flexDirection: "row", gap: 12 },
-  label: { fontSize: 14, fontFamily: "Inter_600SemiBold", marginBottom: 6 },
-  help: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 17 },
+  label: { fontSize: 14, fontFamily: FONT.bold, marginBottom: 6 },
+  help: { fontSize: 12, fontFamily: FONT.medium, lineHeight: 17 },
   error: { fontSize: 12, marginTop: 6 },
-  input: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
+  input: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 11, fontSize: 15, fontFamily: FONT.semibold },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8 },
   billRow: { flexDirection: "row", gap: 6, alignItems: "center", marginTop: 8 },
   billInput: { minWidth: 0, width: 0 },
   remove: { padding: 6 },
-  link: { fontSize: 14, fontFamily: "Inter_600SemiBold", marginTop: 10 },
+  link: { fontSize: 14, fontFamily: FONT.bold, marginTop: 10 },
   preview: { marginHorizontal: 16, marginTop: 24, padding: 14 },
-  previewNumber: { fontSize: 34, fontFamily: "Inter_700Bold", marginTop: 2 },
+  previewNumber: { fontSize: 44, letterSpacing: -1.5, fontFamily: FONT.display, marginTop: 2 },
   save: { marginHorizontal: 16, marginTop: 16, paddingVertical: 14, alignItems: "center" },
-  saveText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  saveText: { fontSize: 15, fontFamily: FONT.bold },
 });

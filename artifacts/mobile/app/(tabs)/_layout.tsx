@@ -18,39 +18,63 @@ function ClassicTabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: colors.gold,
+        tabBarActiveTintColor: isDark ? colors.gold : "#002868",
         tabBarInactiveTintColor: colors.mutedForeground,
         headerShown: false,
         tabBarLabelStyle: {
-          fontSize: 9,
-          fontFamily: "Inter_500Medium",
-          letterSpacing: 1,
-          textTransform: "uppercase",
+          fontSize: 10.5,
+          fontFamily: "PlusJakartaSans_600SemiBold",
+          letterSpacing: 0.1,
           marginTop: -2,
         },
         tabBarStyle: {
           position: "absolute",
-          backgroundColor: isIOS ? "transparent" : isDark ? colors.surface : colors.background,
+          marginHorizontal: 14,
+          bottom: isWeb ? 14 : 18,
+          height: 70,
+          paddingTop: 8,
+          paddingBottom: 10,
+          borderRadius: 28,
           borderTopWidth: 1,
-          borderTopColor: colors.border,
-          elevation: 0,
-          ...(isWeb ? { height: 84 } : {}),
+          borderWidth: 1,
+          borderColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.9)",
+          borderTopColor: isDark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.9)",
+          backgroundColor: "transparent",
+          elevation: 10,
+          shadowColor: "#002868",
+          shadowOpacity: 0.16,
+          shadowRadius: 30,
+          shadowOffset: { width: 0, height: 14 },
+          overflow: "hidden",
         },
         tabBarBackground: () =>
           isIOS ? (
             <BlurView
-              intensity={100}
-              tint={isDark ? "dark" : "light"}
-              style={StyleSheet.absoluteFill}
+              intensity={80}
+              tint={isDark ? "systemThinMaterialDark" : "systemUltraThinMaterialLight"}
+              style={[StyleSheet.absoluteFill, { borderRadius: 28, overflow: "hidden" }]}
             />
-          ) : isWeb ? (
+          ) : (
             <View
               style={[
                 StyleSheet.absoluteFill,
-                { backgroundColor: colors.background },
+                {
+                  borderRadius: 28,
+                  backgroundColor: isDark
+                    ? "rgba(22,34,64,0.7)"
+                    : isWeb
+                      ? "rgba(255,255,255,0.55)"
+                      : "rgba(255,255,255,0.9)",
+                },
+                isWeb
+                  ? ({
+                      backdropFilter: "blur(24px) saturate(190%)",
+                      WebkitBackdropFilter: "blur(24px) saturate(190%)",
+                    } as object)
+                  : null,
               ]}
             />
-          ) : null,
+          ),
       }}
     >
       <Tabs.Screen
