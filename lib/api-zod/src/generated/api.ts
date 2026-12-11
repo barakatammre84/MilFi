@@ -140,6 +140,8 @@ export const UpsertUserProfileBody = zod.object({
       "dual_military",
       "veteran",
       "family",
+      "military_child",
+      "civilian",
     ])
     .optional(),
 });

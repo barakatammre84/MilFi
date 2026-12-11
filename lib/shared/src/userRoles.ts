@@ -5,11 +5,13 @@ export const USER_ROLES = [
   "dual_military",
   "veteran",
   "family",
+  "military_child",
+  "civilian",
 ] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
 
-export type RoleOptionIcon = "star" | "heart" | "shield" | "users";
+export type RoleOptionIcon = "star" | "heart" | "shield" | "users" | "book-open" | "user";
 
 export type RoleOption = {
   value: UserRole;
@@ -43,6 +45,18 @@ export const ROLE_OPTIONS = [
     sublabel: "Parent, sibling, or other supporter",
     icon: "users",
   },
+  {
+    value: "military_child",
+    label: "Military Kid",
+    sublabel: "Son or daughter of a service member or veteran (13 to 25)",
+    icon: "book-open",
+  },
+  {
+    value: "civilian",
+    label: "No Military Connection",
+    sublabel: "Use the everyday money tools",
+    icon: "user",
+  },
 ] as const satisfies readonly RoleOption[];
 
 function assertNeverRole(role: never): never {
@@ -66,6 +80,8 @@ export function isMilitaryRole(role: UserRole): boolean {
     case "veteran":
       return true;
     case "family":
+    case "military_child":
+    case "civilian":
       return false;
   }
   return assertNeverRole(role);
@@ -81,6 +97,8 @@ export function isSpouseRole(role: UserRole | null | undefined): boolean {
     case "dual_military":
     case "veteran":
     case "family":
+    case "military_child":
+    case "civilian":
       return false;
   }
   return assertNeverRole(role);
@@ -96,6 +114,8 @@ export function isServiceMemberRole(role: UserRole | null | undefined): boolean 
     case "solo_spouse":
     case "veteran":
     case "family":
+    case "military_child":
+    case "civilian":
       return false;
   }
   return assertNeverRole(role);
@@ -118,6 +138,8 @@ export function stepsForRole(role: UserRole): OnboardingStepName[] {
     case "veteran":
       return ["welcome", "role", "rank", "location", "summary"];
     case "family":
+    case "military_child":
+    case "civilian":
       return ["welcome", "role", "family-summary"];
   }
   return assertNeverRole(role);
@@ -135,6 +157,10 @@ export function eyebrowForRole(role: UserRole): string {
       return "VETERAN PROFILE";
     case "family":
       return "FAMILY PROFILE";
+    case "military_child":
+      return "MILITARY KID PROFILE";
+    case "civilian":
+      return "YOUR PROFILE";
   }
   return assertNeverRole(role);
 }
@@ -172,6 +198,8 @@ export function onboardingRankCopy(role: UserRole): OnboardingRankCopy {
         yearsLabel: "Years of Service at Separation",
       };
     case "family":
+    case "military_child":
+    case "civilian":
       return {
         title: "What's your rank?",
         body: "We'll calculate your base pay automatically using current 2024 pay tables.",
@@ -211,6 +239,8 @@ export function locationCopy(role: UserRole): OnboardingLocationCopy {
         locationLabel: "Last Duty Station",
       };
     case "family":
+    case "military_child":
+    case "civilian":
       return {
         title: "Where are you stationed?",
         body: "We'll pull your BAH rate based on your duty station and dependent status.",
@@ -249,6 +279,8 @@ export function summaryCopy(role: UserRole, rank: string): OnboardingSummaryCopy
         totalLabel: "ESTIMATED PAY AT SEPARATION",
       };
     case "family":
+    case "military_child":
+    case "civilian":
       return {
         title: `You're all set, ${rank}.`,
         body: "Here's what we estimate you're earning each month based on your profile.",
@@ -297,6 +329,8 @@ export function profileSectionCopy(role: UserRole): ProfileSectionCopy {
         locationLabel: "Last Duty Station",
       };
     case "family":
+    case "military_child":
+    case "civilian":
       return {
         sectionTitle: "Service Details",
         sectionHint: "Powers your dashboard, BAH, and pay calculators.",
@@ -304,6 +338,33 @@ export function profileSectionCopy(role: UserRole): ProfileSectionCopy {
         yearsLabel: "Years of Service",
         locationLabel: "Duty Station",
       };
+  }
+  return assertNeverRole(role);
+}
+
+/**
+ * Which version of the free Military section a person sees, from the
+ * connection they picked (self-declared, no ID check). null = no section.
+ */
+export type MilitarySection = "service" | "spouse" | "kid" | "veteran" | "family";
+
+export function militarySectionForRole(role: UserRole | null | undefined): MilitarySection | null {
+  if (!role) return null;
+  switch (role) {
+    case "service_member":
+    case "dual_military":
+      return "service";
+    case "spouse":
+    case "solo_spouse":
+      return "spouse";
+    case "military_child":
+      return "kid";
+    case "veteran":
+      return "veteran";
+    case "family":
+      return "family";
+    case "civilian":
+      return null;
   }
   return assertNeverRole(role);
 }

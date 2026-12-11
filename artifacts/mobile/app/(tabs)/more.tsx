@@ -79,6 +79,17 @@ export default function MoreScreen() {
       </View>
 
       <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>MILITARY</Text>
+        <MenuItem
+          icon="star"
+          label="Military section"
+          description="Free tools for service members, spouses, kids and veterans"
+          onPress={() => router.push("/military")}
+          accentColor="#BF0A30"
+        />
+      </View>
+
+      <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>PRO TOOLS</Text>
         <MenuItem
           icon="zap"

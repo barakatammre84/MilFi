@@ -21,6 +21,7 @@ import type { MoneySetup } from "@workspace/shared";
 import { SectionHeader } from "@/components/SectionHeader";
 import { BUDGET_CATEGORIES, getBasePay, getBAS, getBAH } from "@/constants/militaryData";
 import { isMilitaryRole } from "@workspace/shared";
+import { MilitaryEntryCard } from "@/components/MilitaryEntryCard";
 import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -297,6 +298,10 @@ export default function DashboardScreen() {
         onEditNumbers={() => router.push("/money-setup")}
         onConnectBank={() => router.push("/connected-accounts")}
       />
+
+      {profile?.role !== "civilian" && (
+        <MilitaryEntryCard onPress={() => router.push("/military")} />
+      )}
 
       {cardPrefs.accounts && (
         <View style={styles.accountsSection}>
