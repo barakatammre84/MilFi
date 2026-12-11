@@ -1,5 +1,5 @@
 import { Feather } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useCallback, useEffect, useState } from "react";
 import {
@@ -15,6 +15,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CustomizeDashboardModal, type DashboardCardConfig } from "@/components/CustomizeDashboardModal";
 import { LoadingScreen, ErrorState } from "@/components/LoadingScreen";
 import { SafeToSpendCard } from "@/components/SafeToSpendCard";
+import { loadMoneySetup } from "@/lib/moneySetupStore";
+import type { MoneySetup } from "@workspace/shared";
 import { SectionHeader } from "@/components/SectionHeader";
 import { BUDGET_CATEGORIES, getBasePay, getBAS, getBAH } from "@/constants/militaryData";
 import { isMilitaryRole } from "@workspace/shared";
@@ -136,6 +138,15 @@ export default function DashboardScreen() {
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
   const [cardPrefs, setCardPrefs] = useState<Record<string, boolean>>(DEFAULT_CARD_PREFS);
   const [showCustomize, setShowCustomize] = useState(false);
+  const [moneySetup, setMoneySetup] = useState<MoneySetup | null>(null);
+
+  // Re-read the person's numbers whenever the dashboard comes back into view
+  // (e.g. after saving them on the setup screen).
+  useFocusEffect(
+    useCallback(() => {
+      loadMoneySetup().then(setMoneySetup);
+    }, []),
+  );
 
   useEffect(() => {
     (async () => {
@@ -279,7 +290,11 @@ export default function DashboardScreen() {
         </TouchableOpacity>
       </View>
 
-      <SafeToSpendCard onConnectBank={() => router.push("/connected-accounts")} />
+      <SafeToSpendCard
+        setup={moneySetup}
+        onEditNumbers={() => router.push("/money-setup")}
+        onConnectBank={() => router.push("/connected-accounts")}
+      />
 
       {cardPrefs.accounts && (
         <View style={styles.accountsSection}>

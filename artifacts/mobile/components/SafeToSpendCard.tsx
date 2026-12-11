@@ -2,7 +2,7 @@ import { Feather } from "@expo/vector-icons";
 import React, { useMemo } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-import { SAMPLE_MONEY, computeSafeToSpend, type IsoDate } from "@workspace/shared";
+import { SAMPLE_MONEY, computeSafeToSpend, type IsoDate, type MoneySetup } from "@workspace/shared";
 import { useColors } from "@/hooks/useColors";
 
 /** Today's date in the person's own time zone, as YYYY-MM-DD. */
@@ -31,6 +31,9 @@ function shortDay(iso: IsoDate, withDate = false): string {
 
 interface Props {
   today?: IsoDate;
+  /** The person's own numbers; when missing, the sample household is shown. */
+  setup?: MoneySetup | null;
+  onEditNumbers?: () => void;
   onConnectBank?: () => void;
 }
 
@@ -38,10 +41,14 @@ interface Props {
  * Home screen hero: "Safe to spend until payday".
  * Runs on the built-in sample household until a bank is connected.
  */
-export function SafeToSpendCard({ today = localToday(), onConnectBank }: Props) {
+export function SafeToSpendCard({ today = localToday(), setup, onEditNumbers, onConnectBank }: Props) {
   const colors = useColors();
   const sample = SAMPLE_MONEY;
-  const result = useMemo(() => computeSafeToSpend({ today, ...sample }), [today, sample]);
+  const isSample = !setup;
+  const result = useMemo(
+    () => computeSafeToSpend({ today, ...(setup ?? sample) }),
+    [today, setup, sample],
+  );
 
   const numberColor =
     result.status === "short" ? colors.destructive : result.status === "tight" ? colors.warning : colors.success;
@@ -50,12 +57,14 @@ export function SafeToSpendCard({ today = localToday(), onConnectBank }: Props) 
 
   return (
     <View style={styles.wrap} accessibilityLabel="Safe to spend until payday">
-      <View style={[styles.sampleBadge, { backgroundColor: colors.tanFaint, borderColor: colors.border }]}>
-        <Feather name="eye" size={12} color={colors.mutedForeground} />
-        <Text style={[styles.sampleText, { color: colors.mutedForeground }]}>
-          Sample data. Connect your bank to see your own number.
-        </Text>
-      </View>
+      {isSample ? (
+        <View style={[styles.sampleBadge, { backgroundColor: colors.tanFaint, borderColor: colors.border }]}>
+          <Feather name="eye" size={12} color={colors.mutedForeground} />
+          <Text style={[styles.sampleText, { color: colors.mutedForeground }]}>
+            Sample numbers. Add yours to see your own.
+          </Text>
+        </View>
+      ) : null}
 
       <Text style={[styles.label, { color: colors.mutedForeground }]}>
         {result.status === "short" ? "Short before payday" : "Safe to spend until"} {shortDay(result.nextPayday, true)}
@@ -90,6 +99,8 @@ export function SafeToSpendCard({ today = localToday(), onConnectBank }: Props) 
         ) : null}
       </View>
 
+      {isSample ? (
+      <>
       <View style={cardStyle}>
         <View style={styles.row}>
           <Text style={[styles.cardTitle, { color: colors.foreground, marginBottom: 0 }]}>{sample.goal.name}</Text>
@@ -113,15 +124,29 @@ export function SafeToSpendCard({ today = localToday(), onConnectBank }: Props) 
           </View>
         ))}
       </View>
+      </>
+      ) : null}
+
+      {onEditNumbers ? (
+        <TouchableOpacity
+          style={[styles.cta, isSample ? { backgroundColor: colors.primary } : styles.ctaOutline, { borderRadius: colors.radius, borderColor: colors.input }]}
+          onPress={onEditNumbers}
+          accessibilityRole="button"
+        >
+          <Text style={[styles.ctaText, { color: isSample ? colors.primaryForeground : colors.foreground }]}>
+            {isSample ? "Use my own numbers" : "Edit my numbers"}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
 
       {onConnectBank ? (
         <TouchableOpacity
-          style={[styles.cta, { backgroundColor: colors.primary, borderRadius: colors.radius }]}
+          style={[styles.cta, styles.ctaOutline, { borderRadius: colors.radius, borderColor: colors.input }]}
           onPress={onConnectBank}
           accessibilityRole="button"
           accessibilityLabel="Connect your bank"
         >
-          <Text style={[styles.ctaText, { color: colors.primaryForeground }]}>Connect your bank</Text>
+          <Text style={[styles.ctaText, { color: colors.foreground }]}>Connect your bank (Plus)</Text>
         </TouchableOpacity>
       ) : null}
     </View>
@@ -152,6 +177,7 @@ const styles = StyleSheet.create({
   more: { fontSize: 12, marginTop: 4 },
   track: { height: 8, borderRadius: 4, marginTop: 10, overflow: "hidden" },
   fill: { height: 8, borderRadius: 4 },
-  cta: { marginTop: 14, paddingVertical: 13, alignItems: "center" },
+  cta: { marginTop: 12, paddingVertical: 13, alignItems: "center" },
+  ctaOutline: { borderWidth: 1, backgroundColor: "transparent" },
   ctaText: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
 });
