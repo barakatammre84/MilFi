@@ -487,6 +487,14 @@ export const DecideVerificationReviewResponse = zod.object({
 });
 
 /**
+ * @summary Bills one vote or signature from law, from Our Civics' public data (cached 1 hour)
+ */
+export const GetCouldBecomeLawResponse = zod.object({
+  congress_ends: zod.string().optional(),
+  bills: zod.array(zod.record(zod.string(), zod.unknown())),
+});
+
+/**
  * Calculate debt-to-income ratio and VA residual income with military-specific adjustments
  * @summary Calculate DTI and residual income
  */

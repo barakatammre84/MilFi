@@ -11,6 +11,8 @@ tags:
     description: Health operations
   - name: verify
     description: Military status verification
+  - name: civics
+    description: Public facts from Our Civics (bills, costs, votes)
   - name: pay
     description: Military pay calculator
   - name: bah
@@ -457,6 +459,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /civics/could-become-law:
+    get:
+      operationId: getCouldBecomeLaw
+      tags: [civics]
+      summary: Bills one vote or signature from law, from Our Civics' public data (cached 1 hour)
+      responses:
+        "200":
+          description: Bills
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouldBecomeLawFeed"
+        "502":
+          description: Our Civics could not be reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /dti/calculate:
     post:
       operationId: calculateDti
@@ -609,6 +630,17 @@ components:
         note:
           type: string
           maxLength: 300
+    CouldBecomeLawFeed:
+      type: object
+      required: [bills]
+      properties:
+        congress_ends:
+          type: string
+        bills:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
     VeteranCheckRequest:
       type: object
       required: [firstName, lastName, birthDate, ssn]

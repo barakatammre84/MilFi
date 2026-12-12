@@ -10,6 +10,8 @@ export * from "./allotmentInput";
 export * from "./allotmentInputType";
 export * from "./bahLookupRequest";
 export * from "./bahLookupResponse";
+export * from "./couldBecomeLawFeed";
+export * from "./couldBecomeLawFeedBillsItem";
 export * from "./dashboardSummary";
 export * from "./dtiCalculateRequest";
 export * from "./dtiCalculateRequestRegion";

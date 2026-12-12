@@ -85,6 +85,17 @@ export default function MoreScreen() {
       </View>
 
       <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>YOUR MONEY, YOUR VOTE</Text>
+        <MenuItem
+          icon="flag"
+          label="Your Money, Your Vote"
+          description="Your payday tax receipt and bills that could become law"
+          onPress={() => router.push("/your-money-your-vote")}
+          accentColor="#BF0A30"
+        />
+      </View>
+
+      <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>MILITARY</Text>
         <MenuItem
           icon="star"

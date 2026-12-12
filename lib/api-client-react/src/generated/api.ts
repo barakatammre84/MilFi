@@ -19,6 +19,7 @@ import type {
 import type {
   BahLookupRequest,
   BahLookupResponse,
+  CouldBecomeLawFeed,
   DashboardSummary,
   DtiCalculateRequest,
   DtiCalculateResponse,
@@ -1532,6 +1533,81 @@ export const useDecideVerificationReview = <
 > => {
   return useMutation(getDecideVerificationReviewMutationOptions(options));
 };
+
+/**
+ * @summary Bills one vote or signature from law, from Our Civics' public data (cached 1 hour)
+ */
+export const getGetCouldBecomeLawUrl = () => {
+  return `/api/civics/could-become-law`;
+};
+
+export const getCouldBecomeLaw = async (
+  options?: RequestInit,
+): Promise<CouldBecomeLawFeed> => {
+  return customFetch<CouldBecomeLawFeed>(getGetCouldBecomeLawUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCouldBecomeLawQueryKey = () => {
+  return [`/api/civics/could-become-law`] as const;
+};
+
+export const getGetCouldBecomeLawQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCouldBecomeLaw>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCouldBecomeLaw>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCouldBecomeLawQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCouldBecomeLaw>>
+  > = ({ signal }) => getCouldBecomeLaw({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCouldBecomeLaw>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCouldBecomeLawQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCouldBecomeLaw>>
+>;
+export type GetCouldBecomeLawQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Bills one vote or signature from law, from Our Civics' public data (cached 1 hour)
+ */
+
+export function useGetCouldBecomeLaw<
+  TData = Awaited<ReturnType<typeof getCouldBecomeLaw>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCouldBecomeLaw>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCouldBecomeLawQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * Calculate debt-to-income ratio and VA residual income with military-specific adjustments

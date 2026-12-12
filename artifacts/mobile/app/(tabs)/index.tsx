@@ -21,7 +21,7 @@ import type { MoneySetup } from "@workspace/shared";
 import { SectionHeader } from "@/components/SectionHeader";
 import { BUDGET_CATEGORIES, getBasePay, getBAS, getBAH } from "@/constants/militaryData";
 import { isMilitaryRole } from "@workspace/shared";
-import { MilitaryEntryCard } from "@/components/MilitaryEntryCard";
+import { EntryCard, MilitaryEntryCard } from "@/components/MilitaryEntryCard";
 import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -297,6 +297,13 @@ export default function DashboardScreen() {
         setup={moneySetup}
         onEditNumbers={() => router.push("/money-setup")}
         onConnectBank={() => router.push("/connected-accounts")}
+      />
+
+      <EntryCard
+        onPress={() => router.push("/your-money-your-vote")}
+        icon="flag"
+        title="Your Money, Your Vote"
+        body="Where this paycheck's taxes go, and bills that could hit your wallet"
       />
 
       {profile?.role !== "civilian" && (

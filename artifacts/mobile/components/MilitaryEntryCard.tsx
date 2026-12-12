@@ -4,24 +4,28 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { BLUE, FONT, GOLD, GlassCard, RED } from "@/components/Glass";
 
-/** Small home-screen door into the free Military section. */
-export function MilitaryEntryCard({ onPress }: { onPress: () => void }) {
+/** Small home-screen door into a section of the app. */
+export function EntryCard({ onPress, icon, title, body }: { onPress: () => void; icon: keyof typeof Feather.glyphMap; title: string; body: string }) {
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel="Open the Military section">
+    <TouchableOpacity onPress={onPress} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`Open ${title}`}>
       <GlassCard style={styles.card}>
         <View style={styles.row}>
           <View style={styles.icon}>
-            <Feather name="star" size={18} color={RED} />
+            <Feather name={icon} size={18} color={RED} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.title}>Military section</Text>
-            <Text style={styles.body}>Free tools for service members, spouses, kids and veterans</Text>
+            <Text style={styles.title}>{title}</Text>
+            <Text style={styles.body}>{body}</Text>
           </View>
           <Feather name="chevron-right" size={18} color={BLUE} />
         </View>
       </GlassCard>
     </TouchableOpacity>
   );
+}
+
+export function MilitaryEntryCard({ onPress }: { onPress: () => void }) {
+  return <EntryCard onPress={onPress} icon="star" title="Military section" body="Free tools for service members, spouses, kids and veterans" />;
 }
 
 const styles = StyleSheet.create({

@@ -71,6 +71,13 @@ export interface VerificationDecisionRequest {
   note?: string;
 }
 
+export type CouldBecomeLawFeedBillsItem = { [key: string]: unknown };
+
+export interface CouldBecomeLawFeed {
+  congress_ends?: string;
+  bills: CouldBecomeLawFeedBillsItem[];
+}
+
 export interface VeteranCheckRequest {
   /**
    * @minLength 1
