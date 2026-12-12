@@ -61,7 +61,7 @@ export default function SubscriptionsScreen() {
           style={[styles.addBtn, { backgroundColor: colors.gold, borderRadius: colors.radius }]}
           onPress={() => setShowAdd(true)}
         >
-          <Feather name="plus" size={20} color={colors.background} />
+          <Feather name="plus" size={20} color={colors.onAccent} />
         </TouchableOpacity>
       </View>
 
@@ -137,14 +137,14 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontSize: 9,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     letterSpacing: 2.5,
     textTransform: "uppercase",
     marginBottom: 2,
   },
   title: {
     fontSize: 22,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: 0.5,
   },
   addBtn: {
@@ -163,11 +163,11 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     fontSize: 12,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   summaryValue: {
     fontSize: 22,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
   },
   list: {
     padding: 20,
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 14,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     textAlign: "center",
     lineHeight: 22,
   },

@@ -3,6 +3,7 @@ import * as Haptics from "expo-haptics";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
+import { glassSurface } from "@/components/Glass";
 import { useColors } from "@/hooks/useColors";
 
 interface SubscriptionCardProps {
@@ -39,7 +40,7 @@ export function SubscriptionCard({
       style={[
         styles.card,
         {
-          backgroundColor: colors.card,
+          ...glassSurface, backgroundColor: colors.card,
           borderRadius: colors.radius,
           opacity: isActive ? 1 : 0.6,
         },
@@ -101,11 +102,11 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   cycle: {
     fontSize: 13,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
   },
   actions: {
     flexDirection: "row",

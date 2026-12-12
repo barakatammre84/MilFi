@@ -5,6 +5,132 @@
  * MilFi Military Finance API
  * OpenAPI spec version: 0.1.0
  */
+export type VerificationFileMime =
+  (typeof VerificationFileMime)[keyof typeof VerificationFileMime];
+
+export const VerificationFileMime = {
+  "image/jpeg": "image/jpeg",
+  "image/png": "image/png",
+  "application/pdf": "application/pdf",
+} as const;
+
+export interface VerificationFile {
+  mime: VerificationFileMime;
+  /**
+   * @minLength 1
+   * @maxLength 7000000
+   */
+  base64: string;
+}
+
+export type VerificationDocumentsRequestKind =
+  (typeof VerificationDocumentsRequestKind)[keyof typeof VerificationDocumentsRequestKind];
+
+export const VerificationDocumentsRequestKind = {
+  orders_or_les: "orders_or_les",
+  dd214: "dd214",
+} as const;
+
+export interface VerificationDocumentsRequest {
+  kind: VerificationDocumentsRequestKind;
+  document: VerificationFile;
+  photoId: VerificationFile;
+}
+
+export type VerificationReviewItemStatus =
+  (typeof VerificationReviewItemStatus)[keyof typeof VerificationReviewItemStatus];
+
+export const VerificationReviewItemStatus = {
+  pending: "pending",
+  approved: "approved",
+  denied: "denied",
+  expired: "expired",
+} as const;
+
+export interface VerificationReviewItem {
+  id: number;
+  kind: string;
+  status: VerificationReviewItemStatus;
+  userRole?: string | null;
+  createdAt: string;
+  document?: VerificationFile | null;
+  photoId?: VerificationFile | null;
+}
+
+export type VerificationDecisionRequestDecision =
+  (typeof VerificationDecisionRequestDecision)[keyof typeof VerificationDecisionRequestDecision];
+
+export const VerificationDecisionRequestDecision = {
+  approve: "approve",
+  deny: "deny",
+} as const;
+
+export interface VerificationDecisionRequest {
+  decision: VerificationDecisionRequestDecision;
+  /** @maxLength 300 */
+  note?: string;
+}
+
+export type CouldBecomeLawFeedBillsItem = { [key: string]: unknown };
+
+export interface CouldBecomeLawFeed {
+  congress_ends?: string;
+  bills: CouldBecomeLawFeedBillsItem[];
+}
+
+export interface VeteranCheckRequest {
+  /**
+   * @minLength 1
+   * @maxLength 60
+   */
+  firstName: string;
+  /** @maxLength 60 */
+  middleName?: string;
+  /**
+   * @minLength 1
+   * @maxLength 60
+   */
+  lastName: string;
+  /**
+   * YYYY-MM-DD
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  birthDate: string;
+  /**
+   * 9 digits, dashes allowed. Never stored.
+   * @pattern ^\d{3}-?\d{2}-?\d{4}$
+   */
+  ssn: string;
+}
+
+export type VerificationStatusStatus =
+  (typeof VerificationStatusStatus)[keyof typeof VerificationStatusStatus];
+
+export const VerificationStatusStatus = {
+  verified: "verified",
+  pending: "pending",
+  not_confirmed: "not_confirmed",
+  unverified: "unverified",
+  unavailable: "unavailable",
+} as const;
+
+export type VerificationStatusVia =
+  | (typeof VerificationStatusVia)[keyof typeof VerificationStatusVia]
+  | null;
+
+export const VerificationStatusVia = {
+  va_check: "va_check",
+  document: "document",
+  invite: "invite",
+} as const;
+
+export interface VerificationStatus {
+  status: VerificationStatusStatus;
+  via?: VerificationStatusVia;
+  verifiedAt?: string | null;
+  attemptsLeftToday?: number;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -124,6 +250,8 @@ export const UpsertUserProfileRequestUserRole = {
   dual_military: "dual_military",
   veteran: "veteran",
   family: "family",
+  military_child: "military_child",
+  civilian: "civilian",
 } as const;
 
 export interface UpsertUserProfileRequest {

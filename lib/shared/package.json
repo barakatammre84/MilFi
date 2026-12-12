@@ -5,7 +5,10 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./userRoles": "./src/userRoles.ts"
+    "./userRoles": "./src/userRoles.ts",
+    "./safeToSpend": "./src/safeToSpend.ts",
+    "./sampleMoney": "./src/sampleMoney.ts",
+    "./giBillTransfer": "./src/giBillTransfer.ts"
   },
   "scripts": {
     "test": "vitest run",

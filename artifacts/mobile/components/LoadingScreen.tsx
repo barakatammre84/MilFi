@@ -63,9 +63,9 @@ export function EmptyState({
           activeOpacity={0.85}
         >
           {actionIcon ? (
-            <Feather name={actionIcon} size={15} color={colors.background} />
+            <Feather name={actionIcon} size={15} color={colors.onAccent} />
           ) : null}
-          <Text style={[styles.emptyActionText, { color: colors.background }]}>
+          <Text style={[styles.emptyActionText, { color: colors.onAccent }]}>
             {actionLabel}
           </Text>
         </TouchableOpacity>
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   },
   message: {
     fontSize: 14,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     textAlign: "center",
   },
   emptyContainer: {
@@ -142,12 +142,12 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 17,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     textAlign: "center",
   },
   emptyDescription: {
     fontSize: 13,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     textAlign: "center",
     lineHeight: 20,
     maxWidth: 280,
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   },
   retryText: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     textAlign: "center",
   },
   emptyAction: {
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   },
   emptyActionText: {
     fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 0.4,
   },
 });

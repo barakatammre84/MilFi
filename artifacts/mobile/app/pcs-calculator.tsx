@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ProFeatureGate } from "@/components/ProFeatureGate";
@@ -245,7 +246,7 @@ function PCSCalculatorContent() {
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>MOVE DETAILS</Text>
 
-        <View style={[styles.inputCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+        <View style={[styles.inputCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
           <PickerSelect
             label="From Base"
             items={installationItems}
@@ -266,7 +267,7 @@ function PCSCalculatorContent() {
             <View style={[styles.distanceBadge, { backgroundColor: colors.primary + "10", borderColor: colors.primary + "20", borderRadius: colors.radius }]}>
               <Feather name="map-pin" size={14} color={colors.primary} />
               <Text style={[styles.distanceText, { color: colors.foreground }]}>
-                DTOD Distance: <Text style={{ fontFamily: "Inter_700Bold" }}>{dtodDistance.toLocaleString()} miles</Text>
+                DTOD Distance: <Text style={{ fontFamily: "PlusJakartaSans_700Bold" }}>{dtodDistance.toLocaleString()} miles</Text>
               </Text>
             </View>
           )}
@@ -311,7 +312,7 @@ function PCSCalculatorContent() {
           >
             <Text style={[styles.inputLabel, { color: colors.foreground, flex: 1 }]}>With Dependents</Text>
             <View style={[styles.toggle, { backgroundColor: withDependents ? colors.primary : colors.secondary }]}>
-              <View style={[styles.toggleDot, { backgroundColor: colors.card, transform: [{ translateX: withDependents ? 14 : 0 }] }]} />
+              <View style={[styles.toggleDot, { ...glassSurface, backgroundColor: colors.card, transform: [{ translateX: withDependents ? 14 : 0 }] }]} />
             </View>
           </TouchableOpacity>
 
@@ -410,7 +411,7 @@ function ResultCard({ icon, label, amount, description, colors }: {
   colors: ReturnType<typeof useColors>;
 }) {
   return (
-    <View style={[styles.resultCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+    <View style={[styles.resultCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
       <View style={styles.resultCardHeader}>
         <View style={[styles.resultIcon, { backgroundColor: colors.primary + "14" }]}>
           <Feather name={icon} size={16} color={colors.primary} />
@@ -438,39 +439,39 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingBottom: 14, borderBottomWidth: 1, gap: 12 },
   backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   headerCenter: { flex: 1 },
-  eyebrow: { fontSize: 9, fontFamily: "Inter_500Medium", letterSpacing: 2.5, textTransform: "uppercase", marginBottom: 2 },
-  title: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+  eyebrow: { fontSize: 9, fontFamily: "PlusJakartaSans_500Medium", letterSpacing: 2.5, textTransform: "uppercase", marginBottom: 2 },
+  title: { fontSize: 22, fontFamily: "PlusJakartaSans_700Bold", letterSpacing: 0.5 },
   spacer: { width: 40 },
   infoCard: { flexDirection: "row", marginHorizontal: 16, marginTop: 16, padding: 14, gap: 12, alignItems: "flex-start", borderWidth: 1 },
-  infoText: { flex: 1, fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 20 },
+  infoText: { flex: 1, fontSize: 13, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 20 },
   section: { paddingHorizontal: 16, paddingTop: 20, gap: 12 },
-  sectionTitle: { fontSize: 9, fontFamily: "Inter_600SemiBold", letterSpacing: 3 },
+  sectionTitle: { fontSize: 9, fontFamily: "PlusJakartaSans_600SemiBold", letterSpacing: 3 },
   inputCard: { padding: 16, borderWidth: 1, gap: 12 },
-  inputLabel: { fontSize: 14, fontFamily: "Inter_500Medium" },
+  inputLabel: { fontSize: 14, fontFamily: "PlusJakartaSans_500Medium" },
   divider: { height: 1 },
   textInputWrapper: { flexDirection: "row", alignItems: "center", borderWidth: 1, paddingHorizontal: 12 },
-  textInput: { flex: 1, fontSize: 14, fontFamily: "Inter_500Medium", paddingVertical: 10 },
+  textInput: { flex: 1, fontSize: 14, fontFamily: "PlusJakartaSans_500Medium", paddingVertical: 10 },
   distanceBadge: { flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderWidth: 1 },
-  distanceText: { fontSize: 13, fontFamily: "Inter_400Regular" },
+  distanceText: { fontSize: 13, fontFamily: "PlusJakartaSans_400Regular" },
   warningBox: { flexDirection: "row", gap: 8, padding: 10, alignItems: "flex-start" },
-  warningText: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  warningText: { flex: 1, fontSize: 12, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 18 },
   toggleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   toggle: { width: 36, height: 22, borderRadius: 11, padding: 2, justifyContent: "center" },
   toggleDot: { width: 18, height: 18, borderRadius: 9 },
   rowInputs: { flexDirection: "row", gap: 12 },
   travelInfo: { padding: 8 },
-  travelInfoText: { fontSize: 11, fontFamily: "Inter_400Regular", textAlign: "center" },
+  travelInfoText: { fontSize: 11, fontFamily: "PlusJakartaSans_400Regular", textAlign: "center" },
   calculateBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 14 },
-  calculateBtnText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  calculateBtnText: { fontSize: 15, fontFamily: "PlusJakartaSans_600SemiBold" },
   totalCard: { flexDirection: "row", padding: 16, gap: 14, alignItems: "center", borderWidth: 1 },
   totalIcon: { width: 48, height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  totalLabel: { fontSize: 9, fontFamily: "Inter_600SemiBold", letterSpacing: 2, textTransform: "uppercase" },
-  totalAmount: { fontSize: 28, fontFamily: "Inter_700Bold" },
+  totalLabel: { fontSize: 9, fontFamily: "PlusJakartaSans_600SemiBold", letterSpacing: 2, textTransform: "uppercase" },
+  totalAmount: { fontSize: 28, fontFamily: "PlusJakartaSans_700Bold" },
   resultGrid: { gap: 8 },
   resultCard: { padding: 14, borderWidth: 1, gap: 8 },
   resultCardHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
   resultIcon: { width: 34, height: 34, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  resultLabel: { fontSize: 9, fontFamily: "Inter_600SemiBold", letterSpacing: 1.5, textTransform: "uppercase" },
-  resultAmount: { fontSize: 20, fontFamily: "Inter_700Bold" },
-  resultDesc: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  resultLabel: { fontSize: 9, fontFamily: "PlusJakartaSans_600SemiBold", letterSpacing: 1.5, textTransform: "uppercase" },
+  resultAmount: { fontSize: 20, fontFamily: "PlusJakartaSans_700Bold" },
+  resultDesc: { fontSize: 12, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 18 },
 });

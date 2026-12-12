@@ -16,6 +16,10 @@ export const userProfilesTable = pgTable("user_profiles", {
   userRole: text("user_role").notNull().default("service_member"),
   householdId: integer("household_id"),
   sharePromptDismissed: text("share_prompt_dismissed"),
+  /** When military status was confirmed. null = self-declared only. */
+  militaryVerifiedAt: timestamp("military_verified_at", { withTimezone: true }),
+  /** How it was confirmed: "va_check" | "document" | "invite". */
+  militaryVerifiedVia: text("military_verified_via"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

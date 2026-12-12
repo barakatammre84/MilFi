@@ -9,7 +9,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { getListVerificationReviewsQueryKey, useListVerificationReviews } from "@workspace/api-client-react";
 
 import { useBudget } from "@/context/BudgetContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -29,7 +32,7 @@ function MenuItem({ icon, label, description, onPress, badge, accentColor }: Men
   const iconColor = accentColor || colors.primary;
   return (
     <TouchableOpacity
-      style={[styles.menuItem, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
+      style={[styles.menuItem, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
       onPress={onPress}
       activeOpacity={0.7}
       accessibilityLabel={`${label}, ${description}`}
@@ -45,7 +48,7 @@ function MenuItem({ icon, label, description, onPress, badge, accentColor }: Men
       </View>
       {badge !== undefined && badge > 0 ? (
         <View style={[styles.badge, { backgroundColor: colors.gold }]}>
-          <Text style={[styles.badgeText, { color: colors.background }]}>{badge}</Text>
+          <Text style={[styles.badgeText, { color: colors.onAccent }]}>{badge}</Text>
         </View>
       ) : null}
       <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
@@ -61,6 +64,10 @@ export default function MoreScreen() {
   const { resolvedScheme } = useTheme();
 
   const activeSubs = subscriptions.filter((s) => s.isActive).length;
+  // Only the owner gets a list back; everyone else gets "not allowed" and sees nothing.
+  const reviews = useListVerificationReviews({
+    query: { queryKey: getListVerificationReviewsQueryKey(), retry: false, staleTime: 60_000 },
+  });
   const webTopPad = Platform.OS === "web" ? 67 : 0;
 
   return (
@@ -75,6 +82,37 @@ export default function MoreScreen() {
       <View style={[styles.header, { borderBottomColor: colors.border, paddingTop: Platform.OS === "web" ? 16 : insets.top + 16 }]}>
         <Text style={[styles.eyebrow, { color: colors.mutedForeground }]}>MILITARY RESOURCES</Text>
         <Text style={[styles.title, { color: colors.foreground }]}>Tools</Text>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>YOUR MONEY, YOUR VOTE</Text>
+        <MenuItem
+          icon="flag"
+          label="Your Money, Your Vote"
+          description="Your payday tax receipt and bills that could become law"
+          onPress={() => router.push("/your-money-your-vote")}
+          accentColor="#BF0A30"
+        />
+      </View>
+
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>MILITARY</Text>
+        <MenuItem
+          icon="star"
+          label="Military section"
+          description="Free tools for service members, spouses, kids and veterans"
+          onPress={() => router.push("/military")}
+          accentColor="#BF0A30"
+        />
+        {reviews.data ? (
+          <MenuItem
+            icon="inbox"
+            label="Review uploads (owner)"
+            description="Approve or deny military status uploads"
+            onPress={() => router.push("/verify-review")}
+            badge={reviews.data.length}
+          />
+        ) : null}
       </View>
 
       <View style={styles.section}>
@@ -179,14 +217,14 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontSize: 9,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     letterSpacing: 2.5,
     textTransform: "uppercase",
     marginBottom: 4,
   },
   title: {
     fontSize: 22,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: 0.5,
   },
   section: {
@@ -196,7 +234,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 9,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 3,
     marginBottom: 4,
   },
@@ -220,11 +258,11 @@ const styles = StyleSheet.create({
   },
   menuLabel: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   menuDesc: {
     fontSize: 11,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
   },
   badge: {
     minWidth: 20,
@@ -236,6 +274,6 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 10,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
   },
 });

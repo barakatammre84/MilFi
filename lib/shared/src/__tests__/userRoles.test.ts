@@ -9,6 +9,7 @@ import {
   profileSectionCopy,
   stepsForRole,
   summaryCopy,
+  militarySectionForRole,
 } from "../userRoles.js";
 
 const ROLE_VALUES = ROLE_OPTIONS.map((r) => r.value) as readonly UserRole[];
@@ -18,15 +19,21 @@ const MILITARY_ROLES: readonly UserRole[] = [
   "spouse",
   "veteran",
 ];
-const FAMILY_ROLES: readonly UserRole[] = ["family"];
+const FAMILY_ROLES: readonly UserRole[] = [
+  "family",
+  "military_child",
+  "civilian",
+];
 
 describe("ROLE_OPTIONS", () => {
-  it("exposes the four expected roles in a stable order", () => {
+  it("exposes the expected roles in a stable order", () => {
     expect(ROLE_VALUES).toEqual([
       "service_member",
       "spouse",
       "veteran",
       "family",
+      "military_child",
+      "civilian",
     ]);
   });
 
@@ -253,5 +260,25 @@ describe("profileSectionCopy", () => {
     expect(copy.rankLabel.length).toBeGreaterThan(0);
     expect(copy.yearsLabel.length).toBeGreaterThan(0);
     expect(copy.locationLabel.length).toBeGreaterThan(0);
+  });
+});
+
+describe("militarySectionForRole", () => {
+  it.each([
+    ["service_member", "service"],
+    ["dual_military", "service"],
+    ["spouse", "spouse"],
+    ["solo_spouse", "spouse"],
+    ["military_child", "kid"],
+    ["veteran", "veteran"],
+    ["family", "family"],
+    ["civilian", null],
+  ] as const)("maps %s to %s", (role, section) => {
+    expect(militarySectionForRole(role)).toBe(section);
+  });
+
+  it("returns null when no role is picked", () => {
+    expect(militarySectionForRole(null)).toBeNull();
+    expect(militarySectionForRole(undefined)).toBeNull();
   });
 });

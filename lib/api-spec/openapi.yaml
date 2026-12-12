@@ -9,6 +9,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: verify
+    description: Military status verification
+  - name: civics
+    description: Public facts from Our Civics (bills, costs, votes)
   - name: pay
     description: Military pay calculator
   - name: bah
@@ -326,6 +330,154 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /verify/status:
+    get:
+      operationId: getVerificationStatus
+      tags: [verify]
+      summary: Get the signed-in person's military verification status
+      responses:
+        "200":
+          description: Verification status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationStatus"
+
+  /verify/veteran:
+    post:
+      operationId: verifyVeteran
+      tags: [verify]
+      summary: Confirm Veteran status with the VA's free Veteran Confirmation API
+      description: The Social Security number is sent straight to the VA and is never stored or logged. Only the result and date are saved.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VeteranCheckRequest"
+      responses:
+        "200":
+          description: Check result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationStatus"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many attempts today
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /verify/documents:
+    post:
+      operationId: submitVerificationDocuments
+      tags: [verify]
+      summary: Upload orders, an LES or a DD-214 plus a photo ID for a person to review
+      description: Files are deleted as soon as they are reviewed, or after 30 days. Never send a photo of a military ID card.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerificationDocumentsRequest"
+      responses:
+        "200":
+          description: Submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationStatus"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /verify/review:
+    get:
+      operationId: listVerificationReviews
+      tags: [verify]
+      summary: Admin only. Uploads waiting for review, with their files.
+      responses:
+        "200":
+          description: Pending uploads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VerificationReviewItem"
+        "403":
+          description: Not an admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /verify/review/{id}:
+    post:
+      operationId: decideVerificationReview
+      tags: [verify]
+      summary: Admin only. Approve or deny an upload; its files are deleted either way.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerificationDecisionRequest"
+      responses:
+        "200":
+          description: Decided
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationReviewItem"
+        "403":
+          description: Not an admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found or already decided
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /civics/could-become-law:
+    get:
+      operationId: getCouldBecomeLaw
+      tags: [civics]
+      summary: Bills one vote or signature from law, from Our Civics' public data (cached 1 hour)
+      responses:
+        "200":
+          description: Bills
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouldBecomeLawFeed"
+        "502":
+          description: Our Civics could not be reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /dti/calculate:
     post:
       operationId: calculateDti
@@ -421,6 +573,114 @@ paths:
 
 components:
   schemas:
+    VerificationFile:
+      type: object
+      required: [mime, base64]
+      properties:
+        mime:
+          type: string
+          enum: [image/jpeg, image/png, application/pdf]
+        base64:
+          type: string
+          minLength: 1
+          maxLength: 7000000
+    VerificationDocumentsRequest:
+      type: object
+      required: [kind, document, photoId]
+      properties:
+        kind:
+          type: string
+          enum: [orders_or_les, dd214]
+        document:
+          $ref: "#/components/schemas/VerificationFile"
+        photoId:
+          $ref: "#/components/schemas/VerificationFile"
+    VerificationReviewItem:
+      type: object
+      required: [id, kind, status, createdAt]
+      properties:
+        id:
+          type: integer
+        kind:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, denied, expired]
+        userRole:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        document:
+          allOf:
+            - $ref: "#/components/schemas/VerificationFile"
+          nullable: true
+        photoId:
+          allOf:
+            - $ref: "#/components/schemas/VerificationFile"
+          nullable: true
+    VerificationDecisionRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [approve, deny]
+        note:
+          type: string
+          maxLength: 300
+    CouldBecomeLawFeed:
+      type: object
+      required: [bills]
+      properties:
+        congress_ends:
+          type: string
+        bills:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    VeteranCheckRequest:
+      type: object
+      required: [firstName, lastName, birthDate, ssn]
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 60
+        middleName:
+          type: string
+          maxLength: 60
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 60
+        birthDate:
+          type: string
+          description: YYYY-MM-DD
+          pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+        ssn:
+          type: string
+          description: 9 digits, dashes allowed. Never stored.
+          pattern: "^\\d{3}-?\\d{2}-?\\d{4}$"
+    VerificationStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [verified, pending, not_confirmed, unverified, unavailable]
+        via:
+          type: string
+          nullable: true
+          enum: [va_check, document, invite, null]
+        verifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        attemptsLeftToday:
+          type: integer
     HealthStatus:
       type: object
       properties:
@@ -634,7 +894,7 @@ components:
           type: string
         userRole:
           type: string
-          enum: [service_member, spouse, solo_spouse, dual_military, veteran, family]
+          enum: [service_member, spouse, solo_spouse, dual_military, veteran, family, military_child, civilian]
 
     SavedCalculation:
       type: object

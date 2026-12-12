@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PickerSelect } from "@/components/PickerSelect";
@@ -45,7 +46,7 @@ function ProBadge({ colors }: { colors: ReturnType<typeof useColors> }) {
       <Text
         style={{
           fontSize: 11,
-          fontFamily: "Inter_600SemiBold",
+          fontFamily: "PlusJakartaSans_600SemiBold",
           color: colors.gold,
         }}
       >
@@ -176,7 +177,7 @@ export default function ProfileScreen() {
         >
           <View style={[styles.rankBadge, { backgroundColor: colors.gold }]}>
             <Text
-              style={[styles.rankBadgeText, { color: colors.background }]}
+              style={[styles.rankBadgeText, { color: colors.onAccent }]}
             >
               {summaryRank}
             </Text>
@@ -256,7 +257,7 @@ export default function ProfileScreen() {
                 ]}
               >
                 {selected && (
-                  <Feather name="check" size={12} color={colors.background} />
+                  <Feather name="check" size={12} color={colors.onAccent} />
                 )}
               </View>
             </TouchableOpacity>
@@ -282,7 +283,7 @@ export default function ProfileScreen() {
             style={[
               styles.card,
               {
-                backgroundColor: colors.card,
+                ...glassSurface, backgroundColor: colors.card,
                 borderColor: colors.border,
                 borderRadius: colors.radius,
               },
@@ -341,7 +342,7 @@ export default function ProfileScreen() {
           style={[
             styles.familyCard,
             {
-              backgroundColor: colors.card,
+              ...glassSurface, backgroundColor: colors.card,
               borderColor: colors.border,
               borderRadius: colors.radius,
             },
@@ -372,7 +373,7 @@ export default function ProfileScreen() {
         ]}
         onPress={handleSave}
       >
-        <Text style={[styles.saveBtnText, { color: colors.background }]}>
+        <Text style={[styles.saveBtnText, { color: colors.onAccent }]}>
           Save Profile
         </Text>
       </TouchableOpacity>
@@ -403,14 +404,14 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontSize: 9,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     letterSpacing: 2.5,
     textTransform: "uppercase",
     marginBottom: 2,
   },
   title: {
     fontSize: 22,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: 0.5,
   },
   spacer: {
@@ -434,7 +435,7 @@ const styles = StyleSheet.create({
   },
   rankBadgeText: {
     fontSize: 11,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: 0.5,
   },
   currentInfo: {
@@ -443,11 +444,11 @@ const styles = StyleSheet.create({
   },
   currentName: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   currentLocation: {
     fontSize: 11,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
   },
   sectionHeader: {
     paddingHorizontal: 16,
@@ -457,12 +458,12 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 2,
   },
   sectionHint: {
     fontSize: 12,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     lineHeight: 16,
   },
   roleList: {
@@ -486,11 +487,11 @@ const styles = StyleSheet.create({
   roleText: { flex: 1, gap: 2 },
   roleLabel: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   roleSub: {
     fontSize: 12,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     lineHeight: 16,
   },
   radio: {
@@ -523,11 +524,11 @@ const styles = StyleSheet.create({
   },
   familyTitle: {
     fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   familyBody: {
     fontSize: 13,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     lineHeight: 19,
   },
   depToggle: {
@@ -538,7 +539,7 @@ const styles = StyleSheet.create({
   },
   depLabel: {
     fontSize: 14,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   toggle: {
     width: 44,
@@ -559,7 +560,7 @@ const styles = StyleSheet.create({
   },
   saveBtnText: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 1,
     textTransform: "uppercase",
   },

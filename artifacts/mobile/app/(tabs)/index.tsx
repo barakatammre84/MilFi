@@ -1,5 +1,5 @@
 import { Feather } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useCallback, useEffect, useState } from "react";
 import {
@@ -10,13 +10,18 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CustomizeDashboardModal, type DashboardCardConfig } from "@/components/CustomizeDashboardModal";
 import { LoadingScreen, ErrorState } from "@/components/LoadingScreen";
+import { SafeToSpendCard } from "@/components/SafeToSpendCard";
+import { loadMoneySetup } from "@/lib/moneySetupStore";
+import type { MoneySetup } from "@workspace/shared";
 import { SectionHeader } from "@/components/SectionHeader";
 import { BUDGET_CATEGORIES, getBasePay, getBAS, getBAH } from "@/constants/militaryData";
 import { isMilitaryRole } from "@workspace/shared";
+import { EntryCard, MilitaryEntryCard } from "@/components/MilitaryEntryCard";
 import { useBudget } from "@/context/BudgetContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -135,6 +140,15 @@ export default function DashboardScreen() {
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
   const [cardPrefs, setCardPrefs] = useState<Record<string, boolean>>(DEFAULT_CARD_PREFS);
   const [showCustomize, setShowCustomize] = useState(false);
+  const [moneySetup, setMoneySetup] = useState<MoneySetup | null>(null);
+
+  // Re-read the person's numbers whenever the dashboard comes back into view
+  // (e.g. after saving them on the setup screen).
+  useFocusEffect(
+    useCallback(() => {
+      loadMoneySetup().then(setMoneySetup);
+    }, []),
+  );
 
   useEffect(() => {
     (async () => {
@@ -248,17 +262,18 @@ export default function DashboardScreen() {
   }
 
   return (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
     <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
+      style={[styles.container, { backgroundColor: "transparent" }]}
       contentContainerStyle={{
-        paddingBottom: Platform.OS === "web" ? 34 : insets.bottom + 100,
+        paddingBottom: Platform.OS === "web" ? 120 : insets.bottom + 110,
         paddingTop: webTopPad,
       }}
       showsVerticalScrollIndicator={false}
     >
-      <View style={[styles.topBar, { borderBottomColor: colors.border, paddingTop: Platform.OS === "web" ? 16 : insets.top + 8 }]}>
+      <View style={[styles.topBar, { borderBottomColor: "transparent", paddingTop: Platform.OS === "web" ? 16 : insets.top + 8 }]}>
         <TouchableOpacity
-          style={[styles.settingsBtn, { backgroundColor: colors.surfaceUp }]}
+          style={[styles.settingsBtn, { backgroundColor: "rgba(255,255,255,0.7)" }]}
           onPress={() => router.push("/settings")}
           accessibilityLabel="Settings"
           accessibilityRole="button"
@@ -274,9 +289,26 @@ export default function DashboardScreen() {
           accessibilityRole="button"
           accessibilityHint="Opens your profile"
         >
-          <Feather name="user" size={16} color={colors.background} />
+          <Feather name="user" size={16} color={colors.onAccent} />
         </TouchableOpacity>
       </View>
+
+      <SafeToSpendCard
+        setup={moneySetup}
+        onEditNumbers={() => router.push("/money-setup")}
+        onConnectBank={() => router.push("/connected-accounts")}
+      />
+
+      <EntryCard
+        onPress={() => router.push("/your-money-your-vote")}
+        icon="flag"
+        title="Your Money, Your Vote"
+        body="Where this paycheck's taxes go, and bills that could hit your wallet"
+      />
+
+      {profile?.role !== "civilian" && (
+        <MilitaryEntryCard onPress={() => router.push("/military")} />
+      )}
 
       {cardPrefs.accounts && (
         <View style={styles.accountsSection}>
@@ -284,7 +316,7 @@ export default function DashboardScreen() {
             <Text style={[styles.accountsTitle, { color: colors.foreground }]}>ACCOUNTS</Text>
           </View>
 
-          <View style={[styles.accountsCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+          <View style={[styles.accountsCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
             <AccountRow
               icon="dollar-sign"
               iconBg={colors.gold + "18"}
@@ -360,7 +392,7 @@ export default function DashboardScreen() {
               <Text style={[styles.payStripLabel, { color: colors.mutedForeground }]}>GROSS INCOME</Text>
               <Text style={[styles.payStripAmount, { color: colors.gold }]}>${totalIncome.toLocaleString()}</Text>
             </View>
-            <View style={[styles.payStripCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+            <View style={[styles.payStripCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
               <Text style={[styles.payStripLabel, { color: colors.mutedForeground }]}>SPENDING</Text>
               <Text style={[styles.payStripAmount, { color: colors.destructive }]}>${totalSpending.toFixed(0)}</Text>
             </View>
@@ -434,7 +466,7 @@ export default function DashboardScreen() {
       {cardPrefs.topExpenses && topCategories.length > 0 ? (
         <>
           <SectionHeader title="TOP EXPENSES" actionLabel="See All" onAction={() => router.push("/(tabs)/budget")} />
-          <View style={[styles.expenseCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+          <View style={[styles.expenseCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
             {topCategories.map((cat, i) => (
               <View
                 key={cat.id}
@@ -471,7 +503,7 @@ export default function DashboardScreen() {
               <TouchableOpacity
                 key={action.label}
                 style={[styles.actionCell, {
-                  backgroundColor: colors.card,
+                  ...glassSurface, backgroundColor: colors.card,
                   borderColor: colors.border,
                   borderRadius: colors.radius,
                 }]}
@@ -510,6 +542,7 @@ export default function DashboardScreen() {
         onToggle={handleToggleCard}
       />
     </ScrollView>
+    </View>
   );
 }
 
@@ -534,7 +567,7 @@ const styles = StyleSheet.create({
   },
   dateText: {
     fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 0.3,
   },
   profileBtn: {
@@ -556,7 +589,7 @@ const styles = StyleSheet.create({
   },
   accountsTitle: {
     fontSize: 11,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 2,
   },
   accountsCard: {
@@ -582,11 +615,11 @@ const styles = StyleSheet.create({
   accountLabel: {
     flex: 1,
     fontSize: 15,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   accountAmount: {
     fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 0.3,
   },
   accountDetail: {
@@ -596,7 +629,7 @@ const styles = StyleSheet.create({
   },
   accountDetailText: {
     fontSize: 12,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     lineHeight: 16,
   },
   accountDivider: {
@@ -612,14 +645,14 @@ const styles = StyleSheet.create({
   },
   syncText: {
     fontSize: 11,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
   },
   syncSep: {
     fontSize: 11,
   },
   syncLink: {
     fontSize: 11,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     textDecorationLine: "underline",
   },
   setupSection: {
@@ -635,7 +668,7 @@ const styles = StyleSheet.create({
   },
   setupHeaderLabel: {
     fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 1.5,
     flexShrink: 0,
   },
@@ -673,11 +706,11 @@ const styles = StyleSheet.create({
   },
   setupTaskTitle: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   setupTaskDesc: {
     fontSize: 12,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
   },
   completedHeader: {
     flexDirection: "row",
@@ -697,7 +730,7 @@ const styles = StyleSheet.create({
   completedLabel: {
     flex: 1,
     fontSize: 14,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   completedList: {
     paddingLeft: 38,
@@ -711,7 +744,7 @@ const styles = StyleSheet.create({
   },
   completedText: {
     fontSize: 13,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     textDecorationLine: "line-through",
   },
   payStripRow: {
@@ -727,12 +760,12 @@ const styles = StyleSheet.create({
   },
   payStripLabel: {
     fontSize: 9,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 1.5,
   },
   payStripAmount: {
     fontSize: 20,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: 0.3,
   },
   expenseCard: {
@@ -757,11 +790,11 @@ const styles = StyleSheet.create({
   expenseName: {
     flex: 1,
     fontSize: 14,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   expenseAmt: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   customizeBtn: {
     flexDirection: "row",
@@ -777,7 +810,7 @@ const styles = StyleSheet.create({
   },
   customizeBtnText: {
     fontSize: 14,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   actionsGrid: {
     flexDirection: "row",
@@ -802,7 +835,7 @@ const styles = StyleSheet.create({
   },
   actionLabel: {
     fontSize: 9,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     letterSpacing: 0.5,
     textTransform: "uppercase",
     textAlign: "center",

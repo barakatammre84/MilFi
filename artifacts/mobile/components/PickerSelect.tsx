@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 
+import { glassSurface } from "@/components/Glass";
 import { useColors } from "@/hooks/useColors";
 
 interface PickerSelectProps {
@@ -31,7 +32,7 @@ export function PickerSelect({ label, value, items, onValueChange }: PickerSelec
           style={[
             styles.select,
             {
-              backgroundColor: colors.card,
+              ...glassSurface, backgroundColor: colors.card,
               borderColor: colors.border,
               borderRadius: colors.radius,
             },
@@ -60,7 +61,7 @@ export function PickerSelect({ label, value, items, onValueChange }: PickerSelec
           <View
             style={[
               styles.modal,
-              { backgroundColor: colors.card, borderRadius: colors.radius * 2 },
+              { ...glassSurface, backgroundColor: colors.card, borderRadius: colors.radius * 2 },
             ]}
           >
             <View style={styles.modalHeader}>
@@ -103,7 +104,7 @@ export function PickerSelect({ label, value, items, onValueChange }: PickerSelec
                         color:
                           item.value === value ? colors.primary : colors.foreground,
                         fontFamily:
-                          item.value === value ? "Inter_600SemiBold" : "Inter_400Regular",
+                          item.value === value ? "PlusJakartaSans_600SemiBold" : "PlusJakartaSans_400Regular",
                       },
                     ]}
                   >
@@ -128,7 +129,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
   },
   select: {
     flexDirection: "row",
@@ -140,7 +141,7 @@ const styles = StyleSheet.create({
   },
   selectText: {
     fontSize: 15,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     flex: 1,
     marginRight: 8,
   },
@@ -161,7 +162,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 17,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   list: {
     paddingHorizontal: 8,

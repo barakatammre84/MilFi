@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ProFeatureGate } from "@/components/ProFeatureGate";
@@ -140,7 +141,7 @@ function DeploymentOptimizerContent() {
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>DEPLOYMENT DETAILS</Text>
 
-        <View style={[styles.inputCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+        <View style={[styles.inputCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
           <View style={styles.inputRow}>
             <Text style={[styles.inputLabel, { color: colors.foreground }]}>
               Deployment Length
@@ -295,7 +296,7 @@ function DeploymentOptimizerContent() {
             />
           </View>
 
-          <View style={[styles.strategyCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+          <View style={[styles.strategyCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
             <Text style={[styles.strategyTitle, { color: colors.foreground }]}>Recommended Strategy</Text>
             {[
               "Max out SDP at $10,000 as early as possible to earn 10% APR guaranteed",
@@ -325,7 +326,7 @@ function ResultCard({ icon, label, amount, description, colors }: {
   colors: ReturnType<typeof useColors>;
 }) {
   return (
-    <View style={[styles.resultCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+    <View style={[styles.resultCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
       <View style={styles.resultCardHeader}>
         <View style={[styles.resultIcon, { backgroundColor: colors.primary + "14" }]}>
           <Feather name={icon} size={16} color={colors.primary} />
@@ -360,8 +361,8 @@ const styles = StyleSheet.create({
   },
   backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   headerCenter: { flex: 1 },
-  eyebrow: { fontSize: 9, fontFamily: "Inter_500Medium", letterSpacing: 2.5, textTransform: "uppercase", marginBottom: 2 },
-  title: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+  eyebrow: { fontSize: 9, fontFamily: "PlusJakartaSans_500Medium", letterSpacing: 2.5, textTransform: "uppercase", marginBottom: 2 },
+  title: { fontSize: 22, fontFamily: "PlusJakartaSans_700Bold", letterSpacing: 0.5 },
   spacer: { width: 40 },
   infoCard: {
     flexDirection: "row",
@@ -372,39 +373,39 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     borderWidth: 1,
   },
-  infoText: { flex: 1, fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 20 },
+  infoText: { flex: 1, fontSize: 13, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 20 },
   section: { paddingHorizontal: 16, paddingTop: 20, gap: 12 },
-  sectionTitle: { fontSize: 9, fontFamily: "Inter_600SemiBold", letterSpacing: 3 },
+  sectionTitle: { fontSize: 9, fontFamily: "PlusJakartaSans_600SemiBold", letterSpacing: 3 },
   inputCard: { padding: 16, borderWidth: 1, gap: 12 },
   inputRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  inputLabel: { fontSize: 14, fontFamily: "Inter_500Medium" },
-  inputValue: { fontSize: 14, fontFamily: "Inter_700Bold" },
+  inputLabel: { fontSize: 14, fontFamily: "PlusJakartaSans_500Medium" },
+  inputValue: { fontSize: 14, fontFamily: "PlusJakartaSans_700Bold" },
   sliderRow: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
   sliderChip: { paddingHorizontal: 12, paddingVertical: 6 },
-  sliderChipText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  sliderChipText: { fontSize: 12, fontFamily: "PlusJakartaSans_600SemiBold" },
   divider: { height: 1 },
   textInputWrapper: { flexDirection: "row", alignItems: "center", borderWidth: 1, paddingHorizontal: 12 },
-  dollarSign: { fontSize: 14, fontFamily: "Inter_500Medium", marginRight: 4 },
-  textInput: { flex: 1, fontSize: 14, fontFamily: "Inter_500Medium", paddingVertical: 10 },
-  helperText: { fontSize: 11, fontFamily: "Inter_400Regular" },
+  dollarSign: { fontSize: 14, fontFamily: "PlusJakartaSans_500Medium", marginRight: 4 },
+  textInput: { flex: 1, fontSize: 14, fontFamily: "PlusJakartaSans_500Medium", paddingVertical: 10 },
+  helperText: { fontSize: 11, fontFamily: "PlusJakartaSans_400Regular" },
   calculateBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 14 },
-  calculateBtnText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  calculateBtnText: { fontSize: 15, fontFamily: "PlusJakartaSans_600SemiBold" },
   totalCard: { flexDirection: "row", padding: 16, gap: 14, alignItems: "center", borderWidth: 1 },
   totalIcon: { width: 48, height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  totalLabel: { fontSize: 9, fontFamily: "Inter_600SemiBold", letterSpacing: 2, textTransform: "uppercase" },
-  totalAmount: { fontSize: 28, fontFamily: "Inter_700Bold" },
-  totalSub: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  totalLabel: { fontSize: 9, fontFamily: "PlusJakartaSans_600SemiBold", letterSpacing: 2, textTransform: "uppercase" },
+  totalAmount: { fontSize: 28, fontFamily: "PlusJakartaSans_700Bold" },
+  totalSub: { fontSize: 12, fontFamily: "PlusJakartaSans_400Regular", marginTop: 2 },
   resultGrid: { gap: 8 },
   resultCard: { padding: 14, borderWidth: 1, gap: 8 },
   resultCardHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
   resultIcon: { width: 34, height: 34, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  resultLabel: { fontSize: 9, fontFamily: "Inter_600SemiBold", letterSpacing: 1.5, textTransform: "uppercase" },
-  resultAmount: { fontSize: 20, fontFamily: "Inter_700Bold" },
-  resultDesc: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  resultLabel: { fontSize: 9, fontFamily: "PlusJakartaSans_600SemiBold", letterSpacing: 1.5, textTransform: "uppercase" },
+  resultAmount: { fontSize: 20, fontFamily: "PlusJakartaSans_700Bold" },
+  resultDesc: { fontSize: 12, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 18 },
   strategyCard: { padding: 16, borderWidth: 1, gap: 12 },
-  strategyTitle: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  strategyTitle: { fontSize: 15, fontFamily: "PlusJakartaSans_600SemiBold" },
   strategyItem: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   strategyNum: { width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" },
-  strategyNumText: { fontSize: 11, fontFamily: "Inter_700Bold" },
-  strategyText: { flex: 1, fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 20 },
+  strategyNumText: { fontSize: 11, fontFamily: "PlusJakartaSans_700Bold" },
+  strategyText: { flex: 1, fontSize: 13, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 20 },
 });

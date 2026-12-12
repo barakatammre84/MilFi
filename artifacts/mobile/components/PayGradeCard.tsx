@@ -2,6 +2,7 @@ import { Feather } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { glassSurface } from "@/components/Glass";
 import { useColors } from "@/hooks/useColors";
 
 interface PayGradeCardProps {
@@ -18,7 +19,7 @@ export function PayGradeCard({ title, amount, subtitle, icon, accentColor }: Pay
 
   return (
     <View
-      style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
+      style={[styles.card, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}
       accessibilityLabel={`${title}, $${amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}${subtitle ? `, ${subtitle}` : ""}`}
       accessibilityRole="summary"
     >
@@ -58,18 +59,18 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 9,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
     letterSpacing: 2,
     textTransform: "uppercase",
     marginBottom: 2,
   },
   amount: {
     fontSize: 20,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
   },
   subtitle: {
     fontSize: 11,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     marginTop: 2,
   },
 });

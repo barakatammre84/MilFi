@@ -62,6 +62,10 @@ vi.mock("react-native", () => {
   };
 });
 
+// The glass styling pulls in expo-blur / expo-linear-gradient (native code);
+// the onboarding logic under test only needs the plain style object.
+vi.mock("@/components/Glass", () => ({ glassSurface: {} }));
+
 vi.mock("expo-haptics", () => ({
   impactAsync: vi.fn(),
   notificationAsync: vi.fn(),

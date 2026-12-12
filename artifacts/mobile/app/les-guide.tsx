@@ -17,6 +17,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   buildShareSummary,
@@ -165,13 +166,13 @@ function LesDecoderContent() {
   }, []);
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: colors.page }]}>
       <View
         style={[
           styles.header,
           {
             paddingTop: insets.top + 8,
-            backgroundColor: colors.background,
+            backgroundColor: colors.page,
             borderBottomColor: colors.border,
           },
         ]}
@@ -195,7 +196,7 @@ function LesDecoderContent() {
         <View
           style={[
             styles.infoCard,
-            { backgroundColor: colors.card, borderColor: colors.border },
+            { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border },
           ]}
         >
           <Feather name="info" size={18} color={colors.primary} />
@@ -233,7 +234,7 @@ function LesDecoderContent() {
         <View
           style={[
             styles.pasteCard,
-            { backgroundColor: colors.card, borderColor: colors.border },
+            { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border },
           ]}
         >
           <TextInput
@@ -367,7 +368,7 @@ function SamplePickerModal({
           style={[
             styles.modalSheet,
             {
-              backgroundColor: colors.background,
+              backgroundColor: colors.page,
               borderColor: colors.border,
               paddingBottom: Math.max(insets.bottom, 16) + 8,
             },
@@ -763,7 +764,7 @@ function StaticGuide({ colors }: { colors: ReturnType<typeof useColors> }) {
       <View
         style={[
           styles.guideIntro,
-          { backgroundColor: colors.card, borderColor: colors.border },
+          { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border },
         ]}
       >
         <Text style={[styles.guideIntroTitle, { color: colors.text }]}>
@@ -793,7 +794,7 @@ function GuideSectionView({
     <View
       style={[
         styles.guideSectionCard,
-        { backgroundColor: colors.card, borderColor: colors.border },
+        { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border },
       ]}
     >
       <TouchableOpacity onPress={() => setOpen(o => !o)} style={styles.guideSectionHeader}>
@@ -870,12 +871,12 @@ const styles = StyleSheet.create({
   headerCenter: { flex: 1 },
   eyebrow: {
     fontSize: 9,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     letterSpacing: 2.5,
     textTransform: "uppercase",
     marginBottom: 2,
   },
-  title: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+  title: { fontSize: 22, fontFamily: "PlusJakartaSans_700Bold", letterSpacing: 0.5 },
   spacer: { width: 40 },
   infoCard: {
     flexDirection: "row",
@@ -887,7 +888,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
   },
-  infoText: { flex: 1, fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 20 },
+  infoText: { flex: 1, fontSize: 13, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 20 },
   sampleCtaWrap: {
     marginHorizontal: 16,
     marginTop: 12,
@@ -905,11 +906,11 @@ const styles = StyleSheet.create({
   },
   sampleBtnText: {
     fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "PlusJakartaSans_600SemiBold",
   },
   sampleHint: {
     fontSize: 12,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "PlusJakartaSans_400Regular",
     lineHeight: 16,
   },
   pasteCard: {
@@ -946,7 +947,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 6,
   },
-  secondaryBtnText: { fontSize: 12, fontFamily: "Inter_500Medium" },
+  secondaryBtnText: { fontSize: 12, fontFamily: "PlusJakartaSans_500Medium" },
   primaryBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -955,7 +956,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 8,
   },
-  primaryBtnText: { color: "#fff", fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  primaryBtnText: { color: "#fff", fontSize: 14, fontFamily: "PlusJakartaSans_600SemiBold" },
   errorCard: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -966,7 +967,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
   },
-  errorText: { flex: 1, fontSize: 12, fontFamily: "Inter_500Medium" },
+  errorText: { flex: 1, fontSize: 12, fontFamily: "PlusJakartaSans_500Medium" },
   banner: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -975,11 +976,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
   },
-  bannerTitle: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
-  bannerSub: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 2 },
-  sectionLabel: { fontSize: 11, fontFamily: "Inter_500Medium", letterSpacing: 1, textTransform: "uppercase" },
+  bannerTitle: { fontSize: 13, fontFamily: "PlusJakartaSans_600SemiBold" },
+  bannerSub: { fontSize: 11, fontFamily: "PlusJakartaSans_400Regular", marginTop: 2 },
+  sectionLabel: { fontSize: 11, fontFamily: "PlusJakartaSans_500Medium", letterSpacing: 1, textTransform: "uppercase" },
   warnCard: { borderWidth: 1, borderRadius: 8, padding: 10 },
-  warnText: { fontSize: 11, fontFamily: "Inter_400Regular", lineHeight: 16 },
+  warnText: { fontSize: 11, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 16 },
   sectionCard: { borderWidth: 1, borderRadius: 8, padding: 10 },
   sectionHeader: {
     flexDirection: "row",
@@ -987,16 +988,16 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingBottom: 8,
   },
-  sectionTitle: { flex: 1, fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  sectionAmount: { fontSize: 13, fontFamily: "Inter_700Bold" },
-  emptyText: { fontSize: 12, fontFamily: "Inter_400Regular", paddingVertical: 6 },
+  sectionTitle: { flex: 1, fontSize: 14, fontFamily: "PlusJakartaSans_600SemiBold" },
+  sectionAmount: { fontSize: 13, fontFamily: "PlusJakartaSans_700Bold" },
+  emptyText: { fontSize: 12, fontFamily: "PlusJakartaSans_400Regular", paddingVertical: 6 },
   lineItem: { paddingVertical: 10, borderTopWidth: 1, paddingHorizontal: 6 },
   lineItemHeader: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  itemCode: { fontSize: 12, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
-  itemName: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 2 },
-  itemAmount: { fontSize: 13, fontFamily: "Inter_700Bold" },
-  itemTaxFlag: { fontSize: 10, fontFamily: "Inter_500Medium", marginTop: 2 },
-  itemDesc: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  itemCode: { fontSize: 12, fontFamily: "PlusJakartaSans_700Bold", letterSpacing: 0.5 },
+  itemName: { fontSize: 11, fontFamily: "PlusJakartaSans_400Regular", marginTop: 2 },
+  itemAmount: { fontSize: 13, fontFamily: "PlusJakartaSans_700Bold" },
+  itemTaxFlag: { fontSize: 10, fontFamily: "PlusJakartaSans_500Medium", marginTop: 2 },
+  itemDesc: { fontSize: 12, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 18 },
   guideIntro: {
     marginHorizontal: 16,
     marginTop: 16,
@@ -1004,8 +1005,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
   },
-  guideIntroTitle: { fontSize: 13, fontFamily: "Inter_600SemiBold", marginBottom: 4 },
-  guideIntroText: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  guideIntroTitle: { fontSize: 13, fontFamily: "PlusJakartaSans_600SemiBold", marginBottom: 4 },
+  guideIntroText: { fontSize: 12, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 18 },
   guideSectionCard: {
     marginHorizontal: 16,
     marginTop: 10,
@@ -1018,8 +1019,8 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 10,
   },
-  guideSectionTitle: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
-  guideSectionDesc: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 2 },
+  guideSectionTitle: { fontSize: 13, fontFamily: "PlusJakartaSans_600SemiBold" },
+  guideSectionDesc: { fontSize: 11, fontFamily: "PlusJakartaSans_400Regular", marginTop: 2 },
   guideItemRow: {
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -1029,15 +1030,15 @@ const styles = StyleSheet.create({
   guideItemHead: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   guideItemCode: {
     fontSize: 11,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: 0.5,
     paddingHorizontal: 5,
     paddingVertical: 2,
     borderRadius: 4,
   },
-  guideItemName: { flex: 1, fontSize: 12, fontFamily: "Inter_500Medium" },
-  guideItemAmount: { fontSize: 12, fontFamily: "Inter_700Bold" },
-  guideItemDesc: { fontSize: 11, fontFamily: "Inter_400Regular", lineHeight: 16, marginTop: 4 },
+  guideItemName: { flex: 1, fontSize: 12, fontFamily: "PlusJakartaSans_500Medium" },
+  guideItemAmount: { fontSize: 12, fontFamily: "PlusJakartaSans_700Bold" },
+  guideItemDesc: { fontSize: 11, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 16, marginTop: 4 },
   anomalyCard: {
     flexDirection: "row",
     gap: 8,
@@ -1046,8 +1047,8 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     alignItems: "flex-start",
   },
-  anomalyMsg: { fontSize: 12, fontFamily: "Inter_500Medium", lineHeight: 16 },
-  anomalySuggest: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 2, lineHeight: 14 },
+  anomalyMsg: { fontSize: 12, fontFamily: "PlusJakartaSans_500Medium", lineHeight: 16 },
+  anomalySuggest: { fontSize: 11, fontFamily: "PlusJakartaSans_400Regular", marginTop: 2, lineHeight: 14 },
   shareBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -1085,8 +1086,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  modalTitle: { fontSize: 16, fontFamily: "Inter_700Bold" },
-  modalSub: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 4 },
+  modalTitle: { fontSize: 16, fontFamily: "PlusJakartaSans_700Bold" },
+  modalSub: { fontSize: 12, fontFamily: "PlusJakartaSans_400Regular", marginTop: 4 },
   sampleOption: {
     borderWidth: 1,
     borderRadius: 8,
@@ -1094,6 +1095,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     gap: 4,
   },
-  sampleOptionLabel: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
-  sampleOptionDesc: { fontSize: 11, fontFamily: "Inter_400Regular", lineHeight: 15 },
+  sampleOptionLabel: { fontSize: 13, fontFamily: "PlusJakartaSans_600SemiBold" },
+  sampleOptionDesc: { fontSize: 11, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 15 },
 });

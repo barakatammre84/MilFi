@@ -9,6 +9,8 @@ import {
   TrendingUp,
   Users,
   Heart,
+  BookOpen,
+  User,
   type LucideIcon,
 } from "lucide-react";
 
@@ -41,6 +43,8 @@ const ROLE_ICONS: Record<RoleOptionIcon, LucideIcon> = {
   heart: Heart,
   shield: Shield,
   users: Users,
+  "book-open": BookOpen,
+  user: User,
 };
 
 const SAMPLE_RANKS: ReadonlyArray<{ code: string; title: string }> = [

@@ -19,6 +19,7 @@ import type {
 import type {
   BahLookupRequest,
   BahLookupResponse,
+  CouldBecomeLawFeed,
   DashboardSummary,
   DtiCalculateRequest,
   DtiCalculateResponse,
@@ -36,6 +37,11 @@ import type {
   UpsertUserProfileRequest,
   UserAllotment,
   UserProfile,
+  VerificationDecisionRequest,
+  VerificationDocumentsRequest,
+  VerificationReviewItem,
+  VerificationStatus,
+  VeteranCheckRequest,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -1107,6 +1113,501 @@ export const useDeleteAllotment = <
 > => {
   return useMutation(getDeleteAllotmentMutationOptions(options));
 };
+
+/**
+ * @summary Get the signed-in person's military verification status
+ */
+export const getGetVerificationStatusUrl = () => {
+  return `/api/verify/status`;
+};
+
+export const getVerificationStatus = async (
+  options?: RequestInit,
+): Promise<VerificationStatus> => {
+  return customFetch<VerificationStatus>(getGetVerificationStatusUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetVerificationStatusQueryKey = () => {
+  return [`/api/verify/status`] as const;
+};
+
+export const getGetVerificationStatusQueryOptions = <
+  TData = Awaited<ReturnType<typeof getVerificationStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getVerificationStatus>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetVerificationStatusQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getVerificationStatus>>
+  > = ({ signal }) => getVerificationStatus({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getVerificationStatus>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetVerificationStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getVerificationStatus>>
+>;
+export type GetVerificationStatusQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get the signed-in person's military verification status
+ */
+
+export function useGetVerificationStatus<
+  TData = Awaited<ReturnType<typeof getVerificationStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getVerificationStatus>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetVerificationStatusQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * The Social Security number is sent straight to the VA and is never stored or logged. Only the result and date are saved.
+ * @summary Confirm Veteran status with the VA's free Veteran Confirmation API
+ */
+export const getVerifyVeteranUrl = () => {
+  return `/api/verify/veteran`;
+};
+
+export const verifyVeteran = async (
+  veteranCheckRequest: VeteranCheckRequest,
+  options?: RequestInit,
+): Promise<VerificationStatus> => {
+  return customFetch<VerificationStatus>(getVerifyVeteranUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(veteranCheckRequest),
+  });
+};
+
+export const getVerifyVeteranMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof verifyVeteran>>,
+    TError,
+    { data: BodyType<VeteranCheckRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof verifyVeteran>>,
+  TError,
+  { data: BodyType<VeteranCheckRequest> },
+  TContext
+> => {
+  const mutationKey = ["verifyVeteran"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof verifyVeteran>>,
+    { data: BodyType<VeteranCheckRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return verifyVeteran(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type VerifyVeteranMutationResult = NonNullable<
+  Awaited<ReturnType<typeof verifyVeteran>>
+>;
+export type VerifyVeteranMutationBody = BodyType<VeteranCheckRequest>;
+export type VerifyVeteranMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Confirm Veteran status with the VA's free Veteran Confirmation API
+ */
+export const useVerifyVeteran = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof verifyVeteran>>,
+    TError,
+    { data: BodyType<VeteranCheckRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof verifyVeteran>>,
+  TError,
+  { data: BodyType<VeteranCheckRequest> },
+  TContext
+> => {
+  return useMutation(getVerifyVeteranMutationOptions(options));
+};
+
+/**
+ * Files are deleted as soon as they are reviewed, or after 30 days. Never send a photo of a military ID card.
+ * @summary Upload orders, an LES or a DD-214 plus a photo ID for a person to review
+ */
+export const getSubmitVerificationDocumentsUrl = () => {
+  return `/api/verify/documents`;
+};
+
+export const submitVerificationDocuments = async (
+  verificationDocumentsRequest: VerificationDocumentsRequest,
+  options?: RequestInit,
+): Promise<VerificationStatus> => {
+  return customFetch<VerificationStatus>(getSubmitVerificationDocumentsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(verificationDocumentsRequest),
+  });
+};
+
+export const getSubmitVerificationDocumentsMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitVerificationDocuments>>,
+    TError,
+    { data: BodyType<VerificationDocumentsRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitVerificationDocuments>>,
+  TError,
+  { data: BodyType<VerificationDocumentsRequest> },
+  TContext
+> => {
+  const mutationKey = ["submitVerificationDocuments"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitVerificationDocuments>>,
+    { data: BodyType<VerificationDocumentsRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return submitVerificationDocuments(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitVerificationDocumentsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitVerificationDocuments>>
+>;
+export type SubmitVerificationDocumentsMutationBody =
+  BodyType<VerificationDocumentsRequest>;
+export type SubmitVerificationDocumentsMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Upload orders, an LES or a DD-214 plus a photo ID for a person to review
+ */
+export const useSubmitVerificationDocuments = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitVerificationDocuments>>,
+    TError,
+    { data: BodyType<VerificationDocumentsRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof submitVerificationDocuments>>,
+  TError,
+  { data: BodyType<VerificationDocumentsRequest> },
+  TContext
+> => {
+  return useMutation(getSubmitVerificationDocumentsMutationOptions(options));
+};
+
+/**
+ * @summary Admin only. Uploads waiting for review, with their files.
+ */
+export const getListVerificationReviewsUrl = () => {
+  return `/api/verify/review`;
+};
+
+export const listVerificationReviews = async (
+  options?: RequestInit,
+): Promise<VerificationReviewItem[]> => {
+  return customFetch<VerificationReviewItem[]>(
+    getListVerificationReviewsUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListVerificationReviewsQueryKey = () => {
+  return [`/api/verify/review`] as const;
+};
+
+export const getListVerificationReviewsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listVerificationReviews>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listVerificationReviews>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListVerificationReviewsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listVerificationReviews>>
+  > = ({ signal }) => listVerificationReviews({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listVerificationReviews>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListVerificationReviewsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listVerificationReviews>>
+>;
+export type ListVerificationReviewsQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Admin only. Uploads waiting for review, with their files.
+ */
+
+export function useListVerificationReviews<
+  TData = Awaited<ReturnType<typeof listVerificationReviews>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listVerificationReviews>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListVerificationReviewsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Admin only. Approve or deny an upload; its files are deleted either way.
+ */
+export const getDecideVerificationReviewUrl = (id: number) => {
+  return `/api/verify/review/${id}`;
+};
+
+export const decideVerificationReview = async (
+  id: number,
+  verificationDecisionRequest: VerificationDecisionRequest,
+  options?: RequestInit,
+): Promise<VerificationReviewItem> => {
+  return customFetch<VerificationReviewItem>(
+    getDecideVerificationReviewUrl(id),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(verificationDecisionRequest),
+    },
+  );
+};
+
+export const getDecideVerificationReviewMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof decideVerificationReview>>,
+    TError,
+    { id: number; data: BodyType<VerificationDecisionRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof decideVerificationReview>>,
+  TError,
+  { id: number; data: BodyType<VerificationDecisionRequest> },
+  TContext
+> => {
+  const mutationKey = ["decideVerificationReview"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof decideVerificationReview>>,
+    { id: number; data: BodyType<VerificationDecisionRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return decideVerificationReview(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DecideVerificationReviewMutationResult = NonNullable<
+  Awaited<ReturnType<typeof decideVerificationReview>>
+>;
+export type DecideVerificationReviewMutationBody =
+  BodyType<VerificationDecisionRequest>;
+export type DecideVerificationReviewMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Admin only. Approve or deny an upload; its files are deleted either way.
+ */
+export const useDecideVerificationReview = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof decideVerificationReview>>,
+    TError,
+    { id: number; data: BodyType<VerificationDecisionRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof decideVerificationReview>>,
+  TError,
+  { id: number; data: BodyType<VerificationDecisionRequest> },
+  TContext
+> => {
+  return useMutation(getDecideVerificationReviewMutationOptions(options));
+};
+
+/**
+ * @summary Bills one vote or signature from law, from Our Civics' public data (cached 1 hour)
+ */
+export const getGetCouldBecomeLawUrl = () => {
+  return `/api/civics/could-become-law`;
+};
+
+export const getCouldBecomeLaw = async (
+  options?: RequestInit,
+): Promise<CouldBecomeLawFeed> => {
+  return customFetch<CouldBecomeLawFeed>(getGetCouldBecomeLawUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCouldBecomeLawQueryKey = () => {
+  return [`/api/civics/could-become-law`] as const;
+};
+
+export const getGetCouldBecomeLawQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCouldBecomeLaw>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCouldBecomeLaw>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCouldBecomeLawQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCouldBecomeLaw>>
+  > = ({ signal }) => getCouldBecomeLaw({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCouldBecomeLaw>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCouldBecomeLawQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCouldBecomeLaw>>
+>;
+export type GetCouldBecomeLawQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Bills one vote or signature from law, from Our Civics' public data (cached 1 hour)
+ */
+
+export function useGetCouldBecomeLaw<
+  TData = Awaited<ReturnType<typeof getCouldBecomeLaw>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCouldBecomeLaw>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCouldBecomeLawQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * Calculate debt-to-income ratio and VA residual income with military-specific adjustments

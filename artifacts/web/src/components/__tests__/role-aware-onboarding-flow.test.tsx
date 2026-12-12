@@ -66,7 +66,7 @@ describe("RoleAwareOnboardingFlow — initial render", () => {
     expect(screen.getByText(/FIRST, A QUICK QUESTION/)).toBeInTheDocument();
     expect(screen.getByText(/Who's using MilFi\?/)).toBeInTheDocument();
 
-    expect(ROLE_OPTIONS).toHaveLength(4);
+    expect(ROLE_OPTIONS).toHaveLength(6);
     for (const opt of ROLE_OPTIONS) {
       const node = screen.getByTestId(`role-option-${opt.value}`);
       expect(within(node).getByText(opt.label)).toBeInTheDocument();

@@ -69,14 +69,14 @@ export default function RecurringScreen() {
           accessibilityRole="button"
           accessibilityHint="Opens form to add a new subscription"
         >
-          <Feather name="plus" size={20} color={colors.background} />
+          <Feather name="plus" size={20} color={colors.onAccent} />
         </TouchableOpacity>
       </View>
 
       <View style={styles.summaryRow}>
         <View style={[styles.summaryCard, { backgroundColor: colors.gold, borderRadius: colors.radius }]}>
-          <Text style={[styles.summaryLabel, { color: colors.background + "CC" }]}>Monthly</Text>
-          <Text style={[styles.summaryValue, { color: colors.background }]}>
+          <Text style={[styles.summaryLabel, { color: colors.onAccent + "CC" }]}>Monthly</Text>
+          <Text style={[styles.summaryValue, { color: colors.onAccent }]}>
             ${monthlyTotal.toFixed(2)}
           </Text>
         </View>
@@ -147,14 +147,14 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontSize: 9,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     letterSpacing: 2.5,
     textTransform: "uppercase",
     marginBottom: 2,
   },
   title: {
     fontSize: 22,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
     letterSpacing: 0.5,
   },
   addBtn: {
@@ -178,13 +178,13 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     fontSize: 9,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "PlusJakartaSans_500Medium",
     letterSpacing: 1.5,
     textTransform: "uppercase",
   },
   summaryValue: {
     fontSize: 18,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "PlusJakartaSans_700Bold",
   },
   list: {
     padding: 16,

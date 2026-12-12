@@ -60,7 +60,10 @@ app.post(
 );
 
 app.use(cors({ credentials: true, origin: true }));
-app.use(express.json());
+// Verification uploads carry two photos, so they get a bigger body limit.
+const bigJson = express.json({ limit: "16mb" });
+const normalJson = express.json();
+app.use((req, res, next) => (req.path === "/api/verify/documents" ? bigJson : normalJson)(req, res, next));
 app.use(express.urlencoded({ extended: true }));
 
 app.use(clerkMiddleware());

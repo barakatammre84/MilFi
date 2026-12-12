@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { glassSurface } from "@/components/Glass";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ProFeatureGate } from "@/components/ProFeatureGate";
@@ -111,7 +112,7 @@ function ScraMonitorContent() {
         </View>
       </View>
 
-      <View style={[styles.progressCard, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
+      <View style={[styles.progressCard, { ...glassSurface, backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
         <View style={styles.progressHeader}>
           <Text style={[styles.progressTitle, { color: colors.foreground }]}>Overall Progress</Text>
           <Text style={[styles.progressCount, { color: colors.primary }]}>
@@ -149,7 +150,7 @@ function ScraMonitorContent() {
                   style={[
                     styles.checklistItem,
                     {
-                      backgroundColor: colors.card,
+                      ...glassSurface, backgroundColor: colors.card,
                       borderColor: isCompleted ? colors.success + "30" : colors.border,
                       borderRadius: colors.radius,
                     },
@@ -214,29 +215,29 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingBottom: 14, borderBottomWidth: 1, gap: 12 },
   backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   headerCenter: { flex: 1 },
-  eyebrow: { fontSize: 9, fontFamily: "Inter_500Medium", letterSpacing: 2.5, textTransform: "uppercase", marginBottom: 2 },
-  title: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+  eyebrow: { fontSize: 9, fontFamily: "PlusJakartaSans_500Medium", letterSpacing: 2.5, textTransform: "uppercase", marginBottom: 2 },
+  title: { fontSize: 22, fontFamily: "PlusJakartaSans_700Bold", letterSpacing: 0.5 },
   spacer: { width: 40 },
   banner: { flexDirection: "row", marginHorizontal: 16, marginTop: 16, padding: 20, gap: 16, alignItems: "flex-start" },
   bannerText: { flex: 1, gap: 6 },
-  bannerTitle: { fontSize: 18, fontFamily: "Inter_700Bold" },
-  bannerDesc: { fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 20 },
+  bannerTitle: { fontSize: 18, fontFamily: "PlusJakartaSans_700Bold" },
+  bannerDesc: { fontSize: 13, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 20 },
   progressCard: { marginHorizontal: 16, marginTop: 12, padding: 16, borderWidth: 1, gap: 8 },
   progressHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  progressTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  progressCount: { fontSize: 14, fontFamily: "Inter_700Bold" },
+  progressTitle: { fontSize: 14, fontFamily: "PlusJakartaSans_600SemiBold" },
+  progressCount: { fontSize: 14, fontFamily: "PlusJakartaSans_700Bold" },
   progressBar: { height: 8, borderRadius: 4, overflow: "hidden" },
   progressFill: { height: "100%", borderRadius: 4 },
-  progressPercent: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  progressPercent: { fontSize: 12, fontFamily: "PlusJakartaSans_400Regular" },
   categorySection: { paddingHorizontal: 16, paddingTop: 20, gap: 8 },
   categoryHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 4 },
-  categoryTitle: { fontSize: 9, fontFamily: "Inter_600SemiBold", letterSpacing: 3 },
-  categoryCount: { fontSize: 11, fontFamily: "Inter_500Medium" },
+  categoryTitle: { fontSize: 9, fontFamily: "PlusJakartaSans_600SemiBold", letterSpacing: 3 },
+  categoryCount: { fontSize: 11, fontFamily: "PlusJakartaSans_500Medium" },
   checklistItem: { flexDirection: "row", padding: 14, gap: 12, alignItems: "flex-start", borderWidth: 1 },
   checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, alignItems: "center", justifyContent: "center", marginTop: 1 },
   checklistContent: { flex: 1, gap: 4 },
-  checklistTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  checklistDesc: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  checklistTitle: { fontSize: 14, fontFamily: "PlusJakartaSans_600SemiBold" },
+  checklistDesc: { fontSize: 12, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 18 },
   disclaimer: { flexDirection: "row", marginHorizontal: 16, marginTop: 20, padding: 16, gap: 12, alignItems: "flex-start" },
-  disclaimerText: { flex: 1, fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 18 },
+  disclaimerText: { flex: 1, fontSize: 12, fontFamily: "PlusJakartaSans_400Regular", lineHeight: 18 },
 });

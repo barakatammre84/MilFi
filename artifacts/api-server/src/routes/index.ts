@@ -11,6 +11,8 @@ import allotmentsRouter from "./allotments";
 import dtiRouter from "./dti";
 import analyticsRouter from "./analytics";
 import lesRouter from "./les";
+import verifyRouter from "./verify";
+import civicsRouter from "./civics";
 
 const router: IRouter = Router();
 
@@ -26,5 +28,7 @@ router.use(allotmentsRouter);
 router.use(dtiRouter);
 router.use(analyticsRouter);
 router.use(lesRouter);
+router.use(verifyRouter);
+router.use(civicsRouter);
 
 export default router;
